@@ -84,7 +84,7 @@ Use [`scripts/deploy.ps1`](scripts/deploy.ps1) (Windows PowerShell) or [`scripts
 
 ## Module & Tracker Versioning
 
-All app modules (`:apps:*`), game trackers (`:games:*`), and platform modules (`:core`, `:sync`) are versioned from a single source of truth in [`versions.properties`](versions.properties) and logged in [`VERSIONS.md`](VERSIONS.md). Versions are automatically injected into Android `versionName`/`versionCode`, module `BuildConfig`s, `GameDescriptor.version`, the Hub Game Picker, and Settings → About.
+All app modules (`:apps:*`), game trackers (`:games:*`), and platform modules (`:core`, `:stats`, `:sync`) are versioned from a single source of truth in [`versions.properties`](versions.properties) and logged in [`VERSIONS.md`](VERSIONS.md). Versions are automatically injected into Android `versionName`/`versionCode`, module `BuildConfig`s, `GameDescriptor.version`, the Hub Game Picker, and Settings → About.
 
 ```bash
 # List all app & tracker versions
@@ -96,12 +96,12 @@ All app modules (`:apps:*`), game trackers (`:games:*`), and platform modules (`
 # See which modules still need a bump after a change
 ./gradlew versionImpact
 
-# Bump a version (updates versions.properties + VERSIONS.md + app versionCode)
+# Bump a version (updates versions.properties, VERSIONS.md, app versionCode, and the app changelog)
 ./gradlew bumpVersion -Pmodule=apps/hub -Ppart=patch -Pnote="Describe change"
 ./gradlew bumpVersion -Pmodule=games/flipseven -Ppart=minor -Pnote="Describe change"
 ```
 
-`versionImpact` is the decision point: bump modules it marks `BUMP`, leave `REVIEW` libraries alone unless their own behavior changed, and do not bump a module twice in one uncommitted change set (a second `bumpVersion` replaces the pending bump). Part meanings, the double-bump guard, and the agent policy are in [`VERSIONS.md`](VERSIONS.md).
+`versionImpact` is the decision point: bump modules it marks `BUMP`, leave `REVIEW` libraries alone unless their own behavior changed, and do not bump a module twice in one uncommitted change set (a second `bumpVersion` replaces the pending bump). An app bump also writes the note into that app's `CHANGELOG.md`. Part meanings, the double-bump guard, and the agent policy are in [`VERSIONS.md`](VERSIONS.md).
 
 ### Release Tagging Convention
 

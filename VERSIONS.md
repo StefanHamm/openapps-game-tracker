@@ -1,6 +1,6 @@
 # ScoreDeck Versions
 
-Single-source-of-truth version tracker for every **Android app module** (`:apps:*`), **reusable game tracker** (`:games:*`), and **shared platform module** (`:core`, `:sync`).
+Single-source-of-truth version tracker for every **Android app module** (`:apps:*`), **reusable game tracker** (`:games:*`), and **shared platform module** (`:core`, `:stats`, `:sync`).
 
 > Machine-readable source of truth: [`versions.properties`](versions.properties)  
 > Gradle automation: [`gradle/versioning.gradle.kts`](gradle/versioning.gradle.kts)
@@ -72,6 +72,16 @@ Tests (`src/test`, `src/androidTest`) and markdown do not require a bump on thei
 While versions are still `0.x.y`, use the same three levels. Do not jump to `1.0.0` unless you mean that milestone.
 
 Run `bumpVersion` once per affected module, libraries and trackers before the apps that ship them. A second call in the same uncommitted change set recomputes from the committed version and replaces the pending bump, including its history line and (for apps) `versionCode`. Pass `-Pstack=true` only when you intentionally want two releases before the next commit.
+
+## App changelogs
+
+Each installable app keeps a user-facing changelog next to its sources:
+
+- [`apps/hub/CHANGELOG.md`](apps/hub/CHANGELOG.md)
+- [`apps/flipseven/CHANGELOG.md`](apps/flipseven/CHANGELOG.md)
+- [`apps/template/CHANGELOG.md`](apps/template/CHANGELOG.md)
+
+`bumpVersion` writes the `-Pnote` as the newest bullet in that file (`## [version] - date`). The same note is stored in the version history below. Library and tracker bumps stay in this document only. Do not edit an app changelog by hand; `checkVersions` fails if the current `versionName` has no section.
 
 New modules start at `0.1.0` (`versionCode=1` for apps). Add those keys by hand, then run `syncVersionsDoc`. After that, change versions only through `bumpVersion`.
 

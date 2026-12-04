@@ -151,6 +151,57 @@ fun updatePropertyInPlace(file: File, propKey: String, newValue: String) {
     file.writeText(lines.joinToString("\n") + "\n")
 }
 
+fun changelogTitle(gradlePath: String): String {
+    val name = when (gradlePath) {
+        ":apps:hub" -> "Hub"
+        ":apps:flipseven" -> "Flip 7"
+        ":apps:template" -> "Template"
+        else -> gradlePath.removePrefix(":apps:")
+    }
+    return "$name changelog"
+}
+
+fun changelogIntro(gradlePath: String): String =
+    "# ${changelogTitle(gradlePath)}\n\nUser-visible changes for `$gradlePath`. Updated by `bumpVersion`.\n"
+
+fun changelogVersionHeading(versionName: String): String = "## [$versionName]"
+
+fun isChangelogHeading(line: String, versionName: String): Boolean {
+    val trimmed = line.trim()
+    val heading = changelogVersionHeading(versionName)
+    return trimmed == heading || trimmed.startsWith("$heading ")
+}
+
+fun appChangelogFile(mod: Project): File = mod.projectDir.resolve("CHANGELOG.md")
+
+/** Drops the `## [version]` section. Used when a pending bump is replaced. */
+fun removeChangelogVersion(file: File, versionName: String): Boolean {
+    if (!file.exists()) return false
+    val lines = file.readLines().toMutableList()
+    val start = lines.indexOfFirst { isChangelogHeading(it, versionName) }
+    if (start == -1) return false
+    var end = start + 1
+    while (end < lines.size && !lines[end].startsWith("## ")) end++
+    lines.subList(start, end).clear()
+    file.writeText(lines.joinToString("\n").replace(Regex("\n{3,}"), "\n\n").trimEnd() + "\n")
+    return true
+}
+
+/** Inserts the newest app release at the top of the changelog. The note is one user-facing bullet. */
+fun prependChangelogEntry(file: File, gradlePath: String, versionName: String, date: String, note: String) {
+    if (!file.exists()) {
+        file.writeText(changelogIntro(gradlePath).trimEnd() + "\n")
+    }
+    removeChangelogVersion(file, versionName)
+    val lines = file.readLines().toMutableList()
+    val at = lines.indexOfFirst { it.startsWith("## ") }.let { if (it == -1) lines.size else it }
+    val entry = mutableListOf<String>()
+    if (at > 0 && lines[at - 1].isNotBlank()) entry.add("")
+    entry.addAll(listOf(changelogVersionHeading(versionName) + " - $date", "", "- $note", ""))
+    lines.addAll(at, entry)
+    file.writeText(lines.joinToString("\n").trimEnd() + "\n")
+}
+
 fun removeHistoryEntry(docFile: File, gradlePath: String, versionName: String): Boolean {
     if (!docFile.exists()) return false
     val lines = docFile.readLines().toMutableList()
@@ -205,13 +256,10 @@ fun headVersionsProperties(): Properties? {
     return Properties().apply { load(res.stdout.reader()) }
 }
 
-/**
- * Last commit that changed `<key>.versionName` in versions.properties (= the module's last release baseline).
- * `-G` matches the diff text, where the line is prefixed with `+` or `-`, so the pattern must not be anchored
- * at column 0 of the file.
- */
+/** Last commit that changed `<key>.versionName` in versions.properties (= the module's last release baseline). */
 fun lastVersionChangeCommit(key: String): String? {
-    val pattern = "[+-]" + "$key.versionName=".replace(".", "\\.")
+    // git log -G matches added/removed line text without the diff's +/- prefix.
+    val pattern = "^" + "$key.versionName=".replace(".", "\\.")
     val res = git("log", "-1", "--format=%H", "-G", pattern, "--", "versions.properties")
     return res.stdout.trim().takeIf { res.exitCode == 0 && it.isNotEmpty() }
 }
@@ -403,7 +451,7 @@ tasks.register("syncVersionsDoc") {
 
 tasks.register("checkVersions") {
     group = "versioning"
-    description = "Validates versions.properties coverage, SemVer syntax, and VERSIONS.md alignment."
+    description = "Validates versions.properties coverage, SemVer syntax, VERSIONS.md alignment, and app changelogs."
     doLast {
         val props = loadVersionsProperties(versionsFile)
         val errors = mutableListOf<String>()
@@ -425,6 +473,15 @@ tasks.register("checkVersions") {
                 val parsed = versionCode?.toIntOrNull()
                 if (parsed == null || parsed <= 0) {
                     errors.add("Invalid or missing positive integer '$key.versionCode' for app ${mod.path}")
+                }
+                if (!versionName.isNullOrEmpty() && semVerRegex.matches(versionName)) {
+                    val changelog = appChangelogFile(mod)
+                    val rel = "${mod.relativeDir()}/CHANGELOG.md"
+                    if (!changelog.exists()) {
+                        errors.add("Missing $rel for ${mod.path}. bumpVersion writes this changelog.")
+                    } else if (changelog.readLines().none { isChangelogHeading(it, versionName) }) {
+                        errors.add("$rel is missing a section for v$versionName.")
+                    }
                 }
             }
         }
@@ -654,6 +711,7 @@ tasks.register("bumpVersion") {
         }
         if (replacingPending) {
             removeHistoryEntry(versionsDocFile, gradlePath, workingName)
+            if (isApp) removeChangelogVersion(appChangelogFile(matchedProject), workingName)
             println("Replacing pending uncommitted bump v$currentName -> v$workingName (recomputing from v$currentName).")
         }
 
@@ -704,6 +762,15 @@ tasks.register("bumpVersion") {
             date = date,
             note = note
         )
+        if (isApp) {
+            prependChangelogEntry(
+                file = appChangelogFile(matchedProject),
+                gradlePath = gradlePath,
+                versionName = nextName,
+                date = date,
+                note = note
+            )
+        }
 
         if (inGit && headName == null) {
             val baseName = if (stack) workingName else currentName
@@ -716,7 +783,11 @@ tasks.register("bumpVersion") {
         val codeSummary = if (nextCode != null) " (versionCode $currentCode -> $nextCode)" else ""
         val tag = moduleTag(gradlePath, nextName)
         println("Bumped $gradlePath: v$currentName -> v$nextName$codeSummary")
-        println("Updated versions.properties and VERSIONS.md.")
+        if (isApp) {
+            println("Updated versions.properties, VERSIONS.md, and ${matchedProject.relativeDir()}/CHANGELOG.md.")
+        } else {
+            println("Updated versions.properties and VERSIONS.md.")
+        }
         println("Suggested git tag: git tag $tag")
     }
 }

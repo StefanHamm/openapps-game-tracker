@@ -61,6 +61,18 @@ gradlew checkVersions
 
 Module keys accept `apps/hub` or `apps.hub`. Keep notes free of single quotes. On PowerShell, wrap the note in single quotes.
 
+## App changelog
+
+For `:apps:*`, `-Pnote` is the user-facing changelog line. `bumpVersion` writes it to `apps/<name>/CHANGELOG.md` as:
+
+```markdown
+## [0.1.1] - 2026-12-04
+
+- What changed for someone using this app.
+```
+
+The same note is appended in `VERSIONS.md`. Library and tracker bumps are recorded only in `VERSIONS.md`. Do not edit `CHANGELOG.md` by hand. Replacing a pending bump removes that version's changelog section and writes the new one. `checkVersions` fails if the current app version has no section.
+
 To correct a pending bump's part or note, run `bumpVersion` again. It recomputes from the committed version (or from the pre-bump version if that key is not in `HEAD` yet).
 
 `-PsetVersion=x.y.z` sets an explicit version instead of a part. `-PfailOnPending=true` makes `versionImpact` fail while any `BUMP` row remains.
