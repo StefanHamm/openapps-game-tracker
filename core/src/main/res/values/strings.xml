@@ -11,16 +11,16 @@
     <string name="cast_button">Cast</string>
     <string name="cast_active">Casting</string>
     <string name="cast_sheet_title">Cast to Screen</string>
-    <string name="cast_sheet_subtitle">Mirror live scores to a TV or external display.</string>
-    <string name="cast_external_displays">Detected Displays</string>
-    <string name="cast_no_displays">No wireless or external display connected yet.</string>
-    <string name="cast_connect_display">Cast Here</string>
-    <string name="cast_disconnect">Stop Casting</string>
-    <string name="cast_open_system">Open Android Cast Settings</string>
-    <string name="cast_preview_tv">Preview Big Screen Mode</string>
-    <string name="cast_close_preview">Exit Big Screen</string>
+    <string name="cast_external_displays">Available screens</string>
+    <string name="cast_no_displays">Searching for screens…</string>
+    <string name="cast_connect_display">Cast</string>
+    <string name="cast_disconnect">Stop</string>
+    <string name="cast_connecting">Connecting…</string>
+    <string name="cast_preview_tv">TV preview</string>
+    <string name="cast_close_preview">Exit preview</string>
     <string name="cast_tv_waiting">Start a game to display live scores here</string>
-    <string name="cast_settings_unavailable">System cast settings are unavailable on this device.</string>
+    <string name="cast_tv_total">Total</string>
+    <string name="cast_tv_round_short">R%1$d</string>
 
     <!-- Shared Game Labels -->
     <string name="game_choose_group">Select Group</string>
@@ -31,6 +31,7 @@
     <string name="game_start_button">Start Game</string>
     <string name="game_round_label">Round %1$d</string>
     <string name="game_target_badge">Goal: %1$d</string>
+    <string name="game_max_players_badge">Max %1$d</string>
     <string name="game_lowest_wins">Lowest Wins</string>
     <string name="game_highest_wins">Highest Wins</string>
     <string name="game_previous_round">Prev Round</string>
@@ -75,7 +76,10 @@
     <string name="group_save_button">Save Group</string>
     <string name="group_min_players_hint">Add at least 2 players to save this group.</string>
     <string name="group_delete_confirm_title">Delete %1$s?</string>
-    <string name="group_delete_confirm_body">This removes the group from your saved list.</string>
+    <string name="group_delete_confirm_body">This removes the group from your saved list. You can restore it from Recently deleted.</string>
+    <string name="groups_recently_deleted">Recently deleted</string>
+    <string name="groups_restore_button">Restore</string>
+    <string name="groups_forget_deleted">Remove from recently deleted</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>

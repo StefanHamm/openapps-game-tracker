@@ -77,6 +77,16 @@ data class GameStatsBreakdown(
     val topWinnerWins: Int
 )
 
+data class GroupStatsBreakdown(
+    val groupKey: String,
+    val groupName: String,
+    val matchesPlayed: Int,
+    val totalRounds: Int,
+    val uniquePlayers: Int,
+    val topWinnerName: String?,
+    val topWinnerWins: Int
+)
+
 data class WinDistributionEntry(
     val playerKey: String,
     val playerName: String,
@@ -94,7 +104,8 @@ data class GlobalStatsOverview(
     val highestScore: ScoreRecordCallout?,
     val bestSingleRound: ScoreRecordCallout?,
     val gameBreakdowns: List<GameStatsBreakdown>,
-    val winDistribution: List<WinDistributionEntry>
+    val winDistribution: List<WinDistributionEntry>,
+    val groupBreakdowns: List<GroupStatsBreakdown> = emptyList()
 )
 
 data class PlayerGameBreakdown(
@@ -139,21 +150,36 @@ object StatsAnalyticsEngine {
     fun normalizePlayerKey(name: String): String =
         name.trim().lowercase()
 
+    fun normalizeGroupKey(groupName: String): String =
+        groupName.trim().lowercase()
+
     fun availableGames(matches: List<CompletedMatchRecord>): List<Pair<String, String>> =
         matches
             .groupBy { it.gameId }
             .map { (id, list) -> id to list.first().gameTitle }
             .sortedBy { it.second.lowercase() }
 
+    fun availableGroups(matches: List<CompletedMatchRecord>): List<Pair<String, String>> =
+        matches
+            .mapNotNull { match ->
+                val display = match.groupName.trim()
+                if (display.isEmpty()) null else normalizeGroupKey(display) to display
+            }
+            .groupBy { it.first }
+            .map { (key, list) -> key to list.first().second }
+            .sortedBy { it.second.lowercase() }
+
     fun filterMatches(
         matches: List<CompletedMatchRecord>,
         gameId: String? = null,
-        playerKey: String? = null
+        playerKey: String? = null,
+        groupKey: String? = null
     ): List<CompletedMatchRecord> =
         matches.filter { match ->
             val gameOk = gameId == null || match.gameId == gameId
+            val groupOk = groupKey == null || normalizeGroupKey(match.groupName) == groupKey
             val playerOk = playerKey == null || match.players.any { normalizePlayerKey(it.name) == playerKey }
-            gameOk && playerOk
+            gameOk && groupOk && playerOk
         }
 
     fun computeGlobalOverview(matches: List<CompletedMatchRecord>): GlobalStatsOverview {
@@ -236,6 +262,45 @@ object StatsAnalyticsEngine {
             }
             .sortedByDescending { it.matchesPlayed }
 
+        val groupBreakdowns = matches
+            .mapNotNull { m ->
+                val trimmed = m.groupName.trim()
+                if (trimmed.isEmpty()) null else normalizeGroupKey(trimmed) to m
+            }
+            .groupBy({ it.first }, { it.second })
+            .map { (groupKey, groupMatches) ->
+                val displayName = groupMatches.first().groupName.trim()
+                val roundsSum = groupMatches.sumOf { it.rounds.size.coerceAtLeast(1) }
+                val uniquePlayersCount = groupMatches
+                    .flatMap { it.players }
+                    .map { normalizePlayerKey(it.name) }
+                    .filter { it.isNotEmpty() }
+                    .toSet()
+                    .size
+                val winnerCounts = mutableMapOf<String, Pair<String, Int>>()
+                groupMatches.forEach { m ->
+                    m.winners().forEach { winner ->
+                        val key = normalizePlayerKey(winner.name)
+                        val prev = winnerCounts[key]
+                        winnerCounts[key] = winner.name to ((prev?.second ?: 0) + 1)
+                    }
+                }
+                val topWinner = winnerCounts.values.maxByOrNull { it.second }
+                GroupStatsBreakdown(
+                    groupKey = groupKey,
+                    groupName = displayName,
+                    matchesPlayed = groupMatches.size,
+                    totalRounds = roundsSum,
+                    uniquePlayers = uniquePlayersCount,
+                    topWinnerName = topWinner?.first,
+                    topWinnerWins = topWinner?.second ?: 0
+                )
+            }
+            .sortedWith(
+                compareByDescending<GroupStatsBreakdown> { it.matchesPlayed }
+                    .thenBy { it.groupName.lowercase() }
+            )
+
         val winDistribution = playerSummaries
             .filter { it.wins > 0 }
             .take(8)
@@ -258,7 +323,8 @@ object StatsAnalyticsEngine {
             highestScore = highestScore,
             bestSingleRound = bestRound,
             gameBreakdowns = gameBreakdowns,
-            winDistribution = winDistribution
+            winDistribution = winDistribution,
+            groupBreakdowns = groupBreakdowns
         )
     }
 

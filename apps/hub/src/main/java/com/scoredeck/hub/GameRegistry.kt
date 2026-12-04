@@ -2,6 +2,10 @@ package com.scoredeck.hub
 
 import com.scoredeck.core.game.GameTrackerPlugin
 import com.scoredeck.games.flipseven.Flip7Plugin
+import com.scoredeck.games.scrabble.ScrabblePlugin
+import com.scoredeck.games.spynet.SpyNetPlugin
+import com.scoredeck.games.sushigo.SushiGoPlugin
+import com.scoredeck.games.wizard.WizardPlugin
 
 /**
  * Central catalog of all reusable `:games:*` plugins bundled in the All-in-One ScoreDeck Hub app.
@@ -12,6 +16,10 @@ import com.scoredeck.games.flipseven.Flip7Plugin
  */
 object GameRegistry {
     val allPlugins: List<GameTrackerPlugin> = listOf(
-        Flip7Plugin
+        Flip7Plugin,
+        WizardPlugin,
+        ScrabblePlugin,
+        SushiGoPlugin,
+        SpyNetPlugin
     )
 }

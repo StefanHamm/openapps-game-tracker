@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sushigo_game_title">Sushi Go!</string>
+    <string name="sushigo_tagline">Card-drafting score tracker</string>
+    <string name="sushigo_launcher_title">Sushi Go!</string>
+    <string name="sushigo_launcher_subtitle">3-round sushi feast</string>
+    <string name="sushigo_all_games">All Games</string>
+    <string name="sushigo_rounds_badge">3 Rounds</string>
+    <string name="sushigo_deal_hint">%1$d players: deal %2$d cards per round.</string>
+    <string name="sushigo_player_count_note">Official Sushi Go! is 2–5 players. You can still track %1$d players across 3 rounds.</string>
+
+    <string name="sushigo_guide_title">Scoring Quick Guide</string>
+    <string name="sushigo_guide_maki">Maki: Most +6, 2nd +3 (ties split)</string>
+    <string name="sushigo_guide_tempura">Tempura: +5 per pair</string>
+    <string name="sushigo_guide_sashimi">Sashimi: +10 per set of 3</string>
+    <string name="sushigo_guide_dumplings">Dumplings: 1 / 3 / 6 / 10 / 15</string>
+    <string name="sushigo_guide_nigiri">Nigiri: Egg 1, Salmon 2, Squid 3 (×3 Wasabi)</string>
+    <string name="sushigo_guide_pudding">Pudding: Most +6, Fewest -6 at end (no -6 in 2P)</string>
+
+    <string name="sushigo_round_of_total">R%1$d / %2$d</string>
+    <string name="sushigo_cards_badge">%1$d cards</string>
+    <string name="sushigo_finish_game">Finish Game</string>
+    <string name="sushigo_final_badge">Final</string>
+
+    <string name="sushigo_maki_strip_label">Maki</string>
+    <string name="sushigo_pudding_strip_label">Puddings</string>
+    <string name="sushigo_pudding_final_note">Final Pudding bonus active</string>
+
+    <string name="sushigo_section_sets">Rolls &amp; Sets</string>
+    <string name="sushigo_section_nigiri">Nigiri</string>
+    <string name="sushigo_nigiri_plain">Plain</string>
+    <string name="sushigo_nigiri_wasabi">Wasabi ×3</string>
+    <string name="sushigo_section_dessert">Dessert (Kept All Game)</string>
+
+    <string name="sushigo_card_maki">Maki Icons</string>
+    <string name="sushigo_card_tempura">Tempura</string>
+    <string name="sushigo_card_sashimi">Sashimi</string>
+    <string name="sushigo_card_dumplings">Dumplings</string>
+    <string name="sushigo_card_egg">Egg</string>
+    <string name="sushigo_card_salmon">Salmon</string>
+    <string name="sushigo_card_squid">Squid</string>
+    <string name="sushigo_card_pudding">Pudding</string>
+
+    <string name="sushigo_hint_maki">6 / 3 pts</string>
+    <string name="sushigo_hint_tempura">5 / pair</string>
+    <string name="sushigo_hint_sashimi">10 / 3</string>
+    <string name="sushigo_hint_dumplings">1–15 pts</string>
+    <string name="sushigo_hint_pts">%1$d pt</string>
+    <string name="sushigo_hint_pts_plural">%1$d pts</string>
+    <string name="sushigo_pudding_total_hint">Total: %1$d</string>
+
+    <string name="sushigo_tap_to_score">Tap to count cards</string>
+    <string name="sushigo_round_pts_label">Round: %1$s</string>
+    <string name="sushigo_maki_bonus_chip">Maki %1$s</string>
+    <string name="sushigo_pudding_chip">Pudding %1$d</string>
+    <string name="sushigo_pudding_bonus_chip">Pudding %1$s</string>
+    <string name="sushigo_clear_round">Clear Round</string>
+
+    <string name="sushigo_winner_tie_title">Tie: %1$s!</string>
+    <string name="sushigo_winner_subtitle">Final score %1$d after %2$d rounds.</string>
+    <string name="sushigo_winner_pudding_tiebreak">Won via Pudding tiebreaker (%1$d puddings)!</string>
+    <string name="sushigo_history_pudding_title">Final Pudding Scoring</string>
+    <string name="sushigo_tv_pudding_row">Pudding</string>
+    <string name="sushigo_tv_maki_short">M%1$s</string>
+</resources>

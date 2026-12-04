@@ -1,0 +1,19 @@
+---
+description: Every game counter/tracker ships both as its own standalone app and inside the ScoreDeck Hub app
+alwaysApply: true
+---
+
+# Dual-Ship Game Architecture
+
+Every game counter / score tracker in ScoreDeck **must** ship **both** as:
+
+1. **A reusable game library (`:games:<game>`)** implementing `GameTrackerPlugin` + `GameController` (including JSON sync snapshot/action codecs, a dedicated `TvContent` scoreboard for Cast/TV, localized strings in `en`/`de`/`es`/`fr`, and unit tests), **bundled into the All-in-One Hub (`:apps:hub`)** via `apps/hub/build.gradle.kts` and `apps/hub/src/main/java/com/scoredeck/hub/GameRegistry.kt`, **and**
+2. **A standalone solo Android app (`:apps:<game>`)** mounting only that game's plugin via `SyncedScoreDeckActivity`, with:
+   - its own unique `namespace` and `applicationId` (`com.scoredeck.<game>`),
+   - a unique adaptive launcher icon (`ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`) sharing the ScoreDeck obsidian-slate single-app background style,
+   - localized app strings (`values`, `values-de`, `values-es`, `values-fr`),
+   - `apps/<game>/CHANGELOG.md` initialized at `0.1.0`,
+   - `settings.gradle.kts` entries for both `:games:<game>` and `:apps:<game>`,
+   - `versions.properties` entries (`games.<game>.versionName=0.1.0`, `apps.<game>.versionName=0.1.0`, `apps.<game>.versionCode=1`), synced via `gradlew syncVersionsDoc`.
+
+Never add a game counter only to `:apps:hub` or only as a standalone app — always create both `:games:<game>` and `:apps:<game>` and register `:games:<game>` in `:apps:hub` (excluding non-game utility modules like `:apps:template`).

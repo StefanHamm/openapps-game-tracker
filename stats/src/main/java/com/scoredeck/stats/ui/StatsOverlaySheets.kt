@@ -19,10 +19,16 @@ fun StatsOverlaySheets(
 ) {
     val inspectedPlayerKey = uiState.inspectingPlayerKey
     if (inspectedPlayerKey != null && uiState.inspectingMatch == null) {
-        val playerSummary = remember(uiState.matches, uiState.selectedGameIdFilter, inspectedPlayerKey) {
+        val playerSummary = remember(
+            uiState.matches,
+            uiState.selectedGameIdFilter,
+            uiState.selectedGroupKeyFilter,
+            inspectedPlayerKey
+        ) {
             val filtered = StatsAnalyticsEngine.filterMatches(
                 matches = uiState.matches,
-                gameId = uiState.selectedGameIdFilter
+                gameId = uiState.selectedGameIdFilter,
+                groupKey = uiState.selectedGroupKeyFilter
             )
             StatsAnalyticsEngine.computePlayerSummaries(filtered)
                 .firstOrNull { it.playerKey == inspectedPlayerKey }

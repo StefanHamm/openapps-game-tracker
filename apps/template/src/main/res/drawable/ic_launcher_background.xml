@@ -1,13 +1,115 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Shared ScoreDeck single-app Obsidian-Slate base canvas -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="108"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#192338"
+                    android:offset="0.0" />
+                <item
+                    android:color="#101828"
+                    android:offset="0.58" />
+                <item
+                    android:color="#0B111E"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft top-left ambient sheen (Template Amber tint) -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="26"
+                android:centerY="24"
+                android:gradientRadius="68"
+                android:type="radial">
+                <item
+                    android:color="#2CFBBF24"
+                    android:offset="0.0" />
+                <item
+                    android:color="#00FBBF24"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle upper-right geometric corner facet -->
     <path
-        android:fillColor="#4F46E5"
-        android:pathData="M0,0h108v108h-108z" />
-    <path
-        android:fillColor="#3730A3"
-        android:pathData="M0,68 L108,36 L108,108 L0,108 Z" />
+        android:fillColor="#12FFFFFF"
+        android:pathData="M66,0 L108,0 L108,42 Z" />
+
+    <!-- Signature ScoreDeck diagonal lower plane -->
+    <path android:pathData="M0,71 L108,35 L108,108 L0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="108"
+                android:startX="12"
+                android:startY="54"
+                android:type="linear">
+                <item
+                    android:color="#0B1220"
+                    android:offset="0.0" />
+                <item
+                    android:color="#221A14"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Restrained Amber bottom-right accent glow -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="84"
+                android:centerY="86"
+                android:gradientRadius="58"
+                android:type="radial">
+                <item
+                    android:color="#52F59E0B"
+                    android:offset="0.0" />
+                <item
+                    android:color="#14D97706"
+                    android:offset="0.55" />
+                <item
+                    android:color="#00D97706"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Signature ScoreDeck diagonal accent hairline -->
+    <path android:pathData="M0,70.2 L108,34.2 L108,36.6 L0,72.6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="35"
+                android:startX="0"
+                android:startY="71"
+                android:type="linear">
+                <item
+                    android:color="#1AFBBF24"
+                    android:offset="0.0" />
+                <item
+                    android:color="#99FBBF24"
+                    android:offset="0.5" />
+                <item
+                    android:color="#26F59E0B"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

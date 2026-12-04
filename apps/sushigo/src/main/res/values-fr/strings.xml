@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sushi Go! Score</string>
+    <string name="app_tagline">Compteur pour Sushi Go!</string>
+    <string name="sushigo_version">Sushi Go! Score • v%1$s (%2$d)</string>
+</resources>

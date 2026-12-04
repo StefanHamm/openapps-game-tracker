@@ -33,7 +33,9 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,7 +79,7 @@ private enum class BreakdownMode {
     BY_ROUNDS
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun MatchDetailSheet(
     match: CompletedMatchRecord,
@@ -121,8 +123,7 @@ fun MatchDetailSheet(
                                     if (match.isLive) R.string.stats_match_live_title
                                     else R.string.stats_match_summary_title
                                 ),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.headlineSmallEmphasized,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -142,8 +143,7 @@ fun MatchDetailSheet(
                             ) {
                                 Text(
                                     text = stringResource(R.string.stats_live_badge),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    style = MaterialTheme.typography.labelSmallEmphasized,
                                     color = MaterialTheme.colorScheme.onSecondary,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
@@ -193,7 +193,7 @@ fun MatchDetailSheet(
 
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
+                        shape = MaterialTheme.shapes.largeIncreased,
                         color = MaterialTheme.colorScheme.tertiaryContainer,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary)
                     ) {
@@ -221,8 +221,7 @@ fun MatchDetailSheet(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = headline,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleMediumEmphasized,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -230,8 +229,7 @@ fun MatchDetailSheet(
                             }
                             Text(
                                 text = topScore.toString(),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
+                                style = MaterialTheme.typography.headlineSmallEmphasized,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                         }
@@ -243,7 +241,7 @@ fun MatchDetailSheet(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.largeIncreased,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
@@ -262,8 +260,7 @@ fun MatchDetailSheet(
                             )
                             Text(
                                 text = stringResource(R.string.stats_chart_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                                style = MaterialTheme.typography.titleMediumEmphasized
                             )
                         }
 
@@ -284,8 +281,7 @@ fun MatchDetailSheet(
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             text = stringResource(R.string.stats_highlights_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleMediumEmphasized
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             analysis.highlights.chunked(2).forEach { pair ->
@@ -314,8 +310,7 @@ fun MatchDetailSheet(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = stringResource(R.string.stats_breakdown_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.titleMediumEmphasized
                     )
 
                     PillSegmentedControl(
@@ -360,8 +355,7 @@ fun MatchDetailSheet(
                                                 Column(modifier = Modifier.weight(1f)) {
                                                     Text(
                                                         text = playerSeries.player.name,
-                                                        style = MaterialTheme.typography.titleSmall,
-                                                        fontWeight = FontWeight.Bold,
+                                                        style = MaterialTheme.typography.titleSmallEmphasized,
                                                         maxLines = 1,
                                                         overflow = TextOverflow.Ellipsis
                                                     )
@@ -378,8 +372,7 @@ fun MatchDetailSheet(
                                                 }
                                                 Text(
                                                     text = playerSeries.finalScore.toString(),
-                                                    style = MaterialTheme.typography.titleLarge,
-                                                    fontWeight = FontWeight.ExtraBold,
+                                                    style = MaterialTheme.typography.titleLargeEmphasized,
                                                     color = if (isWinner) {
                                                         MaterialTheme.colorScheme.secondary
                                                     } else {
@@ -556,14 +549,21 @@ fun MatchDetailSheet(
                 )
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text(stringResource(CoreR.string.action_cancel))
+                TextButton(
+                    onClick = { showDeleteConfirm = false },
+                    shapes = ButtonDefaults.shapes()
+                ) {
+                    Text(
+                        text = stringResource(CoreR.string.action_cancel),
+                        style = MaterialTheme.typography.labelLargeEmphasized
+                    )
                 }
             }
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HighlightBadgeCard(
     highlight: ComputedMatchHighlight,
@@ -671,8 +671,7 @@ private fun HighlightBadgeCard(
                 )
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelMediumEmphasized,
                     color = contentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -681,8 +680,7 @@ private fun HighlightBadgeCard(
             if (!highlight.playerName.isNullOrBlank()) {
                 Text(
                     text = highlight.playerName,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.ExtraBold,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                     color = contentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

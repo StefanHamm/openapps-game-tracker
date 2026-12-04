@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -32,13 +33,18 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -55,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -75,8 +82,11 @@ import java.util.UUID
 @Composable
 fun GroupsScreen(
     groups: List<PlayerGroup>,
+    deletedGroups: List<PlayerGroup> = emptyList(),
     onUpsertGroup: (PlayerGroup) -> Unit,
     onDeleteGroup: (String) -> Unit,
+    onRestoreGroup: (String) -> Unit = {},
+    onForgetDeletedGroup: (String) -> Unit = {},
     onPlayWithGroup: (PlayerGroup) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -178,6 +188,24 @@ fun GroupsScreen(
                 )
             }
         }
+
+        if (deletedGroups.isNotEmpty()) {
+            item(key = "recently-deleted-header") {
+                Text(
+                    text = stringResource(R.string.groups_recently_deleted),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp, start = 4.dp)
+                )
+            }
+            items(deletedGroups, key = { "deleted-${it.id}" }) { group ->
+                DeletedGroupCard(
+                    group = group,
+                    onRestore = { onRestoreGroup(group.id) },
+                    onForget = { onForgetDeletedGroup(group.id) }
+                )
+            }
+        }
     }
 
     if (showEditorSheet) {
@@ -215,8 +243,14 @@ fun GroupsScreen(
                 )
             },
             dismissButton = {
-                TextButton(onClick = { groupPendingDelete = null }) {
-                    Text(stringResource(R.string.action_cancel))
+                TextButton(
+                    onClick = { groupPendingDelete = null },
+                    shapes = ButtonDefaults.shapes()
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_cancel),
+                        style = MaterialTheme.typography.labelLargeEmphasized
+                    )
                 }
             }
         )
@@ -251,7 +285,7 @@ private fun GroupCard(
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = group.name,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -321,43 +355,136 @@ private fun GroupCard(
                     horizontalPadding = 16.dp,
                     modifier = Modifier.weight(1f)
                 )
-                Surface(
+                FilledTonalIconButton(
                     onClick = onEdit,
                     modifier = Modifier.size(50.dp),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    shapes = IconButtonDefaults.shapes(),
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.Edit,
-                            contentDescription = stringResource(R.string.groups_edit_button),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = stringResource(R.string.groups_edit_button),
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
-                Surface(
+                OutlinedIconButton(
                     onClick = onDelete,
                     modifier = Modifier.size(50.dp),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shapes = IconButtonDefaults.shapes(),
+                    colors = IconButtonDefaults.outlinedIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.error
+                    ),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.DeleteOutline,
-                            contentDescription = stringResource(R.string.groups_delete_button),
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Rounded.DeleteOutline,
+                        contentDescription = stringResource(R.string.groups_delete_button),
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun DeletedGroupCard(
+    group: PlayerGroup,
+    onRestore: () -> Unit,
+    onForget: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.largeIncreased,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(14.dp)
+                        .clip(CircleShape)
+                        .background(Color(group.accentColorHex))
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = group.name,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                ) {
+                    Text(
+                        text = stringResource(R.string.groups_player_count, group.players.size),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            if (group.players.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = group.players.joinToString { it.name },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TonalPillButton(
+                    text = stringResource(R.string.groups_restore_button),
+                    icon = Icons.Rounded.Restore,
+                    onClick = onRestore,
+                    modifier = Modifier.weight(1f)
+                )
+                OutlinedIconButton(
+                    onClick = onForget,
+                    modifier = Modifier.size(42.dp),
+                    shapes = IconButtonDefaults.shapes(),
+                    colors = IconButtonDefaults.outlinedIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.groups_forget_deleted),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun GroupEditorSheetContent(
     initialGroup: PlayerGroup?,
@@ -398,7 +525,7 @@ private fun GroupEditorSheetContent(
                 if (initialGroup == null) R.string.group_editor_create_title
                 else R.string.group_editor_edit_title
             ),
-            style = MaterialTheme.typography.headlineSmall
+            style = MaterialTheme.typography.headlineSmallEmphasized
         )
 
         OutlinedTextField(
@@ -421,32 +548,56 @@ private fun GroupEditorSheetContent(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                GroupAccentPalette.forEach { hex ->
-                    val selected = hex == accentColor
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(Color(hex))
-                            .border(
-                                width = if (selected) 3.dp else 0.dp,
-                                color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
-                                shape = CircleShape
-                            )
-                            .clickable { accentColor = hex },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (selected) {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val density = LocalDensity.current
+                val swatchSize = 34.dp
+                val minGap = 6.dp
+                val preferredGap = 10.dp
+                val count = GroupAccentPalette.size
+
+                val availablePx = constraints.maxWidth
+                val swatchPx = with(density) { swatchSize.roundToPx() }
+                val minGapPx = with(density) { minGap.roundToPx() }
+                val preferredGapPx = with(density) { preferredGap.roundToPx() }
+                val fitsSingleRow = !constraints.hasBoundedWidth || count <= 1 ||
+                    (swatchPx * count + minGapPx * (count - 1)) <= availablePx
+                val horizontalGap = if (constraints.hasBoundedWidth && fitsSingleRow && count > 1) {
+                    val maxGapPx = (availablePx - swatchPx * count) / (count - 1)
+                    with(density) { maxGapPx.coerceIn(minGapPx, preferredGapPx).toDp() }
+                } else {
+                    preferredGap
+                }
+                val maxPerRow = if (fitsSingleRow) count else ((count + 1) / 2).coerceAtLeast(1)
+
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(horizontalGap),
+                    verticalArrangement = Arrangement.spacedBy(preferredGap),
+                    maxItemsInEachRow = maxPerRow
+                ) {
+                    GroupAccentPalette.forEach { hex ->
+                        val selected = hex == accentColor
+                        Box(
+                            modifier = Modifier
+                                .size(swatchSize)
+                                .clip(CircleShape)
+                                .background(Color(hex))
+                                .border(
+                                    width = if (selected) 3.dp else 0.dp,
+                                    color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                                    shape = CircleShape
+                                )
+                                .clickable { accentColor = hex },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (selected) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -510,10 +661,14 @@ private fun GroupEditorSheetContent(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = player.name,
-                                    style = MaterialTheme.typography.labelLarge
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
                                 )
                                 IconButton(
                                     onClick = { players.remove(player) },
+                                    shapes = IconButtonDefaults.shapes(),
                                     modifier = Modifier.size(28.dp)
                                 ) {
                                     Icon(

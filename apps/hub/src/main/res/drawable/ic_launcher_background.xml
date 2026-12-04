@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Flagship ScoreDeck Hub Indigo gradient canvas (same geometric blueprint as single apps) -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="108"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#5B54F0"
+                    android:offset="0.0" />
+                <item
+                    android:color="#4338CA"
+                    android:offset="0.58" />
+                <item
+                    android:color="#312E81"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft top-left luminous glow -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="26"
+                android:centerY="24"
+                android:gradientRadius="68"
+                android:type="radial">
+                <item
+                    android:color="#48A5B4FC"
+                    android:offset="0.0" />
+                <item
+                    android:color="#00A5B4FC"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle upper-right geometric corner facet -->
+    <path
+        android:fillColor="#14FFFFFF"
+        android:pathData="M66,0 L108,0 L108,42 Z" />
+
+    <!-- Signature ScoreDeck diagonal lower plane -->
+    <path android:pathData="M0,71 L108,35 L108,108 L0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="108"
+                android:startX="12"
+                android:startY="54"
+                android:type="linear">
+                <item
+                    android:color="#312E81"
+                    android:offset="0.0" />
+                <item
+                    android:color="#1E1B4B"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle multi-game Emerald-Indigo bottom-right glow -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="84"
+                android:centerY="86"
+                android:gradientRadius="56"
+                android:type="radial">
+                <item
+                    android:color="#3D10B981"
+                    android:offset="0.0" />
+                <item
+                    android:color="#0010B981"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Signature ScoreDeck diagonal accent hairline -->
+    <path android:pathData="M0,70.2 L108,34.2 L108,36.6 L0,72.6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="35"
+                android:startX="0"
+                android:startY="71"
+                android:type="linear">
+                <item
+                    android:color="#22C7D2FE"
+                    android:offset="0.0" />
+                <item
+                    android:color="#99C7D2FE"
+                    android:offset="0.5" />
+                <item
+                    android:color="#26A5B4FC"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

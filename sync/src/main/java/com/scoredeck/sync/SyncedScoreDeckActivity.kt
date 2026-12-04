@@ -2,6 +2,7 @@ package com.scoredeck.sync
 
 import android.app.Application
 import android.os.Bundle
+import androidx.activity.compose.BackHandler
 import androidx.activity.viewModels
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
@@ -24,10 +25,12 @@ import com.scoredeck.core.model.ComponentKind
 import com.scoredeck.core.model.ComponentVersion
 import com.scoredeck.core.model.PlayerGroup
 import com.scoredeck.core.model.ScoreDeckCoreVersion
+import com.scoredeck.core.ui.components.CastTvWaiting
 import com.scoredeck.core.sync.DiscoveredHost
 import com.scoredeck.core.sync.LocalSyncUiState
 import com.scoredeck.core.sync.SyncRole
 import com.scoredeck.stats.ScoreDeckStatsVersion
+import com.scoredeck.stats.analytics.StatsAnalyticsEngine
 import com.scoredeck.stats.ui.StatsOverlaySheets
 import com.scoredeck.stats.ui.StatsScreen
 import com.scoredeck.stats.viewmodel.StatsViewModel
@@ -191,6 +194,18 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
     }
 
     @Composable
+    override fun rememberBrandLauncherBackgroundRes(): Int? {
+        val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
+        return currentPlugin(selectedId)?.descriptor?.launcherBackgroundRes
+    }
+
+    @Composable
+    override fun rememberBrandLauncherForegroundRes(): Int? {
+        val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
+        return currentPlugin(selectedId)?.descriptor?.launcherForegroundRes
+    }
+
+    @Composable
     override fun rememberLightColorScheme(): ColorScheme {
         val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
         return currentPlugin(selectedId)?.lightColorScheme ?: lightColorScheme
@@ -233,6 +248,18 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
             )
         )
         return trackerVersions + moduleVersions
+    }
+
+    @Composable
+    override fun TvScreen() {
+        val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
+        val plugin = currentPlugin(selectedId)
+        val controller = plugin?.let { sessionViewModel.controllerFor(it.descriptor.id) }
+        if (plugin != null && controller != null) {
+            plugin.TvContent(controller)
+        } else {
+            CastTvWaiting(title = appTitle)
+        }
     }
 
     @Composable
@@ -302,9 +329,18 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
         groups: List<PlayerGroup>,
         onGoToGroups: () -> Unit
     ) {
+        val coreState by coreViewModel.uiState.collectAsStateWithLifecycle()
         val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
         val syncState by sessionViewModel.syncState.collectAsStateWithLifecycle()
         val plugin = currentPlugin(selectedId)
+
+        BackHandler(
+            enabled = showHubGamePicker &&
+                selectedId != null &&
+                coreState.selectedTab == AppTab.GAME
+        ) {
+            sessionViewModel.selectGame(null)
+        }
 
         // When a guest connects and receives a match, keep them focused on the Game tab
         LaunchedEffect(syncState.role, syncState.activeGameId) {
@@ -351,6 +387,7 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
 
     @Composable
     override fun StatsTabContent() {
+        val coreState by coreViewModel.uiState.collectAsStateWithLifecycle()
         val statsState by statsViewModel.uiState.collectAsStateWithLifecycle()
         val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
         val plugin = currentPlugin(selectedId)
@@ -359,12 +396,26 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
         val liveSnapshot = androidx.compose.runtime.remember(controller, stateVer) {
             controller?.buildLiveMatchSnapshot()
         }
+        val groupAccentColors = androidx.compose.runtime.remember(
+            coreState.groups,
+            coreState.deletedGroups
+        ) {
+            buildMap {
+                coreState.deletedGroups.forEach { group ->
+                    put(StatsAnalyticsEngine.normalizeGroupKey(group.name), group.accentColorHex)
+                }
+                coreState.groups.forEach { group ->
+                    put(StatsAnalyticsEngine.normalizeGroupKey(group.name), group.accentColorHex)
+                }
+            }
+        }
 
         StatsScreen(
             uiState = statsState,
             liveMatchSnapshot = liveSnapshot,
             onSelectSubTab = statsViewModel::selectSubTab,
             onSelectGameFilter = statsViewModel::setGameFilter,
+            onSelectGroupFilter = statsViewModel::setGroupFilter,
             onSelectPlayerFilter = statsViewModel::setPlayerFilter,
             onSelectPlayerSort = statsViewModel::setPlayerSort,
             onPlayerSearchChange = statsViewModel::setPlayerSearchQuery,
@@ -372,7 +423,8 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
             onInspectPlayer = { key -> statsViewModel.inspectPlayer(key) },
             onDeleteMatch = statsViewModel::deleteMatch,
             onClearAllHistory = statsViewModel::clearAllHistory,
-            onGoToGame = { coreViewModel.selectTab(AppTab.GAME) }
+            onGoToGame = { coreViewModel.selectTab(AppTab.GAME) },
+            groupAccentColors = groupAccentColors
         )
     }
 

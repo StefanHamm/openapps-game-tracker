@@ -44,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.scoredeck.core.sync.DiscoveredHost
@@ -253,6 +252,7 @@ fun LocalSyncSheet(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HostingStatusCard(
     syncState: LocalSyncUiState,
@@ -261,7 +261,7 @@ private fun HostingStatusCard(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
     ) {
@@ -277,8 +277,7 @@ private fun HostingStatusCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.sync_hosting_active_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.titleMediumEmphasized
                     )
                     Text(
                         text = syncState.activeGameTitle.orEmpty(),
@@ -358,6 +357,7 @@ private fun HostingStatusCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun GuestStatusCard(
     syncState: LocalSyncUiState,
@@ -365,7 +365,7 @@ private fun GuestStatusCard(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary)
     ) {
@@ -385,8 +385,7 @@ private fun GuestStatusCard(
                         } else {
                             stringResource(R.string.sync_connected_to, syncState.hostName.orEmpty())
                         },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.titleMediumEmphasized
                     )
                     Text(
                         text = syncState.activeGameTitle.orEmpty(),
@@ -435,6 +434,7 @@ private fun GuestStatusCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DiscoveredHostRow(
     host: DiscoveredHost,
@@ -459,8 +459,7 @@ private fun DiscoveredHostRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "${host.gameTitle} • ${host.hostName}",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

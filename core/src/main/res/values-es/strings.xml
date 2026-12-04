@@ -11,16 +11,16 @@
     <string name="cast_button">Enviar</string>
     <string name="cast_active">Transmitiendo</string>
     <string name="cast_sheet_title">Transmitir a pantalla</string>
-    <string name="cast_sheet_subtitle">Muestra los puntajes en vivo en un TV o pantalla externa.</string>
-    <string name="cast_external_displays">Pantallas detectadas</string>
-    <string name="cast_no_displays">Aún no hay ninguna pantalla externa o inalámbrica conectada.</string>
-    <string name="cast_connect_display">Transmitir aquí</string>
-    <string name="cast_disconnect">Detener transmisión</string>
-    <string name="cast_open_system">Abrir ajustes de transmisión</string>
-    <string name="cast_preview_tv">Vista previa en pantalla grande</string>
-    <string name="cast_close_preview">Salir de pantalla grande</string>
+    <string name="cast_external_displays">Pantallas disponibles</string>
+    <string name="cast_no_displays">Buscando pantallas…</string>
+    <string name="cast_connect_display">Enviar</string>
+    <string name="cast_disconnect">Detener</string>
+    <string name="cast_connecting">Conectando…</string>
+    <string name="cast_preview_tv">Vista previa</string>
+    <string name="cast_close_preview">Salir de la vista previa</string>
     <string name="cast_tv_waiting">Inicia una partida para ver los puntajes en vivo</string>
-    <string name="cast_settings_unavailable">Los ajustes de transmisión no están disponibles en este dispositivo.</string>
+    <string name="cast_tv_total">Total</string>
+    <string name="cast_tv_round_short">R%1$d</string>
 
     <!-- Shared Game Labels -->
     <string name="game_choose_group">Elegir grupo</string>
@@ -31,6 +31,7 @@
     <string name="game_start_button">Iniciar partida</string>
     <string name="game_round_label">Ronda %1$d</string>
     <string name="game_target_badge">Meta: %1$d</string>
+    <string name="game_max_players_badge">Máx. %1$d</string>
     <string name="game_lowest_wins">Gana el menor</string>
     <string name="game_highest_wins">Gana el mayor</string>
     <string name="game_previous_round">Anterior</string>
@@ -75,7 +76,10 @@
     <string name="group_save_button">Guardar grupo</string>
     <string name="group_min_players_hint">Añade al menos 2 jugadores para guardar este grupo.</string>
     <string name="group_delete_confirm_title">¿Eliminar %1$s?</string>
-    <string name="group_delete_confirm_body">Esto eliminará el grupo de tu lista guardada.</string>
+    <string name="group_delete_confirm_body">Esto eliminará el grupo de tu lista guardada. Puedes restaurarlo en Eliminados recientemente.</string>
+    <string name="groups_recently_deleted">Eliminados recientemente</string>
+    <string name="groups_restore_button">Restaurar</string>
+    <string name="groups_forget_deleted">Quitar de eliminados recientemente</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">Ajustes</string>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scrabble_game_title">Scrabble</string>
+    <string name="scrabble_tagline">Score de mots &amp; calculateur</string>
+    <string name="scrabble_launcher_title">Scrabble</string>
+    <string name="scrabble_launcher_subtitle">Mots, scrabbles &amp; chevalets</string>
+    <string name="scrabble_all_games">Jeux</string>
+    <string name="scrabble_player_count_note">Le Scrabble officiel se joue de 2 à 4 joueurs. À %1$d joueurs, les tours alternent.</string>
+
+    <string name="scrabble_tileset_section">Valeur des lettres</string>
+    <string name="scrabble_tileset_en">EN</string>
+    <string name="scrabble_tileset_de">DE</string>
+    <string name="scrabble_tileset_es">ES</string>
+    <string name="scrabble_tileset_fr">FR</string>
+    <string name="scrabble_tileset_desc_en">Anglais (100 jetons) • Q=10, Z=10, J=8, X=8, K=5</string>
+    <string name="scrabble_tileset_desc_de">Allemand (102 jetons) • Q=10, Y=10, Ö=8, X=8, Ä/Ü=6</string>
+    <string name="scrabble_tileset_desc_es">Espagnol (100 jetons) • Z=10, J=8, Ñ=8, X=8, Q=5</string>
+    <string name="scrabble_tileset_desc_fr">Français (102 jetons) • K/W/X/Y/Z=10, J=8, Q=8</string>
+    <string name="scrabble_rules_hint">Inclut saisie rapide, calculateur DL/TL/DW/TW, bonus Scrabble +50 et décompte final des chevalets.</string>
+
+    <string name="scrabble_turn_badge">Tour %1$d</string>
+    <string name="scrabble_round_short">M%1$d</string>
+    <string name="scrabble_tally_racks">Fin &amp; Chevalets</string>
+    <string name="scrabble_stalemate_alert">%1$d tours sans points — Prêt à conclure</string>
+    <string name="scrabble_scoreless_count">%1$d tours nuls d’affilée</string>
+
+    <string name="scrabble_up_next_badge">À jouer</string>
+    <string name="scrabble_playing_now">Tour en cours</string>
+    <string name="scrabble_mode_quick">Rapide</string>
+    <string name="scrabble_mode_word">Calculateur</string>
+
+    <string name="scrabble_points_label">Points</string>
+    <string name="scrabble_word_optional_label">Mot (facultatif)</string>
+    <string name="scrabble_word_label">Mot joué</string>
+    <string name="scrabble_word_hint">ex. QUARTZ</string>
+    <string name="scrabble_cross_points_label">Mots croisés (+pts)</string>
+    <string name="scrabble_tap_tile_hint">Touchez un jeton : 1× → DL → TL → Joker (0)</string>
+    <string name="scrabble_dw_chip">MD ×2</string>
+    <string name="scrabble_dw2_chip">2× MD (×4)</string>
+    <string name="scrabble_tw_chip">MT ×3</string>
+    <string name="scrabble_tw2_chip">2× MT (×9)</string>
+    <string name="scrabble_bingo_chip">Scrabble +50</string>
+    <string name="scrabble_bingo_badge">SCRABBLE</string>
+    <string name="scrabble_record_play">Ajouter +%1$d</string>
+    <string name="scrabble_record_word_play">Ajouter %1$s (+%2$d)</string>
+    <string name="scrabble_enter_score_cta">Saisir les points</string>
+    <string name="scrabble_pass_turn">Passer</string>
+    <string name="scrabble_swap_tiles">Échanger</string>
+    <string name="scrabble_clear_input">Effacer</string>
+
+    <string name="scrabble_turn_pass">Passé</string>
+    <string name="scrabble_turn_swap">Échange</string>
+    <string name="scrabble_words_summary">%1$d mots</string>
+    <string name="scrabble_word_single">1 mot</string>
+    <string name="scrabble_bingos_summary">%1$d scrabbles</string>
+    <string name="scrabble_bingo_single">1 scrabble</string>
+    <string name="scrabble_no_plays_yet">Aucun coup joué</string>
+    <string name="scrabble_rack_delta_summary">Chevalet : %1$s</string>
+
+    <string name="scrabble_endgame_title">Décompte des chevalets</string>
+    <string name="scrabble_endgame_subtitle">Déduisez les jetons restants de chaque joueur. Celui qui vide son chevalet ajoute les points restants adverses.</string>
+    <string name="scrabble_who_went_out">Qui a vidé son chevalet ?</string>
+    <string name="scrabble_nobody_went_out">Personne (Blocage)</string>
+    <string name="scrabble_rack_input_label">Jetons ou pts</string>
+    <string name="scrabble_rack_input_hint">ex. 14 ou QRT</string>
+    <string name="scrabble_went_out_badge">Fini</string>
+    <string name="scrabble_back_to_game">Retour</string>
+    <string name="scrabble_finalize_match">Terminer la partie</string>
+
+    <string name="scrabble_winner_tie_title">Égalité : %1$s !</string>
+    <string name="scrabble_winner_subtitle">Score final %1$d après %2$d tours.</string>
+    <string name="scrabble_history_title">Journal des tours</string>
+    <string name="scrabble_history_empty">Enregistrez un mot, un passe ou un échange.</string>
+    <string name="scrabble_tv_recent_plays">Derniers coups</string>
+    <string name="scrabble_tv_final">Score final</string>
+</resources>

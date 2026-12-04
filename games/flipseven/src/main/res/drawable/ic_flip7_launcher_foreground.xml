@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group android:translateX="2">
+        <!-- Back flipping card (vibrant Emerald gradient) -->
+        <group
+            android:pivotX="54"
+            android:pivotY="68"
+            android:rotation="-14">
+            <path android:pathData="M42,32 L60,32 C63.04,32 65.5,34.46 65.5,37.5 L65.5,65.5 C65.5,68.54 63.04,71 60,71 L42,71 C38.96,71 36.5,68.54 36.5,65.5 L36.5,37.5 C36.5,34.46 38.96,32 42,32 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="65.5"
+                        android:endY="71"
+                        android:startX="36.5"
+                        android:startY="32"
+                        android:type="linear">
+                        <item
+                            android:color="#34D399"
+                            android:offset="0.0" />
+                        <item
+                            android:color="#059669"
+                            android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <!-- Small playing-card corner pip on back card -->
+            <path
+                android:fillColor="#D1FAE5"
+                android:pathData="M41.3,36.2 L43.1,38.4 L41.3,40.6 L39.5,38.4 Z" />
+        </group>
+
+        <!-- Front flipping card slightly tilted clockwise -->
+        <group
+            android:pivotX="55"
+            android:pivotY="54"
+            android:rotation="5">
+            <!-- Soft drop shadow -->
+            <path
+                android:fillColor="#38000000"
+                android:pathData="M45,32.8 L65,32.8 C68.04,32.8 70.5,35.26 70.5,38.3 L70.5,70.3 C70.5,73.34 68.04,75.8 65,75.8 L45,75.8 C41.96,75.8 39.5,73.34 39.5,70.3 L39.5,38.3 C39.5,35.26 41.96,32.8 45,32.8 Z" />
+
+            <!-- Crisp white front playing card -->
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M45,31 L65,31 C68.04,31 70.5,33.46 70.5,36.5 L70.5,68.5 C70.5,71.54 68.04,74 65,74 L45,74 C41.96,74 39.5,71.54 39.5,68.5 L39.5,36.5 C39.5,33.46 41.96,31 45,31 Z" />
+
+            <!-- Top-left mini diamond index pip -->
+            <path
+                android:fillColor="#10B981"
+                android:pathData="M44.2,35.5 L46.2,37.8 L44.2,40.1 L42.2,37.8 Z" />
+
+            <!-- Bold stylized "7" -->
+            <path
+                android:fillColor="#059669"
+                android:pathData="M45.5,41.5 L64.5,41.5 L64.5,46.2 L54.4,66.2 L48.8,66.2 L58.4,46.5 L45.5,46.5 Z" />
+
+            <!-- 4-point lucky sparkle star in lower-right negative space -->
+            <path
+                android:fillColor="#F59E0B"
+                android:pathData="M62.4,57.8 Q62.4,62 66.6,62 Q62.4,62 62.4,66.2 Q62.4,62 58.2,62 Q62.4,62 62.4,57.8 Z" />
+        </group>
+    </group>
+</vector>

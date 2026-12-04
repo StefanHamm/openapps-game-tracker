@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scrabble_game_title">Scrabble</string>
+    <string name="scrabble_tagline">Wortpunkte &amp; Steinrechner</string>
+    <string name="scrabble_launcher_title">Scrabble</string>
+    <string name="scrabble_launcher_subtitle">Wörter, Bingos &amp; Reststeine</string>
+    <string name="scrabble_all_games">Alle Spiele</string>
+    <string name="scrabble_player_count_note">Offiziell für 2–4 Spieler. Mit %1$d Spielern wird reihum gespielt.</string>
+
+    <string name="scrabble_tileset_section">Buchstabenwerte</string>
+    <string name="scrabble_tileset_en">EN</string>
+    <string name="scrabble_tileset_de">DE</string>
+    <string name="scrabble_tileset_es">ES</string>
+    <string name="scrabble_tileset_fr">FR</string>
+    <string name="scrabble_tileset_desc_en">Englisch (100 Steine) • Q=10, Z=10, J=8, X=8, K=5</string>
+    <string name="scrabble_tileset_desc_de">Deutsch (102 Steine) • Q=10, Y=10, Ö=8, X=8, Ä/Ü=6</string>
+    <string name="scrabble_tileset_desc_es">Spanisch (100 Steine) • Z=10, J=8, Ñ=8, X=8, Q=5</string>
+    <string name="scrabble_tileset_desc_fr">Französisch (102 Steine) • K/W/X/Y/Z=10, J=8, Q=8</string>
+    <string name="scrabble_rules_hint">Mit Schnelleingabe, DL/TL/DW/TW-Wortrechner, +50 Bingo-Bonus und offizieller Endabrechnung der Reststeine.</string>
+
+    <string name="scrabble_turn_badge">Zug %1$d</string>
+    <string name="scrabble_round_short">R%1$d</string>
+    <string name="scrabble_tally_racks">Beenden &amp; Steine</string>
+    <string name="scrabble_stalemate_alert">%1$d Nullzüge — Spielende möglich</string>
+    <string name="scrabble_scoreless_count">%1$d Nullzüge in Folge</string>
+
+    <string name="scrabble_up_next_badge">Am Zug</string>
+    <string name="scrabble_playing_now">Ist am Zug</string>
+    <string name="scrabble_mode_quick">Schnell</string>
+    <string name="scrabble_mode_word">Wortrechner</string>
+
+    <string name="scrabble_points_label">Punkte</string>
+    <string name="scrabble_word_optional_label">Wort (optional)</string>
+    <string name="scrabble_word_label">Gelegtes Wort</string>
+    <string name="scrabble_word_hint">z. B. QUARZ</string>
+    <string name="scrabble_cross_points_label">Querwörter (+Pkt)</string>
+    <string name="scrabble_tap_tile_hint">Stein antippen: 1× → DL → TL → Joker (0)</string>
+    <string name="scrabble_dw_chip">DW ×2</string>
+    <string name="scrabble_dw2_chip">2× DW (×4)</string>
+    <string name="scrabble_tw_chip">TW ×3</string>
+    <string name="scrabble_tw2_chip">2× TW (×9)</string>
+    <string name="scrabble_bingo_chip">Bingo +50</string>
+    <string name="scrabble_bingo_badge">BINGO</string>
+    <string name="scrabble_record_play">+%1$d eintragen</string>
+    <string name="scrabble_record_word_play">%1$s (+%2$d) eintragen</string>
+    <string name="scrabble_enter_score_cta">Punkte eingeben</string>
+    <string name="scrabble_pass_turn">Passen</string>
+    <string name="scrabble_swap_tiles">Tauschen</string>
+    <string name="scrabble_clear_input">Leeren</string>
+
+    <string name="scrabble_turn_pass">Gepasst</string>
+    <string name="scrabble_turn_swap">Getauscht</string>
+    <string name="scrabble_words_summary">%1$d Wörter</string>
+    <string name="scrabble_word_single">1 Wort</string>
+    <string name="scrabble_bingos_summary">%1$d Bingos</string>
+    <string name="scrabble_bingo_single">1 Bingo</string>
+    <string name="scrabble_no_plays_yet">Noch kein Zug</string>
+    <string name="scrabble_rack_delta_summary">Reststeine: %1$s</string>
+
+    <string name="scrabble_endgame_title">Reststeine abrechnen</string>
+    <string name="scrabble_endgame_subtitle">Ungelegte Steine werden abgezogen. Wer zuerst fertig ist, erhält zusätzlich alle Punkte der gegnerischen Reststeine.</string>
+    <string name="scrabble_who_went_out">Wer hat alle Steine gelegt?</string>
+    <string name="scrabble_nobody_went_out">Niemand (Blockade)</string>
+    <string name="scrabble_rack_input_label">Steine / Pkt</string>
+    <string name="scrabble_rack_input_hint">z. B. 14 oder QRT</string>
+    <string name="scrabble_went_out_badge">Fertig</string>
+    <string name="scrabble_back_to_game">Zurück</string>
+    <string name="scrabble_finalize_match">Spiel abschließen</string>
+
+    <string name="scrabble_winner_tie_title">Gleichstand: %1$s!</string>
+    <string name="scrabble_winner_subtitle">Endstand %1$d nach %2$d Zügen.</string>
+    <string name="scrabble_history_title">Zugverlauf</string>
+    <string name="scrabble_history_empty">Trage ein Wort, Passen oder Tauschen ein.</string>
+    <string name="scrabble_tv_recent_plays">Letzte Züge</string>
+    <string name="scrabble_tv_final">Endstand</string>
+</resources>

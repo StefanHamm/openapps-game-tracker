@@ -11,16 +11,16 @@
     <string name="cast_button">Caster</string>
     <string name="cast_active">Diffusé</string>
     <string name="cast_sheet_title">Diffuser sur un écran</string>
-    <string name="cast_sheet_subtitle">Affichez les scores en direct sur une TV ou un écran externe.</string>
-    <string name="cast_external_displays">Écrans détectés</string>
-    <string name="cast_no_displays">Aucun écran externe ou sans fil détecté pour le moment.</string>
-    <string name="cast_connect_display">Diffuser ici</string>
-    <string name="cast_disconnect">Arrêter la diffusion</string>
-    <string name="cast_open_system">Ouvrir les paramètres Cast Android</string>
-    <string name="cast_preview_tv">Aperçu grand écran</string>
-    <string name="cast_close_preview">Quitter le grand écran</string>
+    <string name="cast_external_displays">Écrans disponibles</string>
+    <string name="cast_no_displays">Recherche d\'écrans…</string>
+    <string name="cast_connect_display">Caster</string>
+    <string name="cast_disconnect">Arrêter</string>
+    <string name="cast_connecting">Connexion…</string>
+    <string name="cast_preview_tv">Aperçu TV</string>
+    <string name="cast_close_preview">Quitter l\'aperçu</string>
     <string name="cast_tv_waiting">Lancez une partie pour afficher les scores en direct</string>
-    <string name="cast_settings_unavailable">Les paramètres de diffusion ne sont pas disponibles sur cet appareil.</string>
+    <string name="cast_tv_total">Total</string>
+    <string name="cast_tv_round_short">M%1$d</string>
 
     <!-- Shared Game Labels -->
     <string name="game_choose_group">Choisir un groupe</string>
@@ -31,6 +31,7 @@
     <string name="game_start_button">Démarrer la partie</string>
     <string name="game_round_label">Manche %1$d</string>
     <string name="game_target_badge">Objectif : %1$d</string>
+    <string name="game_max_players_badge">%1$d max</string>
     <string name="game_lowest_wins">Plus bas gagne</string>
     <string name="game_highest_wins">Plus haut gagne</string>
     <string name="game_previous_round">Précédente</string>
@@ -75,7 +76,10 @@
     <string name="group_save_button">Enregistrer</string>
     <string name="group_min_players_hint">Ajoutez au moins 2 joueurs pour enregistrer ce groupe.</string>
     <string name="group_delete_confirm_title">Supprimer %1$s ?</string>
-    <string name="group_delete_confirm_body">Ce groupe sera retiré de votre liste enregistrée.</string>
+    <string name="group_delete_confirm_body">Ce groupe sera retiré de votre liste enregistrée. Vous pouvez le restaurer dans Récemment supprimés.</string>
+    <string name="groups_recently_deleted">Récemment supprimés</string>
+    <string name="groups_restore_button">Restaurer</string>
+    <string name="groups_forget_deleted">Retirer des récemment supprimés</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">Paramètres</string>

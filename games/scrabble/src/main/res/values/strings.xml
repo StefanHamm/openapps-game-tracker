@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scrabble_game_title">Scrabble</string>
+    <string name="scrabble_tagline">Word score &amp; tile calculator</string>
+    <string name="scrabble_launcher_title">Scrabble</string>
+    <string name="scrabble_launcher_subtitle">Words, bingos &amp; racks</string>
+    <string name="scrabble_all_games">All Games</string>
+    <string name="scrabble_player_count_note">Official Scrabble is 2–4 players. Playing with %1$d players works with turn rotation.</string>
+
+    <string name="scrabble_tileset_section">Tile Values</string>
+    <string name="scrabble_tileset_en">EN</string>
+    <string name="scrabble_tileset_de">DE</string>
+    <string name="scrabble_tileset_es">ES</string>
+    <string name="scrabble_tileset_fr">FR</string>
+    <string name="scrabble_tileset_desc_en">English (100 tiles) • Q=10, Z=10, J=8, X=8, K=5</string>
+    <string name="scrabble_tileset_desc_de">German (102 tiles) • Q=10, Y=10, Ö=8, X=8, Ä/Ü=6</string>
+    <string name="scrabble_tileset_desc_es">Spanish (100 tiles) • Z=10, J=8, Ñ=8, X=8, Q=5</string>
+    <string name="scrabble_tileset_desc_fr">French (102 tiles) • K/W/X/Y/Z=10, J=8, Q=8</string>
+    <string name="scrabble_rules_hint">Includes Quick Score, interactive DL/TL/DW/TW Word Calculator, +50 Bingo bonus, and official end-game rack tally.</string>
+
+    <string name="scrabble_turn_badge">Turn %1$d</string>
+    <string name="scrabble_round_short">R%1$d</string>
+    <string name="scrabble_tally_racks">Finish &amp; Racks</string>
+    <string name="scrabble_stalemate_alert">%1$d scoreless turns — Ready to finish</string>
+    <string name="scrabble_scoreless_count">%1$d scoreless in a row</string>
+
+    <string name="scrabble_up_next_badge">Up Next</string>
+    <string name="scrabble_playing_now">Playing now</string>
+    <string name="scrabble_mode_quick">Quick Score</string>
+    <string name="scrabble_mode_word">Word Calc</string>
+
+    <string name="scrabble_points_label">Points</string>
+    <string name="scrabble_word_optional_label">Word (optional)</string>
+    <string name="scrabble_word_label">Word played</string>
+    <string name="scrabble_word_hint">e.g. QUARTZ</string>
+    <string name="scrabble_cross_points_label">Cross words (+pts)</string>
+    <string name="scrabble_tap_tile_hint">Tap a tile to cycle 1× → DL → TL → Blank (0)</string>
+    <string name="scrabble_dw_chip">DW ×2</string>
+    <string name="scrabble_dw2_chip">2× DW (×4)</string>
+    <string name="scrabble_tw_chip">TW ×3</string>
+    <string name="scrabble_tw2_chip">2× TW (×9)</string>
+    <string name="scrabble_bingo_chip">Bingo +50</string>
+    <string name="scrabble_bingo_badge">BINGO</string>
+    <string name="scrabble_record_play">Add +%1$d</string>
+    <string name="scrabble_record_word_play">Add %1$s (+%2$d)</string>
+    <string name="scrabble_enter_score_cta">Enter Score</string>
+    <string name="scrabble_pass_turn">Pass</string>
+    <string name="scrabble_swap_tiles">Swap Tiles</string>
+    <string name="scrabble_clear_input">Clear</string>
+
+    <string name="scrabble_turn_pass">Pass</string>
+    <string name="scrabble_turn_swap">Swap</string>
+    <string name="scrabble_words_summary">%1$d words</string>
+    <string name="scrabble_word_single">1 word</string>
+    <string name="scrabble_bingos_summary">%1$d bingos</string>
+    <string name="scrabble_bingo_single">1 bingo</string>
+    <string name="scrabble_no_plays_yet">No plays yet</string>
+    <string name="scrabble_rack_delta_summary">Racks: %1$s</string>
+
+    <string name="scrabble_endgame_title">End-Game Rack Tally</string>
+    <string name="scrabble_endgame_subtitle">Subtract each player’s unplayed tiles. If someone went out, they also collect all opponents’ leftover tile points.</string>
+    <string name="scrabble_who_went_out">Who emptied their rack?</string>
+    <string name="scrabble_nobody_went_out">No one (Stalemate)</string>
+    <string name="scrabble_rack_input_label">Tiles or pts</string>
+    <string name="scrabble_rack_input_hint">e.g. 14 or QRT</string>
+    <string name="scrabble_went_out_badge">Went Out</string>
+    <string name="scrabble_back_to_game">Back</string>
+    <string name="scrabble_finalize_match">Finalize Match</string>
+
+    <string name="scrabble_winner_tie_title">Tie: %1$s!</string>
+    <string name="scrabble_winner_subtitle">Final score %1$d after %2$d turns.</string>
+    <string name="scrabble_history_title">Turn Log</string>
+    <string name="scrabble_history_empty">Record a word, pass, or swap to start the log.</string>
+    <string name="scrabble_tv_recent_plays">Recent Plays</string>
+    <string name="scrabble_tv_final">Final</string>
+</resources>

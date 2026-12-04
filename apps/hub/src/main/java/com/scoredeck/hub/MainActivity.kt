@@ -48,11 +48,22 @@ class MainActivity : SyncedScoreDeckActivity() {
         onSelectPlugin: (GameTrackerPlugin) -> Unit,
         onOpenLocalSync: () -> Unit
     ) {
+        val activeGameRounds = buildMap {
+            plugins.forEach { plugin ->
+                val controller = sessionViewModel.controllerFor(plugin.descriptor.id)
+                if (controller != null) {
+                    val running by controller.hasActiveMatch.collectAsStateWithLifecycle()
+                    val round by controller.currentRound.collectAsStateWithLifecycle()
+                    if (running) {
+                        put(plugin.descriptor.id, round)
+                    }
+                }
+            }
+        }
         HubGamePickerScreen(
             plugins = plugins,
-            syncState = syncState,
-            onSelectPlugin = onSelectPlugin,
-            onOpenLocalSync = onOpenLocalSync
+            activeGameRounds = activeGameRounds,
+            onSelectPlugin = onSelectPlugin
         )
     }
 }

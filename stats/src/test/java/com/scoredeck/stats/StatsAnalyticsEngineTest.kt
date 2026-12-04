@@ -162,4 +162,105 @@ class StatsAnalyticsEngineTest {
         assertEquals(1, flip7Only.size)
         assertEquals("m1", flip7Only.first().id)
     }
+
+    @Test
+    fun groupFilteringAndBreakdowns_normalizeCaseAndCombineWithGameAndPlayerFilters() {
+        val m1 = CompletedMatchRecord(
+            id = "m1",
+            gameId = "flip7",
+            gameTitle = "Flip 7",
+            groupName = "Friday Crew",
+            completedAtEpochMs = 3_000L,
+            players = listOf(alex, maya),
+            rounds = listOf(
+                MatchRoundSnapshot(1, mapOf("p1" to 40, "p2" to 20)),
+                MatchRoundSnapshot(2, mapOf("p1" to 30, "p2" to 25))
+            ),
+            finalScores = mapOf("p1" to 70, "p2" to 45),
+            winnerIds = listOf("p1")
+        )
+        val m2 = CompletedMatchRecord(
+            id = "m2",
+            gameId = "wizard",
+            gameTitle = "Wizard",
+            groupName = "  friday crew ",
+            completedAtEpochMs = 2_000L,
+            players = listOf(alex, leo),
+            rounds = listOf(MatchRoundSnapshot(1, mapOf("p1" to 30, "p3" to 50))),
+            finalScores = mapOf("p1" to 30, "p3" to 50),
+            winnerIds = listOf("p3")
+        )
+        val m3 = CompletedMatchRecord(
+            id = "m3",
+            gameId = "flip7",
+            gameTitle = "Flip 7",
+            groupName = "Family",
+            completedAtEpochMs = 1_000L,
+            players = listOf(maya, leo),
+            rounds = listOf(MatchRoundSnapshot(1, mapOf("p2" to 90, "p3" to 60))),
+            finalScores = mapOf("p2" to 90, "p3" to 60),
+            winnerIds = listOf("p2")
+        )
+        val blankGroupMatch = CompletedMatchRecord(
+            id = "m4",
+            gameId = "flip7",
+            gameTitle = "Flip 7",
+            groupName = "   ",
+            completedAtEpochMs = 500L,
+            players = listOf(alex, maya),
+            rounds = listOf(MatchRoundSnapshot(1, mapOf("p1" to 10, "p2" to 20))),
+            finalScores = mapOf("p1" to 10, "p2" to 20),
+            winnerIds = listOf("p2")
+        )
+
+        val allMatches = listOf(m1, m2, m3, blankGroupMatch)
+
+        // availableGroups normalizes case/whitespace, ignores blank names, and sorts alphabetically
+        val groups = StatsAnalyticsEngine.availableGroups(allMatches)
+        assertEquals(listOf("family" to "Family", "friday crew" to "Friday Crew"), groups)
+
+        // Filter by group alone
+        val fridayOnly = StatsAnalyticsEngine.filterMatches(allMatches, groupKey = "friday crew")
+        assertEquals(listOf("m1", "m2"), fridayOnly.map { it.id })
+
+        // Combine group + game filters
+        val fridayFlip7 = StatsAnalyticsEngine.filterMatches(
+            allMatches,
+            gameId = "flip7",
+            groupKey = "friday crew"
+        )
+        assertEquals(listOf("m1"), fridayFlip7.map { it.id })
+
+        // Combine group + player filters
+        val familyMaya = StatsAnalyticsEngine.filterMatches(
+            allMatches,
+            playerKey = "maya",
+            groupKey = "family"
+        )
+        assertEquals(listOf("m3"), familyMaya.map { it.id })
+
+        // Impossible game + group combination returns empty cleanly
+        val familyWizard = StatsAnalyticsEngine.filterMatches(
+            allMatches,
+            gameId = "wizard",
+            groupKey = "family"
+        )
+        assertTrue(familyWizard.isEmpty())
+
+        // Global overview computes groupBreakdowns sorted by match count desc
+        val overview = StatsAnalyticsEngine.computeGlobalOverview(listOf(m1, m2, m3))
+        assertEquals(2, overview.groupBreakdowns.size)
+        val firstGroup = overview.groupBreakdowns[0]
+        assertEquals("friday crew", firstGroup.groupKey)
+        assertEquals("Friday Crew", firstGroup.groupName)
+        assertEquals(2, firstGroup.matchesPlayed)
+        assertEquals(3, firstGroup.totalRounds)
+        assertEquals(3, firstGroup.uniquePlayers)
+
+        val secondGroup = overview.groupBreakdowns[1]
+        assertEquals("family", secondGroup.groupKey)
+        assertEquals(1, secondGroup.matchesPlayed)
+        assertEquals("Maya", secondGroup.topWinnerName)
+        assertEquals(1, secondGroup.topWinnerWins)
+    }
 }

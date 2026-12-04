@@ -21,6 +21,6 @@ After the code change, run `versionImpact` (`gradlew.bat` on Windows, `./gradlew
 gradlew bumpVersion -Pmodule=apps/hub -Ppart=patch -Pnote='Why this shipped'
 ```
 
-Keys: `apps/hub`, `apps/flipseven`, `apps/template`, `games/flipseven`, `core`, `stats`, `sync`. Bump libraries and trackers before the apps that ship them. For an app, write `-Pnote` as the user-facing changelog line. `bumpVersion` stores it in `apps/<name>/CHANGELOG.md` and in `VERSIONS.md`. Then run `checkVersions`. Do not pass `-Pstack=true`, and do not create git tags or commits unless asked.
+Keys: `apps/hub`, `apps/flipseven`, `apps/wizard`, `apps/scrabble`, `apps/sushigo`, `apps/template`, `games/flipseven`, `games/wizard`, `games/scrabble`, `games/sushigo`, `core`, `stats`, `sync`. Bump libraries and trackers before the apps that ship them. For an app, write `-Pnote` as the user-facing changelog line. `bumpVersion` stores it in `apps/<name>/CHANGELOG.md` and in `VERSIONS.md`. Then run `checkVersions`. Do not pass `-Pstack=true`, and do not create git tags or commits unless asked.
 
 Follow `.cursor/skills/bump-module-version/SKILL.md` for the full rubric. Mention each bump in the final summary.

@@ -50,8 +50,10 @@ data class CoreSettings(
 )
 
 data class ExternalDisplayInfo(
-    val displayId: Int,
-    val name: String
+    val id: String,
+    val name: String,
+    val isConnected: Boolean = false,
+    val isConnecting: Boolean = false
 )
 
 /**

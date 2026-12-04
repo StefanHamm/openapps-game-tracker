@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -49,7 +50,7 @@ import com.scoredeck.stats.ui.components.PlayerScoreSparkline
 import java.text.DateFormat
 import java.util.Date
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PlayerProfileSheet(
     summary: PlayerStatsSummary,
@@ -86,8 +87,7 @@ fun PlayerProfileSheet(
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = summary.displayName,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.headlineSmallEmphasized,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -209,7 +209,7 @@ fun PlayerProfileSheet(
                 item {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
+                        shape = MaterialTheme.shapes.largeIncreased,
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
@@ -229,8 +229,7 @@ fun PlayerProfileSheet(
                                 )
                                 Text(
                                     text = stringResource(R.string.stats_profile_score_trend),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold
+                                    style = MaterialTheme.typography.titleSmallEmphasized
                                 )
                             }
                             PlayerScoreSparkline(
@@ -248,8 +247,7 @@ fun PlayerProfileSheet(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = stringResource(R.string.stats_profile_by_game),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleMediumEmphasized
                         )
                         summary.perGameStats.forEach { pg ->
                             Surface(
@@ -268,8 +266,7 @@ fun PlayerProfileSheet(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = pg.gameTitle,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.Bold
+                                            style = MaterialTheme.typography.titleSmallEmphasized
                                         )
                                         Text(
                                             text = "${stringResource(R.string.stats_player_games_short, pg.gamesPlayed)} • ${stringResource(R.string.stats_player_wins_short, pg.wins)}",
@@ -291,8 +288,7 @@ fun PlayerProfileSheet(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = stringResource(R.string.stats_profile_recent_games),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.titleMediumEmphasized
                     )
                     summary.matches.take(15).forEach { match ->
                         val matchingPlayer = match.players.firstOrNull {
@@ -350,8 +346,7 @@ fun PlayerProfileSheet(
                                 }
                                 Text(
                                     text = score.toString(),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    style = MaterialTheme.typography.titleMediumEmphasized,
                                     color = if (won) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface
                                 )
                                 Icon(
@@ -377,6 +372,7 @@ fun PlayerProfileSheet(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ProfileStatTile(
     label: String,
@@ -396,8 +392,7 @@ private fun ProfileStatTile(
         ) {
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 color = accentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

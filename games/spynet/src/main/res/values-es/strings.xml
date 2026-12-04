@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spynet_game_title">SpyNet</string>
+    <string name="spynet_tagline">Marcador para misiones encubiertas</string>
+    <string name="spynet_launcher_title">SpyNet</string>
+    <string name="spynet_launcher_subtitle">Controla puntos por ronda y total</string>
+    <string name="spynet_all_games">Juegos</string>
+</resources>

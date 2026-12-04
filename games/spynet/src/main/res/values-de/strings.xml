@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spynet_game_title">SpyNet</string>
+    <string name="spynet_tagline">Punktezähler für Geheimmissionen</string>
+    <string name="spynet_launcher_title">SpyNet</string>
+    <string name="spynet_launcher_subtitle">Rundenpunkte und Gesamtscore erfassen</string>
+    <string name="spynet_all_games">Alle Spiele</string>
+</resources>

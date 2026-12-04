@@ -2,7 +2,6 @@ package com.scoredeck.stats.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,13 +22,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Leaderboard
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
@@ -37,11 +36,14 @@ import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -55,10 +57,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.scoredeck.core.R as CoreR
@@ -95,7 +95,9 @@ fun StatsScreen(
     onDeleteMatch: (String) -> Unit,
     onClearAllHistory: () -> Unit,
     onGoToGame: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onSelectGroupFilter: (String?) -> Unit = {},
+    groupAccentColors: Map<String, Long> = emptyMap()
 ) {
     var showClearConfirm by remember { mutableStateOf(false) }
     var matchPendingDelete by remember { mutableStateOf<CompletedMatchRecord?>(null) }
@@ -104,20 +106,29 @@ fun StatsScreen(
         StatsAnalyticsEngine.availableGames(uiState.matches)
     }
 
-    val gameFilteredMatches = remember(uiState.matches, uiState.selectedGameIdFilter) {
+    val availableGroups = remember(uiState.matches) {
+        StatsAnalyticsEngine.availableGroups(uiState.matches)
+    }
+
+    val scopedMatches = remember(
+        uiState.matches,
+        uiState.selectedGameIdFilter,
+        uiState.selectedGroupKeyFilter
+    ) {
         StatsAnalyticsEngine.filterMatches(
             matches = uiState.matches,
-            gameId = uiState.selectedGameIdFilter
+            gameId = uiState.selectedGameIdFilter,
+            groupKey = uiState.selectedGroupKeyFilter
         )
     }
 
-    val overview = remember(gameFilteredMatches) {
-        StatsAnalyticsEngine.computeGlobalOverview(gameFilteredMatches)
+    val overview = remember(scopedMatches) {
+        StatsAnalyticsEngine.computeGlobalOverview(scopedMatches)
     }
 
-    val allPlayers = remember(gameFilteredMatches, uiState.playerSortOption) {
+    val allPlayers = remember(scopedMatches, uiState.playerSortOption) {
         StatsAnalyticsEngine.computePlayerSummaries(
-            matches = gameFilteredMatches,
+            matches = scopedMatches,
             sortBy = uiState.playerSortOption
         )
     }
@@ -128,9 +139,9 @@ fun StatsScreen(
         else allPlayers.filter { it.displayName.contains(q, ignoreCase = true) }
     }
 
-    val historyMatches = remember(gameFilteredMatches, uiState.selectedPlayerKeyFilter) {
+    val historyMatches = remember(scopedMatches, uiState.selectedPlayerKeyFilter) {
         StatsAnalyticsEngine.filterMatches(
-            matches = gameFilteredMatches,
+            matches = scopedMatches,
             playerKey = uiState.selectedPlayerKeyFilter
         )
     }
@@ -160,26 +171,26 @@ fun StatsScreen(
                     )
                     if (uiState.matches.isNotEmpty()) {
                         MetaPillBadge(
-                            text = stringResource(R.string.stats_matches_badge, uiState.matches.size)
+                            text = stringResource(R.string.stats_matches_badge, scopedMatches.size)
                         )
                     }
                 }
                 if (uiState.matches.isNotEmpty()) {
-                    Surface(
+                    OutlinedIconButton(
                         onClick = { showClearConfirm = true },
                         modifier = Modifier.size(40.dp),
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surface,
+                        shapes = IconButtonDefaults.shapes(),
+                        colors = IconButtonDefaults.outlinedIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Rounded.DeleteOutline,
-                                contentDescription = stringResource(R.string.stats_clear_all),
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteOutline,
+                            contentDescription = stringResource(R.string.stats_clear_all),
+                            modifier = Modifier.size(19.dp)
+                        )
                     }
                 }
             }
@@ -200,7 +211,7 @@ fun StatsScreen(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.largeIncreased,
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
@@ -227,8 +238,7 @@ fun StatsScreen(
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
                             text = stringResource(R.string.stats_empty_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleLargeEmphasized
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
@@ -260,7 +270,7 @@ fun StatsScreen(
             }
 
             // Cross-game filter pills (shown automatically when history contains > 1 game)
-            if (availableGames.size > 1) {
+            if (availableGames.size > 1 || uiState.selectedGameIdFilter != null) {
                 item {
                     Row(
                         modifier = Modifier
@@ -271,6 +281,7 @@ fun StatsScreen(
                         SelectablePillChip(
                             label = stringResource(R.string.stats_all_games),
                             selected = uiState.selectedGameIdFilter == null,
+                            leadingIcon = Icons.Rounded.SportsEsports,
                             onClick = { onSelectGameFilter(null) }
                         )
                         availableGames.forEach { (gameId, gameTitle) ->
@@ -284,155 +295,187 @@ fun StatsScreen(
                 }
             }
 
-            when (uiState.selectedSubTab) {
-                StatsSubTab.OVERVIEW -> {
-                    // 2x2 KPI Bento Grid
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                OverviewKpiCard(
-                                    icon = Icons.Rounded.SportsEsports,
-                                    label = stringResource(R.string.stats_kpi_games),
-                                    value = overview.totalMatches.toString(),
-                                    subtitle = stringResource(R.string.stats_kpi_players, overview.uniquePlayers),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                OverviewKpiCard(
-                                    icon = Icons.Rounded.ShowChart,
-                                    label = stringResource(R.string.stats_kpi_rounds),
-                                    value = overview.totalRounds.toString(),
-                                    subtitle = stringResource(R.string.stats_kpi_avg_rounds, overview.avgRoundsPerMatch),
-                                    tint = MaterialTheme.colorScheme.secondary,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                OverviewKpiCard(
-                                    icon = Icons.Rounded.EmojiEvents,
-                                    label = stringResource(R.string.stats_kpi_high_score),
-                                    value = overview.highestScore?.value?.toString() ?: "—",
-                                    subtitle = overview.highestScore?.let {
-                                        stringResource(R.string.stats_kpi_record_sub, it.playerName, it.gameTitle)
-                                    }.orEmpty(),
-                                    tint = MaterialTheme.colorScheme.tertiary,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                OverviewKpiCard(
-                                    icon = Icons.Rounded.Star,
-                                    label = stringResource(R.string.stats_kpi_best_round),
-                                    value = overview.bestSingleRound?.let { formatSigned(it.value) } ?: "—",
-                                    subtitle = overview.bestSingleRound?.let {
-                                        stringResource(R.string.stats_kpi_record_sub, it.playerName, it.gameTitle)
-                                    }.orEmpty(),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
+            // Group filter pills (shown automatically when history contains > 1 group)
+            if (availableGroups.size > 1 || uiState.selectedGroupKeyFilter != null) {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SelectablePillChip(
+                            label = stringResource(R.string.stats_all_groups),
+                            selected = uiState.selectedGroupKeyFilter == null,
+                            leadingIcon = Icons.Rounded.Groups,
+                            onClick = { onSelectGroupFilter(null) }
+                        )
+                        availableGroups.forEach { (groupKey, groupName) ->
+                            val accentHex = groupAccentColors[groupKey]
+                            SelectablePillChip(
+                                label = groupName,
+                                selected = uiState.selectedGroupKeyFilter == groupKey,
+                                leadingDotColor = accentHex?.let { Color(it) },
+                                leadingIcon = if (accentHex == null) Icons.Rounded.Groups else null,
+                                onClick = { onSelectGroupFilter(groupKey) }
+                            )
                         }
                     }
+                }
+            }
 
-                    // Wins Distribution Bar Chart
-                    if (overview.winDistribution.isNotEmpty()) {
+            when (uiState.selectedSubTab) {
+                StatsSubTab.OVERVIEW -> {
+                    if (scopedMatches.isEmpty()) {
                         item {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = MaterialTheme.shapes.large,
-                                color = MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                            EmptyFilterCard(text = stringResource(R.string.stats_no_matching_games))
+                        }
+                    } else {
+                        // 2x2 KPI Bento Grid
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Leaderboard,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.stats_section_wins_chart),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-
-                                    WinsDistributionBarChart(
-                                        entries = overview.winDistribution,
-                                        onPlayerClick = onInspectPlayer
+                                    OverviewKpiCard(
+                                        icon = Icons.Rounded.SportsEsports,
+                                        label = stringResource(R.string.stats_kpi_games),
+                                        value = overview.totalMatches.toString(),
+                                        subtitle = stringResource(R.string.stats_kpi_players, overview.uniquePlayers),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    OverviewKpiCard(
+                                        icon = Icons.Rounded.ShowChart,
+                                        label = stringResource(R.string.stats_kpi_rounds),
+                                        value = overview.totalRounds.toString(),
+                                        subtitle = stringResource(R.string.stats_kpi_avg_rounds, overview.avgRoundsPerMatch),
+                                        tint = MaterialTheme.colorScheme.secondary,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    OverviewKpiCard(
+                                        icon = Icons.Rounded.EmojiEvents,
+                                        label = stringResource(R.string.stats_kpi_high_score),
+                                        value = overview.highestScore?.value?.toString() ?: "—",
+                                        subtitle = overview.highestScore?.let {
+                                            stringResource(R.string.stats_kpi_record_sub, it.playerName, it.gameTitle)
+                                        }.orEmpty(),
+                                        tint = MaterialTheme.colorScheme.tertiary,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    OverviewKpiCard(
+                                        icon = Icons.Rounded.Star,
+                                        label = stringResource(R.string.stats_kpi_best_round),
+                                        value = overview.bestSingleRound?.let { formatSigned(it.value) } ?: "—",
+                                        subtitle = overview.bestSingleRound?.let {
+                                            stringResource(R.string.stats_kpi_record_sub, it.playerName, it.gameTitle)
+                                        }.orEmpty(),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.weight(1f)
                                     )
                                 }
                             }
                         }
-                    }
 
-                    // Per-Game Breakdown (when > 1 game tracked, e.g. in ScoreDeck Hub)
-                    if (overview.gameBreakdowns.size > 1) {
-                        item {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = MaterialTheme.shapes.large,
-                                color = MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                        // Wins Distribution Bar Chart
+                        if (overview.winDistribution.isNotEmpty()) {
+                            item {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = MaterialTheme.shapes.largeIncreased,
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                 ) {
-                                    Text(
-                                        text = stringResource(R.string.stats_section_games_breakdown),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    overview.gameBreakdowns.forEach { gb ->
-                                        Surface(
-                                            onClick = { onSelectGameFilter(gb.gameId) },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = MaterialTheme.shapes.medium,
-                                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(12.dp),
-                                                verticalAlignment = Alignment.CenterVertically
+                                            Icon(
+                                                imageVector = Icons.Rounded.Leaderboard,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.stats_section_wins_chart),
+                                                style = MaterialTheme.typography.titleMediumEmphasized
+                                            )
+                                        }
+
+                                        WinsDistributionBarChart(
+                                            entries = overview.winDistribution,
+                                            onPlayerClick = onInspectPlayer
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        // Per-Game Breakdown (when > 1 game tracked, e.g. in ScoreDeck Hub)
+                        if (overview.gameBreakdowns.size > 1) {
+                            item {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = MaterialTheme.shapes.largeIncreased,
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.stats_section_games_breakdown),
+                                            style = MaterialTheme.typography.titleMediumEmphasized
+                                        )
+                                        overview.gameBreakdowns.forEach { gb ->
+                                            Surface(
+                                                onClick = { onSelectGameFilter(gb.gameId) },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                shape = MaterialTheme.shapes.medium,
+                                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                             ) {
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    Text(
-                                                        text = gb.gameTitle,
-                                                        style = MaterialTheme.typography.titleSmall,
-                                                        fontWeight = FontWeight.Bold
-                                                    )
-                                                    Text(
-                                                        text = stringResource(
-                                                            R.string.stats_game_breakdown_meta,
-                                                            gb.matchesPlayed,
-                                                            gb.totalRounds,
-                                                            gb.averageWinningScore.toInt()
-                                                        ),
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                }
-                                                gb.topWinnerName?.let { topName ->
-                                                    MetaPillBadge(
-                                                        text = stringResource(
-                                                            R.string.stats_game_top_winner,
-                                                            topName,
-                                                            gb.topWinnerWins
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(12.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Column(modifier = Modifier.weight(1f)) {
+                                                        Text(
+                                                            text = gb.gameTitle,
+                                                            style = MaterialTheme.typography.titleSmallEmphasized
                                                         )
-                                                    )
+                                                        Text(
+                                                            text = stringResource(
+                                                                R.string.stats_game_breakdown_meta,
+                                                                gb.matchesPlayed,
+                                                                gb.totalRounds,
+                                                                gb.averageWinningScore.toInt()
+                                                            ),
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
+                                                    gb.topWinnerName?.let { topName ->
+                                                        MetaPillBadge(
+                                                            text = stringResource(
+                                                                R.string.stats_game_top_winner,
+                                                                topName,
+                                                                gb.topWinnerWins
+                                                            )
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
@@ -440,23 +483,98 @@ fun StatsScreen(
                                 }
                             }
                         }
-                    }
 
-                    // Recent Matches preview
-                    item {
-                        Text(
-                            text = stringResource(R.string.stats_section_recent_matches),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                        // Per-Group Breakdown (when > 1 group in current scope)
+                        if (overview.groupBreakdowns.size > 1) {
+                            item {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = MaterialTheme.shapes.largeIncreased,
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.stats_section_groups_breakdown),
+                                            style = MaterialTheme.typography.titleMediumEmphasized
+                                        )
+                                        overview.groupBreakdowns.forEach { gb ->
+                                            val accentHex = groupAccentColors[gb.groupKey]
+                                            Surface(
+                                                onClick = { onSelectGroupFilter(gb.groupKey) },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                shape = MaterialTheme.shapes.medium,
+                                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(12.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                                ) {
+                                                    if (accentHex != null) {
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .size(10.dp)
+                                                                .clip(CircleShape)
+                                                                .background(Color(accentHex))
+                                                        )
+                                                    }
+                                                    Column(modifier = Modifier.weight(1f)) {
+                                                        Text(
+                                                            text = gb.groupName,
+                                                            style = MaterialTheme.typography.titleSmallEmphasized,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                        Text(
+                                                            text = stringResource(
+                                                                R.string.stats_group_breakdown_meta,
+                                                                gb.matchesPlayed,
+                                                                gb.totalRounds,
+                                                                gb.uniquePlayers
+                                                            ),
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
+                                                    gb.topWinnerName?.let { topName ->
+                                                        MetaPillBadge(
+                                                            text = stringResource(
+                                                                R.string.stats_game_top_winner,
+                                                                topName,
+                                                                gb.topWinnerWins
+                                                            )
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
 
-                    items(gameFilteredMatches.take(5), key = { "ov_${it.id}" }) { match ->
-                        CompletedMatchCard(
-                            match = match,
-                            onClick = { onInspectMatch(match) },
-                            onDeleteClick = { matchPendingDelete = match }
-                        )
+                        // Recent Matches preview
+                        item {
+                            Text(
+                                text = stringResource(R.string.stats_section_recent_matches),
+                                style = MaterialTheme.typography.titleMediumEmphasized
+                            )
+                        }
+
+                        items(scopedMatches.take(5), key = { "ov_${it.id}" }) { match ->
+                            CompletedMatchCard(
+                                match = match,
+                                onClick = { onInspectMatch(match) },
+                                onDeleteClick = { matchPendingDelete = match }
+                            )
+                        }
                     }
                 }
 
@@ -473,7 +591,10 @@ fun StatsScreen(
                                 },
                                 trailingIcon = if (uiState.playerSearchQuery.isNotEmpty()) {
                                     {
-                                        IconButton(onClick = { onPlayerSearchChange("") }) {
+                                        IconButton(
+                                            onClick = { onPlayerSearchChange("") },
+                                            shapes = IconButtonDefaults.shapes()
+                                        ) {
                                             Icon(imageVector = Icons.Rounded.Close, contentDescription = null)
                                         }
                                     }
@@ -587,8 +708,14 @@ fun StatsScreen(
                 )
             },
             dismissButton = {
-                TextButton(onClick = { matchPendingDelete = null }) {
-                    Text(stringResource(CoreR.string.action_cancel))
+                TextButton(
+                    onClick = { matchPendingDelete = null },
+                    shapes = ButtonDefaults.shapes()
+                ) {
+                    Text(
+                        text = stringResource(CoreR.string.action_cancel),
+                        style = MaterialTheme.typography.labelLargeEmphasized
+                    )
                 }
             }
         )
@@ -612,14 +739,21 @@ fun StatsScreen(
                 )
             },
             dismissButton = {
-                TextButton(onClick = { showClearConfirm = false }) {
-                    Text(stringResource(CoreR.string.action_cancel))
+                TextButton(
+                    onClick = { showClearConfirm = false },
+                    shapes = ButtonDefaults.shapes()
+                ) {
+                    Text(
+                        text = stringResource(CoreR.string.action_cancel),
+                        style = MaterialTheme.typography.labelLargeEmphasized
+                    )
                 }
             }
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LiveMatchPulseCard(
     liveMatch: CompletedMatchRecord,
@@ -628,7 +762,7 @@ private fun LiveMatchPulseCard(
     Surface(
         onClick = onInspect,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.secondaryContainer,
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary)
     ) {
@@ -661,8 +795,7 @@ private fun LiveMatchPulseCard(
                 ) {
                     Text(
                         text = stringResource(R.string.stats_live_banner_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmallEmphasized,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -673,8 +806,7 @@ private fun LiveMatchPulseCard(
                     ) {
                         Text(
                             text = stringResource(R.string.stats_live_badge),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
+                            style = MaterialTheme.typography.labelSmallEmphasized,
                             color = MaterialTheme.colorScheme.onSecondary,
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                         )
@@ -706,6 +838,7 @@ private fun LiveMatchPulseCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun OverviewKpiCard(
     icon: ImageVector,
@@ -717,7 +850,7 @@ private fun OverviewKpiCard(
 ) {
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
@@ -745,8 +878,7 @@ private fun OverviewKpiCard(
             }
             Text(
                 text = value,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.headlineMediumEmphasized,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -763,7 +895,7 @@ private fun OverviewKpiCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PlayerLeaderboardCard(
     rank: Int,
@@ -776,7 +908,7 @@ private fun PlayerLeaderboardCard(
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             width = if (isTop) 1.5.dp else 1.dp,
@@ -801,8 +933,7 @@ private fun PlayerLeaderboardCard(
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = "#$rank",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelSmallEmphasized,
                             color = if (isTop) MaterialTheme.colorScheme.onTertiaryContainer
                             else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -818,8 +949,7 @@ private fun PlayerLeaderboardCard(
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = summary.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -841,8 +971,7 @@ private fun PlayerLeaderboardCard(
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = stringResource(R.string.stats_win_rate_pct, summary.winRatePercent),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.titleLargeEmphasized,
                         color = accent
                     )
                     Text(
@@ -860,15 +989,11 @@ private fun PlayerLeaderboardCard(
                 )
             }
 
-            LinearProgressIndicator(
+            LinearWavyProgressIndicator(
                 progress = { (summary.winRatePercent / 100f).coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(CircleShape),
+                modifier = Modifier.fillMaxWidth(),
                 color = accent,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                strokeCap = StrokeCap.Round
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
             )
 
             FlowRow(
@@ -883,7 +1008,7 @@ private fun PlayerLeaderboardCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CompletedMatchCard(
     match: CompletedMatchRecord,
@@ -900,7 +1025,7 @@ private fun CompletedMatchCard(
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
@@ -919,22 +1044,21 @@ private fun CompletedMatchCard(
                 ) {
                     Text(
                         text = match.gameTitle,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelMediumEmphasized,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
                 Text(
                     text = match.groupName,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(
                     onClick = onDeleteClick,
+                    shapes = IconButtonDefaults.shapes(),
                     modifier = Modifier.size(30.dp)
                 ) {
                     Icon(
@@ -959,16 +1083,14 @@ private fun CompletedMatchCard(
                     )
                     Text(
                         text = winners.joinToString(", ") { it.name },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
                     Text(
                         text = (match.finalScores[winners.first().id] ?: 0).toString(),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         color = MaterialTheme.colorScheme.secondary
                     )
                 }
@@ -1003,8 +1125,11 @@ private fun CompletedMatchCard(
                             )
                             Text(
                                 text = "#${idx + 1} ${player.name}: $score",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (isWinner) FontWeight.Bold else FontWeight.Medium,
+                                style = if (isWinner) {
+                                    MaterialTheme.typography.labelSmallEmphasized
+                                } else {
+                                    MaterialTheme.typography.labelSmall
+                                },
                                 maxLines = 1,
                                 softWrap = false
                             )
@@ -1037,11 +1162,12 @@ private fun CompletedMatchCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun EmptyFilterCard(text: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {

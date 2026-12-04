@@ -254,6 +254,14 @@ data class Flip7RoundRecord(
     val hands: Map<String, Flip7PlayerHand> = emptyMap()
 )
 
+/** The round a TV should show: the live hand, or the last booked round once the next one is empty. */
+data class Flip7TvRound(
+    val roundNumber: Int,
+    val hands: Map<String, Flip7PlayerHand>,
+    val roundPoints: Map<String, Int>,
+    val totals: Map<String, Int>
+)
+
 @Serializable
 data class Flip7Match(
     val groupName: String,
@@ -501,6 +509,25 @@ data class Flip7Match(
         }
 
         return highlights
+    }
+
+    fun tvRound(): Flip7TvRound {
+        val hasLiveCards = currentHands.values.any { !it.isEmpty }
+        if (hasLiveCards || history.isEmpty()) {
+            return Flip7TvRound(
+                roundNumber = round,
+                hands = players.associate { it.id to handOf(it.id) },
+                roundPoints = players.associate { it.id to roundScore(it.id) },
+                totals = players.associate { it.id to totalScore(it.id) }
+            )
+        }
+        val last = history.first()
+        return Flip7TvRound(
+            roundNumber = last.roundNumber,
+            hands = last.hands,
+            roundPoints = players.associate { it.id to (last.deltas[it.id] ?: 0) },
+            totals = players.associate { it.id to (previousScores[it.id] ?: 0) }
+        )
     }
 
     fun toCastScoreboard(gameTitle: String): CastScoreboardState {

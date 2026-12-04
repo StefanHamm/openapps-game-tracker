@@ -33,6 +33,6 @@
     <string name="flip7_clear_hand">Clear</string>
     <string name="flip7_tap_to_pick">Tap to pick cards</string>
     <string name="flip7_pick_cards">Pick cards</string>
-    <string name="flip7_join_nearby">Join Nearby</string>
     <string name="flip7_all_games">All Games</string>
+    <string name="flip7_target_custom_hint">Any score above 0</string>
 </resources>

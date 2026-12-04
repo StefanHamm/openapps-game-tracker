@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.scoredeck.core.stats.CompletedMatchRecord
 import com.scoredeck.stats.analytics.PlayerSortOption
+import com.scoredeck.stats.analytics.StatsAnalyticsEngine
 import com.scoredeck.stats.data.StatsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,7 @@ data class StatsUiState(
     val isLoaded: Boolean = false,
     val selectedSubTab: StatsSubTab = StatsSubTab.OVERVIEW,
     val selectedGameIdFilter: String? = null,
+    val selectedGroupKeyFilter: String? = null,
     val selectedPlayerKeyFilter: String? = null,
     val playerSortOption: PlayerSortOption = PlayerSortOption.MOST_WINS,
     val playerSearchQuery: String = "",
@@ -46,10 +48,21 @@ class StatsViewModel(application: Application) : AndroidViewModel(application) {
                     val validGameFilter = current.selectedGameIdFilter?.takeIf { gid ->
                         stored.any { it.gameId == gid }
                     }
+                    val validGroupFilter = current.selectedGroupKeyFilter?.takeIf { gkey ->
+                        stored.any { StatsAnalyticsEngine.normalizeGroupKey(it.groupName) == gkey }
+                    }
+                    val validPlayerFilter = validatePlayerFilter(
+                        matches = stored,
+                        gameId = validGameFilter,
+                        groupKey = validGroupFilter,
+                        playerKey = current.selectedPlayerKeyFilter
+                    )
                     current.copy(
                         matches = stored,
                         isLoaded = true,
-                        selectedGameIdFilter = validGameFilter
+                        selectedGameIdFilter = validGameFilter,
+                        selectedGroupKeyFilter = validGroupFilter,
+                        selectedPlayerKeyFilter = validPlayerFilter
                     )
                 }
             }
@@ -61,7 +74,31 @@ class StatsViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setGameFilter(gameId: String?) {
-        _uiState.update { it.copy(selectedGameIdFilter = gameId) }
+        _uiState.update { current ->
+            current.copy(
+                selectedGameIdFilter = gameId,
+                selectedPlayerKeyFilter = validatePlayerFilter(
+                    matches = current.matches,
+                    gameId = gameId,
+                    groupKey = current.selectedGroupKeyFilter,
+                    playerKey = current.selectedPlayerKeyFilter
+                )
+            )
+        }
+    }
+
+    fun setGroupFilter(groupKey: String?) {
+        _uiState.update { current ->
+            current.copy(
+                selectedGroupKeyFilter = groupKey,
+                selectedPlayerKeyFilter = validatePlayerFilter(
+                    matches = current.matches,
+                    gameId = current.selectedGameIdFilter,
+                    groupKey = groupKey,
+                    playerKey = current.selectedPlayerKeyFilter
+                )
+            )
+        }
     }
 
     fun setPlayerFilter(playerKey: String?) {
@@ -107,8 +144,23 @@ class StatsViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteMatch(matchId: String) {
         val updated = _uiState.value.matches.filterNot { it.id == matchId }
         _uiState.update { state ->
+            val validGameFilter = state.selectedGameIdFilter?.takeIf { gid ->
+                updated.any { it.gameId == gid }
+            }
+            val validGroupFilter = state.selectedGroupKeyFilter?.takeIf { gkey ->
+                updated.any { StatsAnalyticsEngine.normalizeGroupKey(it.groupName) == gkey }
+            }
+            val validPlayerFilter = validatePlayerFilter(
+                matches = updated,
+                gameId = validGameFilter,
+                groupKey = validGroupFilter,
+                playerKey = state.selectedPlayerKeyFilter
+            )
             state.copy(
                 matches = updated,
+                selectedGameIdFilter = validGameFilter,
+                selectedGroupKeyFilter = validGroupFilter,
+                selectedPlayerKeyFilter = validPlayerFilter,
                 inspectingMatch = state.inspectingMatch?.takeUnless { it.id == matchId }
             )
         }
@@ -120,11 +172,29 @@ class StatsViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(
                 matches = emptyList(),
                 selectedGameIdFilter = null,
+                selectedGroupKeyFilter = null,
                 selectedPlayerKeyFilter = null,
                 inspectingMatch = null,
                 inspectingPlayerKey = null
             )
         }
         viewModelScope.launch { repository.saveMatches(emptyList()) }
+    }
+
+    private fun validatePlayerFilter(
+        matches: List<CompletedMatchRecord>,
+        gameId: String?,
+        groupKey: String?,
+        playerKey: String?
+    ): String? {
+        if (playerKey == null) return null
+        val scoped = StatsAnalyticsEngine.filterMatches(
+            matches = matches,
+            gameId = gameId,
+            groupKey = groupKey
+        )
+        return playerKey.takeIf { key ->
+            scoped.any { m -> m.players.any { StatsAnalyticsEngine.normalizePlayerKey(it.name) == key } }
+        }
     }
 }

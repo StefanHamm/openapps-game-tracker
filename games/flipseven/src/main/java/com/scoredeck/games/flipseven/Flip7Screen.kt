@@ -2,9 +2,12 @@ package com.scoredeck.games.flipseven
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,11 +25,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.ClearAll
@@ -35,7 +38,6 @@ import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -45,14 +47,18 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,11 +72,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.scoredeck.core.R as CoreR
 import com.scoredeck.core.model.PlayerGroup
 import com.scoredeck.core.sync.LocalSyncUiState
+import com.scoredeck.core.ui.components.LiveStatsChip
 import com.scoredeck.core.ui.components.MetaPillBadge
 import com.scoredeck.core.ui.components.OutlinedPillButton
 import com.scoredeck.core.ui.components.PillSegmentedControl
@@ -78,6 +86,9 @@ import com.scoredeck.core.ui.components.PlayerAvatarBadge
 import com.scoredeck.core.ui.components.PrimaryPillButton
 import com.scoredeck.core.ui.components.SelectablePillChip
 import com.scoredeck.core.ui.components.TonalPillButton
+
+private const val FLIP7_MAX_CUSTOM_TARGET = 99_999
+private val FLIP7_PRESET_TARGETS = listOf(100, 200, 300)
 
 @Composable
 fun Flip7Screen(
@@ -106,7 +117,6 @@ fun Flip7Screen(
         Flip7LauncherView(
             groups = groups,
             onStartMatch = onStartMatch,
-            onOpenLocalSync = onOpenLocalSync,
             onGoToGroups = onGoToGroups,
             onSwitchGame = onSwitchGame
         )
@@ -132,19 +142,23 @@ fun Flip7Screen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Flip7LauncherView(
     groups: List<PlayerGroup>,
     onStartMatch: (PlayerGroup, Int?, Flip7DeckMode, Boolean) -> Unit,
-    onOpenLocalSync: () -> Unit,
     onGoToGroups: () -> Unit,
     onSwitchGame: (() -> Unit)?
 ) {
     var selectedGroupId by remember(groups) { mutableStateOf(groups.firstOrNull()?.id) }
     var targetScore by remember { mutableStateOf<Int?>(Flip7Controller.DEFAULT_TARGET_SCORE) }
+    var customTargetSelected by remember { mutableStateOf(false) }
+    var customTargetText by remember { mutableStateOf("") }
     var deckMode by remember { mutableStateOf(Flip7DeckMode.CLASSIC) }
     var brutalMode by remember { mutableStateOf(false) }
+    val customTargetScore = customTargetText.toIntOrNull()?.takeIf { it in 1..FLIP7_MAX_CUSTOM_TARGET }
+    val effectiveTargetScore = if (customTargetSelected) customTargetScore else targetScore
+    val targetReady = !customTargetSelected || customTargetScore != null
 
     LaunchedEffect(groups) {
         if (groups.none { it.id == selectedGroupId }) {
@@ -178,19 +192,30 @@ private fun Flip7LauncherView(
             ) {
                 Text(
                     text = stringResource(R.string.flip7_launcher_title),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineMediumEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                MetaPillBadge(text = stringResource(R.string.flip7_launcher_subtitle))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    MetaPillBadge(
+                        text = stringResource(
+                            CoreR.string.game_max_players_badge,
+                            Flip7Controller.MAX_PLAYERS
+                        )
+                    )
+                    MetaPillBadge(text = stringResource(R.string.flip7_launcher_subtitle))
+                }
             }
         }
 
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.largeIncreased,
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
@@ -200,7 +225,7 @@ private fun Flip7LauncherView(
                 ) {
                     Text(
                         text = stringResource(CoreR.string.game_choose_group),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -276,7 +301,7 @@ private fun Flip7LauncherView(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.largeIncreased,
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
@@ -286,7 +311,7 @@ private fun Flip7LauncherView(
                 ) {
                     Text(
                         text = stringResource(R.string.flip7_deck_section),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -351,7 +376,7 @@ private fun Flip7LauncherView(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.largeIncreased,
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
@@ -361,7 +386,7 @@ private fun Flip7LauncherView(
                 ) {
                     Text(
                         text = stringResource(CoreR.string.game_target_score),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -369,44 +394,79 @@ private fun Flip7LauncherView(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        listOf(100, 200, 300, null).forEach { goal ->
+                        FLIP7_PRESET_TARGETS.forEach { goal ->
                             SelectablePillChip(
-                                label = goal?.toString() ?: stringResource(CoreR.string.game_target_none),
-                                selected = targetScore == goal,
-                                onClick = { targetScore = goal }
+                                label = goal.toString(),
+                                selected = !customTargetSelected && targetScore == goal,
+                                onClick = {
+                                    customTargetSelected = false
+                                    targetScore = goal
+                                }
                             )
                         }
+                        SelectablePillChip(
+                            label = stringResource(CoreR.string.game_target_none),
+                            selected = !customTargetSelected && targetScore == null,
+                            onClick = {
+                                customTargetSelected = false
+                                targetScore = null
+                            }
+                        )
+                        SelectablePillChip(
+                            label = stringResource(CoreR.string.game_custom_points),
+                            selected = customTargetSelected,
+                            onClick = { customTargetSelected = true }
+                        )
+                    }
+                    AnimatedVisibility(visible = customTargetSelected) {
+                        OutlinedTextField(
+                            value = customTargetText,
+                            onValueChange = { raw ->
+                                val digits = raw.filter { it.isDigit() }.take(5)
+                                customTargetText = when {
+                                    digits.isEmpty() -> ""
+                                    digits.all { it == '0' } -> "0"
+                                    else -> digits.trimStart('0')
+                                }
+                            },
+                            label = { Text(stringResource(CoreR.string.game_target_score)) },
+                            placeholder = { Text(Flip7Controller.DEFAULT_TARGET_SCORE.toString()) },
+                            supportingText = {
+                                Text(stringResource(R.string.flip7_target_custom_hint))
+                            },
+                            isError = customTargetText.isNotEmpty() && customTargetScore == null,
+                            singleLine = true,
+                            shape = RoundedCornerShape(18.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
         }
 
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PrimaryPillButton(
-                    text = stringResource(CoreR.string.game_start_button),
-                    icon = Icons.Rounded.PlayArrow,
-                    enabled = selectedGroup != null,
-                    onClick = {
-                        selectedGroup?.let {
-                            onStartMatch(it, targetScore, deckMode, brutalMode && deckMode.hasVengeanceRules)
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                TonalPillButton(
-                    text = stringResource(R.string.flip7_join_nearby),
-                    icon = Icons.Rounded.Hub,
-                    onClick = onOpenLocalSync,
-                    height = 46.dp,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            PrimaryPillButton(
+                text = stringResource(CoreR.string.game_start_button),
+                icon = Icons.Rounded.PlayArrow,
+                enabled = selectedGroup != null && targetReady,
+                onClick = {
+                    selectedGroup?.let {
+                        onStartMatch(
+                            it,
+                            effectiveTargetScore,
+                            deckMode,
+                            brutalMode && deckMode.hasVengeanceRules
+                        )
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Flip7LiveView(
     match: Flip7Match,
@@ -524,7 +584,7 @@ private fun Flip7LiveView(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.largeIncreased,
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
@@ -540,8 +600,7 @@ private fun Flip7LiveView(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.flip7_game_title),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleLargeEmphasized,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -553,47 +612,33 @@ private fun Flip7LiveView(
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        if (onOpenLiveStats != null) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            LiveStatsChip(onClick = onOpenLiveStats)
+                        }
+                    }
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        match.targetScore?.let { target ->
+                            MetaPillBadge(
+                                text = stringResource(CoreR.string.game_target_badge, target)
+                            )
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.secondaryContainer
                         ) {
-                            match.targetScore?.let { target ->
-                                MetaPillBadge(
-                                    text = stringResource(CoreR.string.game_target_badge, target)
-                                )
-                            }
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.secondaryContainer
-                            ) {
-                                Text(
-                                    text = stringResource(CoreR.string.game_round_label, match.round),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                                )
-                            }
-                            if (onOpenLiveStats != null) {
-                                Surface(
-                                    onClick = onOpenLiveStats,
-                                    modifier = Modifier.size(32.dp),
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primaryContainer
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.BarChart,
-                                            contentDescription = stringResource(CoreR.string.game_live_stats),
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.size(17.dp)
-                                        )
-                                    }
-                                }
-                            }
+                            Text(
+                                text = stringResource(CoreR.string.game_round_label, match.round),
+                                style = MaterialTheme.typography.labelMediumEmphasized,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                            )
                         }
                     }
 
@@ -671,7 +716,7 @@ private fun Flip7LiveView(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.largeIncreased,
                     color = MaterialTheme.colorScheme.tertiaryContainer,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary)
                 ) {
@@ -699,8 +744,7 @@ private fun Flip7LiveView(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(CoreR.string.game_winner_title, winner.name),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMediumEmphasized,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -782,7 +826,7 @@ private fun Flip7LiveView(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.largeIncreased,
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
@@ -804,7 +848,7 @@ private fun Flip7LiveView(
                             )
                             Text(
                                 text = stringResource(CoreR.string.game_history_title),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMediumEmphasized,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -925,16 +969,24 @@ private fun Flip7LiveView(
                             onClick = {
                                 showEndConfirm = false
                                 onEndMatch()
-                            }
+                            },
+                            shapes = ButtonDefaults.shapes()
                         ) {
                             Text(
                                 text = stringResource(CoreR.string.game_discard),
+                                style = MaterialTheme.typography.labelLargeEmphasized,
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
                     }
-                    TextButton(onClick = { showEndConfirm = false }) {
-                        Text(stringResource(CoreR.string.action_cancel))
+                    TextButton(
+                        onClick = { showEndConfirm = false },
+                        shapes = ButtonDefaults.shapes()
+                    ) {
+                        Text(
+                            text = stringResource(CoreR.string.action_cancel),
+                            style = MaterialTheme.typography.labelLargeEmphasized
+                        )
                     }
                 }
             }
@@ -942,7 +994,7 @@ private fun Flip7LiveView(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Flip7PlayerCard(
     rank: Int,
@@ -984,7 +1036,7 @@ private fun Flip7PlayerCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             width = if (isExpanded && canEdit || isLeader || hasFlip7) 1.5.dp else 1.dp,
@@ -1016,8 +1068,7 @@ private fun Flip7PlayerCard(
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = "#$rank",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelSmallEmphasized,
                             maxLines = 1,
                             softWrap = false,
                             color = if (isLeader) {
@@ -1039,8 +1090,7 @@ private fun Flip7PlayerCard(
                     ) {
                         Text(
                             text = player.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMediumEmphasized,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -1091,8 +1141,7 @@ private fun Flip7PlayerCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = totalScore.toString(),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.ExtraBold,
+                    style = MaterialTheme.typography.headlineMediumEmphasized,
                     maxLines = 1,
                     softWrap = false
                 )
@@ -1197,12 +1246,9 @@ private fun Flip7PlayerCard(
             // Progress Bar toward Target Score
             if (targetScore != null && targetScore > 0) {
                 val progress = (totalScore.toFloat() / targetScore.toFloat()).coerceIn(0f, 1f)
-                LinearProgressIndicator(
+                LinearWavyProgressIndicator(
                     progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(5.dp)
-                        .clip(CircleShape),
+                    modifier = Modifier.fillMaxWidth(),
                     color = if (isLeader) MaterialTheme.colorScheme.tertiary else Color(player.colorHex),
                     trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
@@ -1440,12 +1486,17 @@ private fun Flip7PlayerCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        val bustInteraction = remember { MutableInteractionSource() }
+                        val bustPressed by bustInteraction.collectIsPressedAsState()
+                        val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+                        val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
                         val bustBg by animateColorAsState(
                             targetValue = if (hand.busted) {
                                 MaterialTheme.colorScheme.error
                             } else {
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                             },
+                            animationSpec = effectsSpec,
                             label = "bustBg"
                         )
                         val bustFg by animateColorAsState(
@@ -1454,17 +1505,28 @@ private fun Flip7PlayerCard(
                             } else {
                                 MaterialTheme.colorScheme.error
                             },
+                            animationSpec = effectsSpec,
                             label = "bustFg"
+                        )
+                        val bustCorner by animateDpAsState(
+                            targetValue = when {
+                                bustPressed -> 8.dp
+                                hand.busted -> 20.dp
+                                else -> 14.dp
+                            },
+                            animationSpec = spatialSpec,
+                            label = "bustCorner"
                         )
                         Surface(
                             onClick = onToggleBust,
-                            shape = CircleShape,
+                            shape = RoundedCornerShape(bustCorner),
                             color = bustBg,
                             contentColor = bustFg,
                             border = BorderStroke(
                                 1.dp,
                                 if (hand.busted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant
-                            )
+                            ),
+                            interactionSource = bustInteraction
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -1478,8 +1540,7 @@ private fun Flip7PlayerCard(
                                 )
                                 Text(
                                     text = stringResource(R.string.flip7_bust_button),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.labelMediumEmphasized,
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -1538,6 +1599,7 @@ private fun Flip7PlayerCard(
 private fun formatSignedPoints(points: Int): String =
     if (points >= 0) "+$points" else points.toString()
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NumberCardTile(
     value: Int,
@@ -1548,6 +1610,11 @@ private fun NumberCardTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
+
     val bgColor by animateColorAsState(
         targetValue = when {
             selected && isWarning -> MaterialTheme.colorScheme.error
@@ -1555,6 +1622,7 @@ private fun NumberCardTile(
             selected -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.surfaceContainerHigh
         },
+        animationSpec = effectsSpec,
         label = "numCardBg"
     )
     val fgColor by animateColorAsState(
@@ -1564,6 +1632,7 @@ private fun NumberCardTile(
             selected -> MaterialTheme.colorScheme.onPrimary
             else -> MaterialTheme.colorScheme.onSurface
         },
+        animationSpec = effectsSpec,
         label = "numCardFg"
     )
     val borderColor by animateColorAsState(
@@ -1573,7 +1642,17 @@ private fun NumberCardTile(
             selected -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outlineVariant
         },
+        animationSpec = effectsSpec,
         label = "numCardBorder"
+    )
+    val cornerRadius by animateDpAsState(
+        targetValue = when {
+            isPressed -> 6.dp
+            selected -> 14.dp
+            else -> 10.dp
+        },
+        animationSpec = spatialSpec,
+        label = "numCardCorner"
     )
 
     Surface(
@@ -1582,17 +1661,21 @@ private fun NumberCardTile(
         modifier = modifier
             .height(44.dp)
             .alpha(if (enabled) 1f else 0.35f),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(cornerRadius),
         color = bgColor,
         contentColor = fgColor,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, borderColor),
-        shadowElevation = if (selected) 2.dp else 0.dp
+        shadowElevation = if (selected) 2.dp else 0.dp,
+        interactionSource = interactionSource
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = value.toString(),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                style = if (selected) {
+                    MaterialTheme.typography.titleMediumEmphasized
+                } else {
+                    MaterialTheme.typography.titleMedium
+                },
                 maxLines = 1,
                 softWrap = false
             )
@@ -1600,6 +1683,7 @@ private fun NumberCardTile(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SpecialActionCardTile(
     label: String,
@@ -1612,17 +1696,34 @@ private fun SpecialActionCardTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
+
     val bgColor by animateColorAsState(
         targetValue = if (selected) accentContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        animationSpec = effectsSpec,
         label = "specialBg"
     )
     val fgColor by animateColorAsState(
         targetValue = if (selected) accentContent else MaterialTheme.colorScheme.onSurface,
+        animationSpec = effectsSpec,
         label = "specialFg"
     )
     val borderColor by animateColorAsState(
         targetValue = if (selected) accentContainer else MaterialTheme.colorScheme.outlineVariant,
+        animationSpec = effectsSpec,
         label = "specialBorder"
+    )
+    val cornerRadius by animateDpAsState(
+        targetValue = when {
+            isPressed -> 6.dp
+            selected -> 16.dp
+            else -> 10.dp
+        },
+        animationSpec = spatialSpec,
+        label = "specialCorner"
     )
 
     Surface(
@@ -1631,11 +1732,12 @@ private fun SpecialActionCardTile(
         modifier = modifier
             .height(38.dp)
             .alpha(if (enabled) 1f else 0.35f),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(cornerRadius),
         color = bgColor,
         contentColor = fgColor,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, borderColor),
-        shadowElevation = if (selected) 2.dp else 0.dp
+        shadowElevation = if (selected) 2.dp else 0.dp,
+        interactionSource = interactionSource
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp),
@@ -1651,16 +1753,14 @@ private fun SpecialActionCardTile(
             Spacer(modifier = Modifier.width(5.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelMediumEmphasized,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.width(5.dp))
             Text(
                 text = badge,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.labelSmallEmphasized,
                 color = if (selected) accentContent.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 softWrap = false
@@ -1669,18 +1769,22 @@ private fun SpecialActionCardTile(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Flip7CounterTile(
     count: Int,
     achieved: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
     val bgColor by animateColorAsState(
         targetValue = if (achieved) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
             MaterialTheme.colorScheme.surfaceVariant
         },
+        animationSpec = effectsSpec,
         label = "counterBg"
     )
     val fgColor by animateColorAsState(
@@ -1689,12 +1793,18 @@ private fun Flip7CounterTile(
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
+        animationSpec = effectsSpec,
         label = "counterFg"
+    )
+    val cornerRadius by animateDpAsState(
+        targetValue = if (achieved) 14.dp else 10.dp,
+        animationSpec = spatialSpec,
+        label = "counterCorner"
     )
 
     Surface(
         modifier = modifier.height(44.dp),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(cornerRadius),
         color = bgColor,
         contentColor = fgColor,
         border = BorderStroke(
@@ -1712,8 +1822,7 @@ private fun Flip7CounterTile(
             } else {
                 Text(
                     text = "$count/7",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelSmallEmphasized,
                     maxLines = 1,
                     softWrap = false
                 )
@@ -1722,6 +1831,7 @@ private fun Flip7CounterTile(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ModifierCardTile(
     modifierCard: Flip7ModifierCard,
@@ -1729,6 +1839,11 @@ private fun ModifierCardTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
+
     val bgColor by animateColorAsState(
         targetValue = when {
             selected && modifierCard.isVengeance -> MaterialTheme.colorScheme.error
@@ -1739,6 +1854,7 @@ private fun ModifierCardTile(
             modifierCard.isMultiplier -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f)
             else -> MaterialTheme.colorScheme.surfaceContainerHigh
         },
+        animationSpec = effectsSpec,
         label = "modCardBg"
     )
     val fgColor by animateColorAsState(
@@ -1750,6 +1866,7 @@ private fun ModifierCardTile(
             modifierCard.isMultiplier -> MaterialTheme.colorScheme.onTertiaryContainer
             else -> MaterialTheme.colorScheme.onSurface
         },
+        animationSpec = effectsSpec,
         label = "modCardFg"
     )
     val borderColor by animateColorAsState(
@@ -1761,23 +1878,33 @@ private fun ModifierCardTile(
             modifierCard.isMultiplier -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)
             else -> MaterialTheme.colorScheme.outlineVariant
         },
+        animationSpec = effectsSpec,
         label = "modCardBorder"
+    )
+    val cornerRadius by animateDpAsState(
+        targetValue = when {
+            isPressed -> 6.dp
+            selected -> 14.dp
+            else -> 10.dp
+        },
+        animationSpec = spatialSpec,
+        label = "modCardCorner"
     )
 
     Surface(
         onClick = onClick,
         modifier = modifier.height(40.dp),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(cornerRadius),
         color = bgColor,
         contentColor = fgColor,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, borderColor),
-        shadowElevation = if (selected) 2.dp else 0.dp
+        shadowElevation = if (selected) 2.dp else 0.dp,
+        interactionSource = interactionSource
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = modifierCard.label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelLargeEmphasized,
                 maxLines = 1,
                 softWrap = false
             )

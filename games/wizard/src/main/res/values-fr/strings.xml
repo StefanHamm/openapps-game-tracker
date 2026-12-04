@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wizard_game_title">Wizard</string>
+    <string name="wizard_tagline">Compteur de plis</string>
+    <string name="wizard_launcher_title">Wizard</string>
+    <string name="wizard_launcher_subtitle">Annoncez &amp; gagnez vos plis</string>
+    <string name="wizard_all_games">Jeux</string>
+    <string name="wizard_player_count_note">Wizard officiel se joue de 3 à 6 joueurs. À %1$d, jusqu’à %2$d manches.</string>
+
+    <string name="wizard_bid_rule_section">Règle d’annonce</string>
+    <string name="wizard_rule_standard">Standard</string>
+    <string name="wizard_rule_forbid_even">Sans égal</string>
+    <string name="wizard_rule_forbid_even_r2">Sans égal M2+</string>
+    <string name="wizard_rule_standard_desc">Annonce libre : le total peut égaler le nombre de cartes distribuées.</string>
+    <string name="wizard_rule_forbid_even_desc">Le donneur ne peut pas égaler le total des annonces aux plis.</string>
+    <string name="wizard_rule_forbid_even_r2_desc">Libre à la manche 1 ; total différent des plis dès la manche 2.</string>
+
+    <string name="wizard_rounds_section">Durée de la partie</string>
+    <string name="wizard_rounds_full">Complète (%1$d)</string>
+    <string name="wizard_rounds_short">%1$d manches</string>
+    <string name="wizard_rounds_hint">De 1 à %1$d cartes par joueur</string>
+
+    <string name="wizard_round_of_total">M%1$d / %2$d</string>
+    <string name="wizard_card_single">1 carte</string>
+    <string name="wizard_cards_plural">%1$d cartes</string>
+    <string name="wizard_phase_bids">Annonces</string>
+    <string name="wizard_phase_tricks">Plis</string>
+    <string name="wizard_enter_tricks">Saisir les plis</string>
+    <string name="wizard_finish_game">Terminer</string>
+
+    <string name="wizard_bids_total">Annonces : %1$d / %2$d</string>
+    <string name="wizard_bids_remaining">%1$d restantes</string>
+    <string name="wizard_bids_over">+%1$d en trop</string>
+    <string name="wizard_bids_under">%1$d en moins</string>
+    <string name="wizard_bids_even">Égal</string>
+    <string name="wizard_bids_even_forbidden">Le total ne peut pas être %1$d</string>
+    <string name="wizard_dealer_forbidden_hint">%1$s ne peut pas annoncer %2$d</string>
+
+    <string name="wizard_tricks_total">Plis : %1$d / %2$d</string>
+    <string name="wizard_tricks_remaining">%1$d restants</string>
+    <string name="wizard_tricks_too_many">+%1$d en trop</string>
+    <string name="wizard_tricks_ready">Prêt</string>
+    <string name="wizard_autofill_remaining">%1$s → %2$d</string>
+
+    <string name="wizard_dealer_badge">Donneur</string>
+    <string name="wizard_first_bidder_badge">1er</string>
+    <string name="wizard_bid_label">Annonce : %1$d</string>
+    <string name="wizard_tricks_label">Plis : %1$d</string>
+    <string name="wizard_tap_to_bid">Choisir l’annonce</string>
+    <string name="wizard_pick_tricks">Choisir les plis</string>
+    <string name="wizard_cannot_bid_badge">≠ %1$d</string>
+    <string name="wizard_hit_bid_chip">= %1$d</string>
+    <string name="wizard_exact_summary">%1$d/%2$d annonces exactes</string>
+    <string name="wizard_winner_tie_title">Égalité : %1$s !</string>
+    <string name="wizard_winner_subtitle">Score final %1$d après %2$d manches.</string>
+    <string name="wizard_all_numbers">Grille</string>
+    <string name="wizard_hide_numbers">Masquer</string>
+</resources>

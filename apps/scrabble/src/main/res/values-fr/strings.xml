@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Scrabble Score</string>
+    <string name="app_tagline">Compteur pour Scrabble</string>
+    <string name="scrabble_version">Scrabble Score • v%1$s (%2$d)</string>
+</resources>

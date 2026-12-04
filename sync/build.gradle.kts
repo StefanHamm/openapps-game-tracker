@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-val moduleVersionName: String by extra
+val moduleVersionName = extra["moduleVersionName"] as String
 
 android {
     namespace = "com.scoredeck.sync"

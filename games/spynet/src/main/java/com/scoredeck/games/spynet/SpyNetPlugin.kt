@@ -1,0 +1,110 @@
+package com.scoredeck.games.spynet
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scoredeck.core.game.GameController
+import com.scoredeck.core.game.GameDescriptor
+import com.scoredeck.core.game.GameTrackerPlugin
+import com.scoredeck.core.model.PlayerGroup
+import com.scoredeck.core.stats.CompletedMatchRecord
+import com.scoredeck.core.sync.LocalSyncUiState
+
+object SpyNetPlugin : GameTrackerPlugin {
+
+    override val descriptor: GameDescriptor = GameDescriptor(
+        id = SpyNetController.GAME_ID,
+        titleRes = R.string.spynet_game_title,
+        taglineRes = R.string.spynet_tagline,
+        descriptionRes = R.string.spynet_launcher_subtitle,
+        icon = Icons.Rounded.Visibility,
+        accentColorHex = 0xFF0EA5E9,
+        version = BuildConfig.TRACKER_VERSION,
+        defaultTargetScore = SpyNetController.DEFAULT_TARGET_SCORE,
+        maxPlayers = SpyNetController.MAX_PLAYERS,
+        lowestScoreWins = false,
+        launcherBackgroundRes = R.drawable.ic_spynet_launcher_background,
+        launcherForegroundRes = R.drawable.ic_spynet_launcher_foreground
+    )
+
+    override fun createController(): GameController = SpyNetController()
+
+    @Composable
+    override fun GameContent(
+        controller: GameController,
+        groups: List<PlayerGroup>,
+        syncState: LocalSyncUiState,
+        onSendRemoteAction: (String) -> Unit,
+        onOpenLocalSync: () -> Unit,
+        onGoToGroups: () -> Unit,
+        onSwitchGame: (() -> Unit)?,
+        onCompleteMatch: (CompletedMatchRecord) -> Unit,
+        onOpenLiveStats: (() -> Unit)?
+    ) {
+        val spynetController = controller as? SpyNetController ?: return
+        val match by spynetController.match.collectAsStateWithLifecycle()
+
+        fun dispatch(action: SpyNetRemoteAction, localBlock: () -> Unit) {
+            if (syncState.isGuest) {
+                if (syncState.allowGuestEdits) {
+                    onSendRemoteAction(SpyNetSyncCodec.encodeAction(action))
+                }
+            } else {
+                localBlock()
+            }
+        }
+
+        SpyNetScreen(
+            match = match,
+            groups = groups,
+            syncState = syncState,
+            onStartMatch = { group, targetScore ->
+                spynetController.startMatch(group = group, targetScore = targetScore)
+            },
+            onAddPoints = { playerId, points ->
+                dispatch(
+                    SpyNetRemoteAction(
+                        type = SpyNetActionType.ADD_POINTS,
+                        playerId = playerId,
+                        points = points
+                    )
+                ) { spynetController.addPoints(playerId, points) }
+            },
+            onPreviousRound = {
+                dispatch(SpyNetRemoteAction(type = SpyNetActionType.PREVIOUS_ROUND)) {
+                    spynetController.previousRound()
+                }
+            },
+            onNextRound = {
+                dispatch(SpyNetRemoteAction(type = SpyNetActionType.NEXT_ROUND)) {
+                    spynetController.nextRound()
+                }
+            },
+            onRematch = {
+                dispatch(SpyNetRemoteAction(type = SpyNetActionType.REMATCH)) {
+                    spynetController.rematch()
+                }
+            },
+            onSaveAndEndMatch = {
+                spynetController.buildCompletedMatchRecord()?.let { record ->
+                    onCompleteMatch(record)
+                }
+                spynetController.endMatch()
+            },
+            onEndMatch = { spynetController.endMatch() },
+            onOpenLiveStats = onOpenLiveStats,
+            onOpenLocalSync = onOpenLocalSync,
+            onGoToGroups = onGoToGroups,
+            onSwitchGame = onSwitchGame
+        )
+    }
+
+    @Composable
+    override fun TvContent(controller: GameController) {
+        val spynetController = controller as? SpyNetController ?: return
+        val match by spynetController.match.collectAsStateWithLifecycle()
+        SpyNetTvScreen(match)
+    }
+}

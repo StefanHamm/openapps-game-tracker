@@ -2,7 +2,6 @@ package com.scoredeck.template
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,13 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material.icons.rounded.Groups
@@ -27,7 +23,8 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,10 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.scoredeck.core.R as CoreR
 import com.scoredeck.core.model.PlayerGroup
+import com.scoredeck.core.ui.components.LiveStatsChip
 import com.scoredeck.core.ui.components.MetaPillBadge
 import com.scoredeck.core.ui.components.OutlinedPillButton
 import com.scoredeck.core.ui.components.PlayerAvatarBadge
@@ -53,7 +51,7 @@ import com.scoredeck.core.ui.components.PrimaryPillButton
 import com.scoredeck.core.ui.components.SelectablePillChip
 import com.scoredeck.core.ui.components.TonalPillButton
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TemplateGameScreen(
     match: TemplateMatch?,
@@ -88,7 +86,7 @@ fun TemplateGameScreen(
                 Column {
                     Text(
                         text = stringResource(R.string.template_launcher_title),
-                        style = MaterialTheme.typography.headlineMedium
+                        style = MaterialTheme.typography.headlineMediumEmphasized
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -102,7 +100,7 @@ fun TemplateGameScreen(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.largeIncreased,
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
@@ -112,7 +110,7 @@ fun TemplateGameScreen(
                     ) {
                         Text(
                             text = stringResource(CoreR.string.game_choose_group),
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMediumEmphasized
                         )
                         if (groups.isEmpty()) {
                             Text(
@@ -147,7 +145,7 @@ fun TemplateGameScreen(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.largeIncreased,
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
@@ -157,7 +155,7 @@ fun TemplateGameScreen(
                     ) {
                         Text(
                             text = stringResource(CoreR.string.game_target_score),
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMediumEmphasized
                         )
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -198,7 +196,7 @@ fun TemplateGameScreen(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.largeIncreased,
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
@@ -211,39 +209,26 @@ fun TemplateGameScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = stringResource(R.string.template_game_name),
-                                    style = MaterialTheme.typography.headlineSmall
+                                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = match.groupName,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                MetaPillBadge(text = stringResource(CoreR.string.game_round_label, match.round))
-                                Surface(
-                                    onClick = onOpenLiveStats,
-                                    modifier = Modifier.size(32.dp),
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primaryContainer
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.BarChart,
-                                            contentDescription = stringResource(CoreR.string.game_live_stats),
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.size(17.dp)
-                                        )
-                                    }
-                                }
-                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            LiveStatsChip(onClick = onOpenLiveStats)
                         }
+
+                        MetaPillBadge(text = stringResource(CoreR.string.game_round_label, match.round))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -277,7 +262,7 @@ fun TemplateGameScreen(
 
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.largeIncreased,
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(
                         if (isLeader) 1.5.dp else 1.dp,
@@ -297,7 +282,7 @@ fun TemplateGameScreen(
                             PlayerAvatarBadge(name = player.name, colorHex = player.colorHex)
                             Spacer(modifier = Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = player.name, style = MaterialTheme.typography.titleMedium)
+                                Text(text = player.name, style = MaterialTheme.typography.titleMediumEmphasized)
                                 val deltaText = if (delta >= 0) "+$delta" else "$delta"
                                 Text(
                                     text = stringResource(CoreR.string.game_round_delta, deltaText),
@@ -307,8 +292,7 @@ fun TemplateGameScreen(
                             }
                             Text(
                                 text = score.toString(),
-                                style = MaterialTheme.typography.displaySmall,
-                                fontWeight = FontWeight.ExtraBold
+                                style = MaterialTheme.typography.displaySmallEmphasized
                             )
                         }
 
@@ -384,16 +368,24 @@ fun TemplateGameScreen(
                                 onClick = {
                                     showEndConfirm = false
                                     onEndMatch()
-                                }
+                                },
+                                shapes = ButtonDefaults.shapes()
                             ) {
                                 Text(
                                     text = stringResource(CoreR.string.game_discard),
+                                    style = MaterialTheme.typography.labelLargeEmphasized,
                                     color = MaterialTheme.colorScheme.error
                                 )
                             }
                         }
-                        TextButton(onClick = { showEndConfirm = false }) {
-                            Text(stringResource(CoreR.string.action_cancel))
+                        TextButton(
+                            onClick = { showEndConfirm = false },
+                            shapes = ButtonDefaults.shapes()
+                        ) {
+                            Text(
+                                text = stringResource(CoreR.string.action_cancel),
+                                style = MaterialTheme.typography.labelLargeEmphasized
+                            )
                         }
                     }
                 }

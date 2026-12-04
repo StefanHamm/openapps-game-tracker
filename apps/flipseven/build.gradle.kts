@@ -3,8 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val moduleVersionName: String by extra
-val appVersionCode: Int by extra
+val moduleVersionName = extra["moduleVersionName"] as String
+val appVersionCode = extra["appVersionCode"] as Int
 
 android {
     namespace = "com.scoredeck.flipseven"

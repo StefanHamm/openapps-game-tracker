@@ -22,7 +22,8 @@ val Context.scoreDeckDataStore: DataStore<Preferences> by preferencesDataStore(n
 
 data class PersistedCoreData(
     val settings: CoreSettings,
-    val groups: List<PlayerGroup>
+    val groups: List<PlayerGroup>,
+    val deletedGroups: List<PlayerGroup> = emptyList()
 )
 
 class CoreRepository(private val context: Context) {
@@ -33,6 +34,7 @@ class CoreRepository(private val context: Context) {
         val LANGUAGE = stringPreferencesKey("language")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val GROUPS_JSON = stringPreferencesKey("groups_json")
+        val DELETED_GROUPS_JSON = stringPreferencesKey("deleted_groups_json")
     }
 
     val coreDataFlow: Flow<PersistedCoreData> = context.scoreDeckDataStore.data.map { prefs ->
@@ -50,10 +52,14 @@ class CoreRepository(private val context: Context) {
         } else {
             runCatching { decodeGroups(groupsJson) }.getOrElse { emptyList() }
         }
+        val deletedGroups = prefs[Keys.DELETED_GROUPS_JSON]?.let { json ->
+            runCatching { decodeGroups(json) }.getOrElse { emptyList() }
+        }.orEmpty()
 
         PersistedCoreData(
             settings = settings,
-            groups = groups
+            groups = groups,
+            deletedGroups = DeletedGroupList.sanitize(groups, deletedGroups)
         )
     }
 
@@ -69,6 +75,13 @@ class CoreRepository(private val context: Context) {
     suspend fun saveGroups(groups: List<PlayerGroup>) {
         context.scoreDeckDataStore.edit { prefs ->
             prefs[Keys.GROUPS_JSON] = encodeGroups(groups)
+        }
+    }
+
+    suspend fun saveGroupLists(groups: List<PlayerGroup>, deletedGroups: List<PlayerGroup>) {
+        context.scoreDeckDataStore.edit { prefs ->
+            prefs[Keys.GROUPS_JSON] = encodeGroups(groups)
+            prefs[Keys.DELETED_GROUPS_JSON] = encodeGroups(deletedGroups)
         }
     }
 

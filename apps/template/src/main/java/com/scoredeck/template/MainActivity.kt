@@ -15,6 +15,7 @@ import com.scoredeck.core.model.ComponentVersion
 import com.scoredeck.core.model.PlayerGroup
 import com.scoredeck.core.model.ScoreDeckCoreVersion
 import com.scoredeck.stats.ScoreDeckStatsVersion
+import com.scoredeck.stats.analytics.StatsAnalyticsEngine
 import com.scoredeck.stats.ui.StatsOverlaySheets
 import com.scoredeck.stats.ui.StatsScreen
 import com.scoredeck.stats.viewmodel.StatsViewModel
@@ -55,6 +56,15 @@ class MainActivity : BaseScoreDeckActivity() {
             kind = ComponentKind.MODULE
         )
     )
+
+    @Composable
+    override fun TvScreen() {
+        val match by gameViewModel.match.collectAsStateWithLifecycle()
+        TemplateTvScreen(
+            match = match,
+            gameTitle = stringResource(R.string.template_game_name)
+        )
+    }
 
     @Composable
     override fun rememberCastScoreboard(): CastScoreboardState? {
@@ -113,6 +123,7 @@ class MainActivity : BaseScoreDeckActivity() {
 
     @Composable
     override fun StatsTabContent() {
+        val coreState by coreViewModel.uiState.collectAsStateWithLifecycle()
         val statsState by statsViewModel.uiState.collectAsStateWithLifecycle()
         val match by gameViewModel.match.collectAsStateWithLifecycle()
         val gameName = stringResource(R.string.template_game_name)
@@ -123,12 +134,23 @@ class MainActivity : BaseScoreDeckActivity() {
                 isLive = true
             )
         }
+        val groupAccentColors = remember(coreState.groups, coreState.deletedGroups) {
+            buildMap {
+                coreState.deletedGroups.forEach { group ->
+                    put(StatsAnalyticsEngine.normalizeGroupKey(group.name), group.accentColorHex)
+                }
+                coreState.groups.forEach { group ->
+                    put(StatsAnalyticsEngine.normalizeGroupKey(group.name), group.accentColorHex)
+                }
+            }
+        }
 
         StatsScreen(
             uiState = statsState,
             liveMatchSnapshot = liveSnapshot,
             onSelectSubTab = statsViewModel::selectSubTab,
             onSelectGameFilter = statsViewModel::setGameFilter,
+            onSelectGroupFilter = statsViewModel::setGroupFilter,
             onSelectPlayerFilter = statsViewModel::setPlayerFilter,
             onSelectPlayerSort = statsViewModel::setPlayerSort,
             onPlayerSearchChange = statsViewModel::setPlayerSearchQuery,
@@ -136,7 +158,8 @@ class MainActivity : BaseScoreDeckActivity() {
             onInspectPlayer = statsViewModel::inspectPlayer,
             onDeleteMatch = statsViewModel::deleteMatch,
             onClearAllHistory = statsViewModel::clearAllHistory,
-            onGoToGame = { coreViewModel.selectTab(AppTab.GAME) }
+            onGoToGame = { coreViewModel.selectTab(AppTab.GAME) },
+            groupAccentColors = groupAccentColors
         )
     }
 

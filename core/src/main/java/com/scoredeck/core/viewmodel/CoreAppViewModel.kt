@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.scoredeck.core.data.CoreRepository
+import com.scoredeck.core.data.DeletedGroupList
+import com.scoredeck.core.data.GroupLists
 import com.scoredeck.core.model.AppLanguage
 import com.scoredeck.core.model.AppTab
 import com.scoredeck.core.model.CoreSettings
@@ -18,15 +20,20 @@ import kotlinx.coroutines.launch
 
 data class CoreUiState(
     val selectedTab: AppTab = AppTab.GAME,
+    val tabBackStack: List<AppTab> = emptyList(),
     val settings: CoreSettings = CoreSettings(),
     val groups: List<PlayerGroup> = emptyList(),
+    val deletedGroups: List<PlayerGroup> = emptyList(),
     val isLoaded: Boolean = false,
     val externalDisplays: List<ExternalDisplayInfo> = emptyList(),
-    val activeCastDisplayId: Int? = null,
+    val isCastingToDisplay: Boolean = false,
     val isBigScreenPreviewOpen: Boolean = false
 ) {
     val isCasting: Boolean
-        get() = activeCastDisplayId != null || isBigScreenPreviewOpen
+        get() = isCastingToDisplay || isBigScreenPreviewOpen
+
+    val canNavigateBackTab: Boolean
+        get() = tabBackStack.isNotEmpty() || selectedTab != AppTab.GAME
 }
 
 class CoreAppViewModel(application: Application) : AndroidViewModel(application) {
@@ -43,6 +50,7 @@ class CoreAppViewModel(application: Application) : AndroidViewModel(application)
                     current.copy(
                         settings = data.settings,
                         groups = data.groups,
+                        deletedGroups = data.deletedGroups,
                         isLoaded = true
                     )
                 }
@@ -51,26 +59,71 @@ class CoreAppViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun selectTab(tab: AppTab) {
-        _uiState.update { it.copy(selectedTab = tab) }
+        _uiState.update { current ->
+            val next = TabBackStack.select(
+                TabBackStackState(current.selectedTab, current.tabBackStack),
+                tab
+            )
+            current.copy(selectedTab = next.selectedTab, tabBackStack = next.history)
+        }
+    }
+
+    fun navigateBackTab(): Boolean {
+        val current = _uiState.value
+        val next = TabBackStack.pop(
+            TabBackStackState(current.selectedTab, current.tabBackStack)
+        ) ?: return false
+        _uiState.update { it.copy(selectedTab = next.selectedTab, tabBackStack = next.history) }
+        return true
     }
 
     // --- Groups CRUD ---
 
     fun upsertGroup(group: PlayerGroup) {
-        val currentGroups = _uiState.value.groups
-        val updated = if (currentGroups.any { it.id == group.id }) {
-            currentGroups.map { if (it.id == group.id) group else it }
-        } else {
-            listOf(group) + currentGroups
-        }
-        _uiState.update { it.copy(groups = updated) }
-        viewModelScope.launch { repository.saveGroups(updated) }
+        publish(
+            DeletedGroupList.upsert(
+                groups = _uiState.value.groups,
+                deletedGroups = _uiState.value.deletedGroups,
+                group = group
+            )
+        )
     }
 
     fun deleteGroup(groupId: String) {
-        val updated = _uiState.value.groups.filterNot { it.id == groupId }
-        _uiState.update { it.copy(groups = updated) }
-        viewModelScope.launch { repository.saveGroups(updated) }
+        publish(
+            DeletedGroupList.delete(
+                groups = _uiState.value.groups,
+                deletedGroups = _uiState.value.deletedGroups,
+                groupId = groupId
+            )
+        )
+    }
+
+    fun restoreGroup(groupId: String) {
+        publish(
+            DeletedGroupList.restore(
+                groups = _uiState.value.groups,
+                deletedGroups = _uiState.value.deletedGroups,
+                groupId = groupId
+            )
+        )
+    }
+
+    fun forgetDeletedGroup(groupId: String) {
+        publish(
+            DeletedGroupList.forget(
+                groups = _uiState.value.groups,
+                deletedGroups = _uiState.value.deletedGroups,
+                groupId = groupId
+            )
+        )
+    }
+
+    private fun publish(next: GroupLists) {
+        val current = _uiState.value
+        if (current.groups == next.groups && current.deletedGroups == next.deletedGroups) return
+        _uiState.update { it.copy(groups = next.groups, deletedGroups = next.deletedGroups) }
+        viewModelScope.launch { repository.saveGroupLists(next.groups, next.deletedGroups) }
     }
 
     // --- Settings ---
@@ -100,19 +153,11 @@ class CoreAppViewModel(application: Application) : AndroidViewModel(application)
     // --- Cast State ---
 
     fun updateExternalDisplays(displays: List<ExternalDisplayInfo>) {
-        _uiState.update { state ->
-            val validActive = state.activeCastDisplayId?.takeIf { id ->
-                displays.any { it.displayId == id }
-            }
-            state.copy(
-                externalDisplays = displays,
-                activeCastDisplayId = validActive
-            )
-        }
+        _uiState.update { it.copy(externalDisplays = displays) }
     }
 
-    fun setActiveCastDisplay(displayId: Int?) {
-        _uiState.update { it.copy(activeCastDisplayId = displayId) }
+    fun setCastingToDisplay(active: Boolean) {
+        _uiState.update { it.copy(isCastingToDisplay = active) }
     }
 
     fun setBigScreenPreview(open: Boolean) {

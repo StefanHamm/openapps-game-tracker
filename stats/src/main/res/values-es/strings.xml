@@ -7,6 +7,7 @@
     <string name="stats_tab_players">Jugadores</string>
     <string name="stats_tab_history">Historial</string>
     <string name="stats_all_games">Todos los juegos</string>
+    <string name="stats_all_groups">Todos los grupos</string>
     <string name="stats_all_players">Todos los jugadores</string>
     <string name="stats_clear_all">Borrar historial</string>
     <string name="stats_clear_all_title">¿Borrar todo el historial?</string>
@@ -35,10 +36,12 @@
     <string name="stats_kpi_record_sub">%1$s • %2$s</string>
     <string name="stats_section_wins_chart">Clasificación de victorias</string>
     <string name="stats_section_games_breakdown">Por juego</string>
+    <string name="stats_section_groups_breakdown">Por grupo</string>
     <string name="stats_section_recent_matches">Partidas recientes</string>
     <string name="stats_wins_count">%1$d V</string>
     <string name="stats_win_rate_pct">%1$d%%</string>
     <string name="stats_game_breakdown_meta">%1$d partidas • %2$d rondas • prom. %3$d</string>
+    <string name="stats_group_breakdown_meta">%1$d partidas • %2$d rondas • %3$d jugadores</string>
     <string name="stats_game_top_winner">Líder: %1$s (%2$d V)</string>
 
     <!-- Players Tab & Profile -->

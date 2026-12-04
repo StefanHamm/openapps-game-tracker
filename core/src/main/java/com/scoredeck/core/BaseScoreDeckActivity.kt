@@ -5,7 +5,6 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
@@ -35,6 +34,7 @@ import com.scoredeck.core.model.PlayerGroup
 import com.scoredeck.core.model.ScoreDeckCoreVersion
 import com.scoredeck.core.model.ThemeMode
 import com.scoredeck.core.ui.ScoreDeckShell
+import com.scoredeck.core.ui.components.RankedScoreboardTv
 import com.scoredeck.core.ui.theme.DefaultDarkColorScheme
 import com.scoredeck.core.ui.theme.DefaultLightColorScheme
 import com.scoredeck.core.ui.theme.ScoreDeckTheme
@@ -79,6 +79,14 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
 
     @Composable
     open fun rememberBrandIcon(): ImageVector = brandIcon
+
+    /** Home-screen icon background shown at the top left. Null keeps the vector brand mark. */
+    @Composable
+    open fun rememberBrandLauncherBackgroundRes(): Int? = null
+
+    /** Home-screen icon foreground shown at the top left. Paired with [rememberBrandLauncherBackgroundRes]. */
+    @Composable
+    open fun rememberBrandLauncherForegroundRes(): Int? = null
 
     @Composable
     open fun rememberLightColorScheme(): ColorScheme = lightColorScheme
@@ -131,6 +139,17 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
 
     open val hasExtraGameplaySettings: Boolean = false
 
+    /**
+     * Scoreboard drawn on the selected TV. Games override this with their own layout.
+     */
+    @Composable
+    open fun TvScreen() {
+        RankedScoreboardTv(
+            title = rememberAppTitle(),
+            scoreboard = rememberCastScoreboard()
+        )
+    }
+
     @Composable
     abstract fun GameTabContent(
         groups: List<PlayerGroup>,
@@ -141,17 +160,20 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         castController = CastDisplayController(
-            context = this,
-            appTitle = appTitle,
-            onDisplaysChanged = { displays -> coreViewModel.updateExternalDisplays(displays) },
-            onActiveDisplayChanged = { displayId -> coreViewModel.setActiveCastDisplay(displayId) }
+            activity = this,
+            onScreensChanged = coreViewModel::updateExternalDisplays,
+            onCastingChanged = coreViewModel::setCastingToDisplay
         )
 
         setContent {
             val coreState: CoreUiState by coreViewModel.uiState.collectAsStateWithLifecycle()
-            val scoreboard = rememberCastScoreboard()
             val running = isGameRunning()
             val round = currentGameRound()
+            val tvSlot: @Composable () -> Unit = { TvScreen() }
+
+            LaunchedEffect(castController) {
+                castController.setTvContent(tvSlot)
+            }
 
             val useDarkTheme = when (coreState.settings.themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -188,13 +210,11 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
                 }
             }
 
-            LaunchedEffect(scoreboard) {
-                castController.updateScoreboard(scoreboard)
-            }
-
             val resolvedTitle = rememberAppTitle()
             val resolvedSubtitle = rememberAppSubtitle()
             val resolvedBrandIcon = rememberBrandIcon()
+            val resolvedLauncherBackground = rememberBrandLauncherBackgroundRes()
+            val resolvedLauncherForeground = rememberBrandLauncherForegroundRes()
             val resolvedLightScheme = rememberLightColorScheme()
             val resolvedDarkScheme = rememberDarkColorScheme()
             val resolvedComponentVersions = rememberComponentVersions()
@@ -214,10 +234,11 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
                     coreState = coreState,
                     hasActiveGame = running,
                     activeGameRound = round,
-                    castScoreboard = scoreboard,
                     onSelectTab = coreViewModel::selectTab,
                     onUpsertGroup = coreViewModel::upsertGroup,
                     onDeleteGroup = coreViewModel::deleteGroup,
+                    onRestoreGroup = coreViewModel::restoreGroup,
+                    onForgetDeletedGroup = coreViewModel::forgetDeletedGroup,
                     onPlayWithGroup = ::onPlayWithGroup,
                     onSelectThemeMode = coreViewModel::setThemeMode,
                     onToggleDynamicColor = coreViewModel::setDynamicColor,
@@ -226,12 +247,15 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
                         applyAppLanguage(language)
                     },
                     onToggleKeepScreenOn = coreViewModel::setKeepScreenOn,
-                    onConnectCastDisplay = { displayId -> castController.startCastingTo(displayId) },
-                    onDisconnectCast = { castController.stopCasting() },
-                    onOpenSystemCastSettings = ::openSystemCastSettings,
+                    onConnectCastDisplay = castController::connect,
+                    onDisconnectCast = castController::disconnect,
+                    onCastSheetVisible = castController::setSheetOpen,
                     onSendFeedback = ::openFeedbackEmail,
                     onSetBigScreenPreview = coreViewModel::setBigScreenPreview,
+                    tvContent = tvSlot,
                     brandIcon = resolvedBrandIcon,
+                    brandLauncherBackgroundRes = resolvedLauncherBackground,
+                    brandLauncherForegroundRes = resolvedLauncherForeground,
                     showLocalSync = supportsLocalSync,
                     isLocalSyncActive = syncActive,
                     localSyncPeerCount = syncPeers,
@@ -247,6 +271,7 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
                     } else {
                         null
                     },
+                    onNavigateBackTab = { coreViewModel.navigateBackTab() },
                     gameContent = { groups, onGoToGroups ->
                         GameTabContent(groups = groups, onGoToGroups = onGoToGroups)
                     }
@@ -259,12 +284,19 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        castController.startListening()
+        castController.start()
     }
 
     override fun onStop() {
         super.onStop()
-        castController.stopListening()
+        castController.stop()
+    }
+
+    override fun onDestroy() {
+        if (!isChangingConfigurations && ::castController.isInitialized) {
+            castController.disconnect()
+        }
+        super.onDestroy()
     }
 
     /**
@@ -288,19 +320,6 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
             LocaleListCompat.forLanguageTags(language.tag)
         }
         AppCompatDelegate.setApplicationLocales(locales)
-    }
-
-    private fun openSystemCastSettings() {
-        val intent = Intent(Settings.ACTION_CAST_SETTINGS).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        runCatching { startActivity(intent) }.onFailure {
-            Toast.makeText(
-                this,
-                getString(R.string.cast_settings_unavailable),
-                Toast.LENGTH_SHORT
-            ).show()
-        }
     }
 
     private fun openFeedbackEmail() {

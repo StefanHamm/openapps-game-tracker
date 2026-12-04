@@ -1,10 +1,14 @@
 import java.io.File
 import java.time.LocalDate
 import java.util.Properties
+import java.nio.channels.FileChannel
+import java.nio.channels.FileLock
+import java.nio.file.StandardOpenOption
 import org.gradle.api.artifacts.ProjectDependency
 
 val versionsFile: File = rootProject.file("versions.properties")
 val versionsDocFile: File = rootProject.file("VERSIONS.md")
+val versioningLockFile: File = rootProject.file(".gradle/versioning.lock")
 
 val semVerRegex = Regex("""^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$""")
 val tableStartMarker = "<!-- VERSIONS_TABLE_START -->"
@@ -155,8 +159,9 @@ fun changelogTitle(gradlePath: String): String {
     val name = when (gradlePath) {
         ":apps:hub" -> "Hub"
         ":apps:flipseven" -> "Flip 7"
+        ":apps:wizard" -> "Wizard"
         ":apps:template" -> "Template"
-        else -> gradlePath.removePrefix(":apps:")
+        else -> gradlePath.removePrefix(":apps:").replaceFirstChar { it.uppercase() }
     }
     return "$name changelog"
 }
@@ -307,6 +312,33 @@ fun clearUntrackedBaseline(key: String) {
     if (removed) writePendingBaselines(props)
 }
 
+fun withVersioningLock(actionName: String, body: () -> Unit) {
+    versioningLockFile.parentFile?.mkdirs()
+    val timeoutSec = (project.findProperty("versionLockTimeoutSec") as String?)
+        ?.toLongOrNull()
+        ?.coerceAtLeast(1L)
+        ?: 120L
+    val deadlineMs = System.currentTimeMillis() + timeoutSec * 1000L
+    FileChannel.open(
+        versioningLockFile.toPath(),
+        StandardOpenOption.CREATE,
+        StandardOpenOption.WRITE
+    ).use { channel ->
+        var lock: FileLock? = null
+        while (lock == null && System.currentTimeMillis() < deadlineMs) {
+            lock = runCatching { channel.tryLock() }.getOrNull()
+            if (lock == null) Thread.sleep(250)
+        }
+        if (lock == null) {
+            throw GradleException(
+                "$actionName timed out waiting for versioning lock (${versioningLockFile.invariantSeparatorsPath}) " +
+                    "after ${timeoutSec}s. Another version task is likely running."
+            )
+        }
+        lock.use { body() }
+    }
+}
+
 /** Files changed since [commit] (committed + uncommitted + untracked) under [paths]. */
 fun changedFilesSince(commit: String, paths: List<String>): Set<String> {
     if (paths.isEmpty()) return emptySet()
@@ -443,9 +475,11 @@ tasks.register("syncVersionsDoc") {
     group = "versioning"
     description = "Synchronizes the Current Versions table in VERSIONS.md from versions.properties."
     doLast {
-        val props = loadVersionsProperties(versionsFile)
-        updateVersionsDocTable(versionsDocFile, props)
-        println("Updated ${versionsDocFile.name} from ${versionsFile.name}.")
+        withVersioningLock("syncVersionsDoc") {
+            val props = loadVersionsProperties(versionsFile)
+            updateVersionsDocTable(versionsDocFile, props)
+            println("Updated ${versionsDocFile.name} from ${versionsFile.name}.")
+        }
     }
 }
 
@@ -665,129 +699,131 @@ tasks.register("bumpVersion") {
     description = "Bumps a module or tracker version in versions.properties and logs the change in VERSIONS.md. " +
         "Usage: ./gradlew bumpVersion -Pmodule=apps.hub -Ppart=patch [-Pnote=\"...\"] [-PsetVersion=x.y.z] [-Pstack=true]"
     doLast {
-        val rawModule = (project.findProperty("module") as String?)?.trim()
-            ?: throw GradleException(
-                "Missing -Pmodule=<key>. Example: ./gradlew bumpVersion -Pmodule=apps.hub -Ppart=patch -Pnote=\"Fix bug\""
-            )
-        val key = normalizeModuleKey(rawModule)
-        val gradlePath = keyToGradlePath(key)
-        val matchedProject = leafModuleProjects().firstOrNull { it.path == gradlePath }
-            ?: throw GradleException(
-                "Unknown module '$rawModule' (resolved to '$gradlePath'). Available: " +
-                    leafModuleProjects().joinToString(", ") { it.path }
-            )
+        withVersioningLock("bumpVersion") {
+            val rawModule = (project.findProperty("module") as String?)?.trim()
+                ?: throw GradleException(
+                    "Missing -Pmodule=<key>. Example: ./gradlew bumpVersion -Pmodule=apps.hub -Ppart=patch -Pnote=\"Fix bug\""
+                )
+            val key = normalizeModuleKey(rawModule)
+            val gradlePath = keyToGradlePath(key)
+            val matchedProject = leafModuleProjects().firstOrNull { it.path == gradlePath }
+                ?: throw GradleException(
+                    "Unknown module '$rawModule' (resolved to '$gradlePath'). Available: " +
+                        leafModuleProjects().joinToString(", ") { it.path }
+                )
 
-        val props = loadVersionsProperties(versionsFile)
-        val workingName = props.getProperty("$key.versionName")?.trim()
-            ?: throw GradleException("Missing '$key.versionName' in versions.properties")
-        val isApp = matchedProject.path.startsWith(":apps:")
-        val workingCode = if (isApp) props.getProperty("$key.versionCode")?.trim()?.toIntOrNull() ?: 0 else null
+            val props = loadVersionsProperties(versionsFile)
+            val workingName = props.getProperty("$key.versionName")?.trim()
+                ?: throw GradleException("Missing '$key.versionName' in versions.properties")
+            val isApp = matchedProject.path.startsWith(":apps:")
+            val workingCode = if (isApp) props.getProperty("$key.versionCode")?.trim()?.toIntOrNull() ?: 0 else null
 
-        // Double-bump guard: one uncommitted change set = at most one bump per module. A second call
-        // recomputes from the committed version (or from the remembered pre-bump version when the key
-        // is not in HEAD) and replaces the pending bump. Pass -Pstack=true to stack a second release.
-        val stack = (project.findProperty("stack") as String?)?.toBoolean() == true
-        val inGit = isGitWorkTree()
-        val headProps = if (inGit) headVersionsProperties() else null
-        val headName = headProps?.getProperty("$key.versionName")?.trim()
-        val baselines = if (inGit && headName == null) readPendingBaselines() else null
-        val sideBase = baselines?.getProperty("$key.baseVersionName")?.trim()
-        val sideBumped = baselines?.getProperty("$key.bumpedVersionName")?.trim()
-        val replacingFromHead = !stack && headName != null && headName != workingName
-        val replacingFromSide = !stack && headName == null &&
-            sideBase != null && sideBumped == workingName && sideBase != workingName
-        val replacingPending = replacingFromHead || replacingFromSide
-        val currentName = when {
-            replacingFromHead -> headName!!
-            replacingFromSide -> sideBase!!
-            else -> workingName
-        }
-        val currentCode = if (!isApp) {
-            null
-        } else when {
-            replacingFromHead -> headProps?.getProperty("$key.versionCode")?.trim()?.toIntOrNull() ?: workingCode
-            replacingFromSide -> baselines?.getProperty("$key.baseVersionCode")?.trim()?.toIntOrNull() ?: workingCode
-            else -> workingCode
-        }
-        if (replacingPending) {
-            removeHistoryEntry(versionsDocFile, gradlePath, workingName)
-            if (isApp) removeChangelogVersion(appChangelogFile(matchedProject), workingName)
-            println("Replacing pending uncommitted bump v$currentName -> v$workingName (recomputing from v$currentName).")
-        }
-
-        val explicitVersion = (project.findProperty("setVersion") as String?)?.trim()
-        val part = (project.findProperty("part") as String?)?.trim()?.lowercase()
-
-        val nextName = when {
-            !explicitVersion.isNullOrEmpty() -> {
-                if (!semVerRegex.matches(explicitVersion)) {
-                    throw GradleException("Invalid SemVer in -PsetVersion=$explicitVersion")
-                }
-                explicitVersion
+            // Double-bump guard: one uncommitted change set = at most one bump per module. A second call
+            // recomputes from the committed version (or from the remembered pre-bump version when the key
+            // is not in HEAD) and replaces the pending bump. Pass -Pstack=true to stack a second release.
+            val stack = (project.findProperty("stack") as String?)?.toBoolean() == true
+            val inGit = isGitWorkTree()
+            val headProps = if (inGit) headVersionsProperties() else null
+            val headName = headProps?.getProperty("$key.versionName")?.trim()
+            val baselines = if (inGit && headName == null) readPendingBaselines() else null
+            val sideBase = baselines?.getProperty("$key.baseVersionName")?.trim()
+            val sideBumped = baselines?.getProperty("$key.bumpedVersionName")?.trim()
+            val replacingFromHead = !stack && headName != null && headName != workingName
+            val replacingFromSide = !stack && headName == null &&
+                sideBase != null && sideBumped == workingName && sideBase != workingName
+            val replacingPending = replacingFromHead || replacingFromSide
+            val currentName = when {
+                replacingFromHead -> headName!!
+                replacingFromSide -> sideBase!!
+                else -> workingName
             }
-            else -> {
-                val base = currentName.substringBefore("-").substringBefore("+")
-                val nums = base.split(".").map { it.toInt() }
-                if (nums.size != 3) {
-                    throw GradleException("Cannot bump non-triple version '$currentName'")
+            val currentCode = if (!isApp) {
+                null
+            } else when {
+                replacingFromHead -> headProps?.getProperty("$key.versionCode")?.trim()?.toIntOrNull() ?: workingCode
+                replacingFromSide -> baselines?.getProperty("$key.baseVersionCode")?.trim()?.toIntOrNull() ?: workingCode
+                else -> workingCode
+            }
+            if (replacingPending) {
+                removeHistoryEntry(versionsDocFile, gradlePath, workingName)
+                if (isApp) removeChangelogVersion(appChangelogFile(matchedProject), workingName)
+                println("Replacing pending uncommitted bump v$currentName -> v$workingName (recomputing from v$currentName).")
+            }
+
+            val explicitVersion = (project.findProperty("setVersion") as String?)?.trim()
+            val part = (project.findProperty("part") as String?)?.trim()?.lowercase()
+
+            val nextName = when {
+                !explicitVersion.isNullOrEmpty() -> {
+                    if (!semVerRegex.matches(explicitVersion)) {
+                        throw GradleException("Invalid SemVer in -PsetVersion=$explicitVersion")
+                    }
+                    explicitVersion
                 }
-                when (part ?: "patch") {
-                    "major" -> "${nums[0] + 1}.0.0"
-                    "minor" -> "${nums[0]}.${nums[1] + 1}.0"
-                    "patch" -> "${nums[0]}.${nums[1]}.${nums[2] + 1}"
-                    else -> throw GradleException("Invalid -Ppart=$part (expected major, minor, or patch)")
+                else -> {
+                    val base = currentName.substringBefore("-").substringBefore("+")
+                    val nums = base.split(".").map { it.toInt() }
+                    if (nums.size != 3) {
+                        throw GradleException("Cannot bump non-triple version '$currentName'")
+                    }
+                    when (part ?: "patch") {
+                        "major" -> "${nums[0] + 1}.0.0"
+                        "minor" -> "${nums[0]}.${nums[1] + 1}.0"
+                        "patch" -> "${nums[0]}.${nums[1]}.${nums[2] + 1}"
+                        else -> throw GradleException("Invalid -Ppart=$part (expected major, minor, or patch)")
+                    }
                 }
             }
-        }
 
-        val nextCode = if (isApp) (currentCode ?: 0) + 1 else null
+            val nextCode = if (isApp) (currentCode ?: 0) + 1 else null
 
-        updatePropertyInPlace(versionsFile, "$key.versionName", nextName)
-        if (nextCode != null) {
-            updatePropertyInPlace(versionsFile, "$key.versionCode", nextCode.toString())
-        }
+            updatePropertyInPlace(versionsFile, "$key.versionName", nextName)
+            if (nextCode != null) {
+                updatePropertyInPlace(versionsFile, "$key.versionCode", nextCode.toString())
+            }
 
-        val updatedProps = loadVersionsProperties(versionsFile)
-        updateVersionsDocTable(versionsDocFile, updatedProps)
+            val updatedProps = loadVersionsProperties(versionsFile)
+            updateVersionsDocTable(versionsDocFile, updatedProps)
 
-        val date = (project.findProperty("date") as String?)?.trim()?.ifEmpty { null }
-            ?: LocalDate.now().toString()
-        val note = (project.findProperty("note") as String?)?.trim()?.ifEmpty { null }
-            ?: "Version bump from v$currentName to v$nextName"
-        appendHistoryEntry(
-            docFile = versionsDocFile,
-            gradlePath = gradlePath,
-            versionName = nextName,
-            versionCode = nextCode,
-            date = date,
-            note = note
-        )
-        if (isApp) {
-            prependChangelogEntry(
-                file = appChangelogFile(matchedProject),
+            val date = (project.findProperty("date") as String?)?.trim()?.ifEmpty { null }
+                ?: LocalDate.now().toString()
+            val note = (project.findProperty("note") as String?)?.trim()?.ifEmpty { null }
+                ?: "Version bump from v$currentName to v$nextName"
+            appendHistoryEntry(
+                docFile = versionsDocFile,
                 gradlePath = gradlePath,
                 versionName = nextName,
+                versionCode = nextCode,
                 date = date,
                 note = note
             )
-        }
+            if (isApp) {
+                prependChangelogEntry(
+                    file = appChangelogFile(matchedProject),
+                    gradlePath = gradlePath,
+                    versionName = nextName,
+                    date = date,
+                    note = note
+                )
+            }
 
-        if (inGit && headName == null) {
-            val baseName = if (stack) workingName else currentName
-            val baseCode = if (stack) workingCode else currentCode
-            rememberUntrackedBaseline(key, baseName, baseCode, nextName)
-        } else if (inGit) {
-            clearUntrackedBaseline(key)
-        }
+            if (inGit && headName == null) {
+                val baseName = if (stack) workingName else currentName
+                val baseCode = if (stack) workingCode else currentCode
+                rememberUntrackedBaseline(key, baseName, baseCode, nextName)
+            } else if (inGit) {
+                clearUntrackedBaseline(key)
+            }
 
-        val codeSummary = if (nextCode != null) " (versionCode $currentCode -> $nextCode)" else ""
-        val tag = moduleTag(gradlePath, nextName)
-        println("Bumped $gradlePath: v$currentName -> v$nextName$codeSummary")
-        if (isApp) {
-            println("Updated versions.properties, VERSIONS.md, and ${matchedProject.relativeDir()}/CHANGELOG.md.")
-        } else {
-            println("Updated versions.properties and VERSIONS.md.")
+            val codeSummary = if (nextCode != null) " (versionCode $currentCode -> $nextCode)" else ""
+            val tag = moduleTag(gradlePath, nextName)
+            println("Bumped $gradlePath: v$currentName -> v$nextName$codeSummary")
+            if (isApp) {
+                println("Updated versions.properties, VERSIONS.md, and ${matchedProject.relativeDir()}/CHANGELOG.md.")
+            } else {
+                println("Updated versions.properties and VERSIONS.md.")
+            }
+            println("Suggested git tag: git tag $tag")
         }
-        println("Suggested git tag: git tag $tag")
     }
 }

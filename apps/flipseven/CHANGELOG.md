@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:flipseven`. Updated by `bumpVersion`.
 
+## [0.1.1] - 2026-12-04
+
+- Ship Material 3 Expressive UI upgrade across Flip 7 and shared modules
+
 ## [0.1.0] - 2026-12-04
 
 - Initial standalone Flip 7 Score app release built on core, local sync, and the Flip 7 tracker.

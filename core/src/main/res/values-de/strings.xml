@@ -11,16 +11,16 @@
     <string name="cast_button">Casten</string>
     <string name="cast_active">Aktiv</string>
     <string name="cast_sheet_title">Auf Bildschirm übertragen</string>
-    <string name="cast_sheet_subtitle">Live-Punkte auf einen Fernseher oder Monitor übertragen.</string>
-    <string name="cast_external_displays">Erkannte Displays</string>
-    <string name="cast_no_displays">Noch kein kabelloses oder externes Display verbunden.</string>
-    <string name="cast_connect_display">Hierhin casten</string>
-    <string name="cast_disconnect">Übertragung stoppen</string>
-    <string name="cast_open_system">Android-Cast-Einstellungen öffnen</string>
-    <string name="cast_preview_tv">Großbild-Vorschau öffnen</string>
-    <string name="cast_close_preview">Großbild beenden</string>
+    <string name="cast_external_displays">Verfügbare Bildschirme</string>
+    <string name="cast_no_displays">Suche nach Bildschirmen…</string>
+    <string name="cast_connect_display">Casten</string>
+    <string name="cast_disconnect">Stoppen</string>
+    <string name="cast_connecting">Verbinden…</string>
+    <string name="cast_preview_tv">TV-Vorschau</string>
+    <string name="cast_close_preview">Vorschau beenden</string>
     <string name="cast_tv_waiting">Starte ein Spiel, um Live-Punkte anzuzeigen</string>
-    <string name="cast_settings_unavailable">System-Cast-Einstellungen sind auf diesem Gerät nicht verfügbar.</string>
+    <string name="cast_tv_total">Gesamt</string>
+    <string name="cast_tv_round_short">R%1$d</string>
 
     <!-- Shared Game Labels -->
     <string name="game_choose_group">Gruppe wählen</string>
@@ -31,6 +31,7 @@
     <string name="game_start_button">Spiel starten</string>
     <string name="game_round_label">Runde %1$d</string>
     <string name="game_target_badge">Ziel: %1$d</string>
+    <string name="game_max_players_badge">Max. %1$d</string>
     <string name="game_lowest_wins">Wenigste gewinnt</string>
     <string name="game_highest_wins">Höchste gewinnt</string>
     <string name="game_previous_round">Runde zurück</string>
@@ -75,7 +76,10 @@
     <string name="group_save_button">Gruppe speichern</string>
     <string name="group_min_players_hint">Füge mindestens 2 Spieler hinzu, um die Gruppe zu speichern.</string>
     <string name="group_delete_confirm_title">%1$s löschen?</string>
-    <string name="group_delete_confirm_body">Die Gruppe wird aus deiner gespeicherten Liste entfernt.</string>
+    <string name="group_delete_confirm_body">Die Gruppe wird aus deiner gespeicherten Liste entfernt. Du kannst sie unter Zuletzt gelöscht wiederherstellen.</string>
+    <string name="groups_recently_deleted">Zuletzt gelöscht</string>
+    <string name="groups_restore_button">Wiederherstellen</string>
+    <string name="groups_forget_deleted">Aus Zuletzt gelöscht entfernen</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">Einstellungen</string>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group android:translateX="2">
+        <!-- Back card edge outline -->
+        <group
+            android:pivotX="54"
+            android:pivotY="66"
+            android:rotation="-13">
+            <path
+                android:fillColor="#000000"
+                android:pathData="M42.5,32 L46.5,32 L46.5,36 L42.5,36 C41.67,36 41,36.67 41,37.5 L41,65.5 C41,66.33 41.67,67 42.5,67 L46.5,67 L46.5,71 L42.5,71 C39.46,71 37,68.54 37,65.5 L37,37.5 C37,34.46 39.46,32 42.5,32 Z" />
+        </group>
+
+        <!-- Front card with diamond & tally cutouts -->
+        <path
+            android:fillColor="#000000"
+            android:fillType="evenOdd"
+            android:pathData="M45,31 L65,31 C68.04,31 70.5,33.46 70.5,36.5 L70.5,68.5 C70.5,71.54 68.04,74 65,74 L45,74 C41.96,74 39.5,71.54 39.5,68.5 L39.5,36.5 C39.5,33.46 41.96,31 45,31 Z M55,39 L63,48 L55,57 L47,48 Z M55,44.6 L58.4,48 L55,51.4 L51.6,48 Z M47.2,61.5 L62.8,61.5 C63.74,61.5 64.5,62.26 64.5,63.2 C64.5,64.14 63.74,64.9 62.8,64.9 L47.2,64.9 C46.26,64.9 45.5,64.14 45.5,63.2 C45.5,62.26 46.26,61.5 47.2,61.5 Z M50.2,67.2 L59.8,67.2 C60.63,67.2 61.3,67.87 61.3,68.7 C61.3,69.53 60.63,70.2 59.8,70.2 L50.2,70.2 C49.37,70.2 48.7,69.53 48.7,68.7 C48.7,67.87 49.37,67.2 50.2,67.2 Z" />
+    </group>
+</vector>

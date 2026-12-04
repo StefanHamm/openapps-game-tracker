@@ -33,6 +33,6 @@
     <string name="flip7_clear_hand">Limpiar</string>
     <string name="flip7_tap_to_pick">Elegir cartas</string>
     <string name="flip7_pick_cards">Toca las cartas</string>
-    <string name="flip7_join_nearby">Unirse</string>
     <string name="flip7_all_games">Juegos</string>
+    <string name="flip7_target_custom_hint">Cualquier puntaje mayor que 0</string>
 </resources>

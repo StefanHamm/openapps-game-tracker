@@ -21,7 +21,8 @@
     Target ADB device serial or host:port (e.g. -Serial 192.168.1.42:5555).
 
 .PARAMETER Connect
-    Optional Wireless ADB endpoint (host:port) to connect via `adb connect` before deploying.
+    Optional Wireless ADB endpoint(s) (host:port) to connect via `adb connect` before deploying.
+    Supports repeated values and comma-separated lists.
 
 .PARAMETER AllDevices
     Install the selected apps onto every online connected Android device (ideal for local multiplayer testing).
@@ -60,8 +61,8 @@
     Re-installs the existing Hub APK cleanly and launches it.
 
 .EXAMPLE
-    .\scripts\deploy.ps1 -Connect 192.168.1.50:5555 -Apps flipseven
-    Connects over Wireless ADB and deploys Flip 7.
+    .\scripts\deploy.ps1 -Connect 192.168.1.50:5555,192.168.1.51:5555 -AllDevices -Apps flipseven
+    Connects multiple Wireless ADB devices and deploys Flip 7 to all online devices.
 #>
 [CmdletBinding()]
 param(
@@ -70,7 +71,7 @@ param(
     [ValidateSet('debug', 'release')]
     [string]$Variant = 'debug',
     [string]$Serial = '',
-    [string]$Connect = '',
+    [string[]]$Connect = @(),
     [switch]$AllDevices,
     [switch]$SkipBuild,
     [switch]$CleanBuild,
@@ -337,6 +338,7 @@ if ($allApps.Count -eq 0) {
 
 $requestedApps = @(Split-CommaList -Values $Apps)
 $excludedApps = @(Split-CommaList -Values $Exclude)
+$connectTargets = @(Split-CommaList -Values $Connect)
 
 if ($requestedApps.Count -gt 0) {
     $availableNames = @($allApps | ForEach-Object { $_.Name })
@@ -360,19 +362,37 @@ if ($selectedApps.Count -eq 0) {
 
 $adbPath = Resolve-AdbPath
 
-if (-not [string]::IsNullOrWhiteSpace($Connect)) {
-    Write-Step "Connecting to Wireless ADB endpoint $Connect"
-    if ($DryRun) {
-        Write-Host "  [DRY-RUN] $(Format-CommandArgs -Executable $adbPath -Arguments @('connect', $Connect))"
-    }
-    else {
-        $connRes = Invoke-Adb -AdbPath $adbPath -Arguments @('connect', $Connect)
-        Write-Host "  $($connRes.Output)"
-        if ($connRes.ExitCode -ne 0 -or $connRes.Output -match 'failed|cannot|unable') {
-            throw "Failed to connect to Wireless ADB device '$Connect'."
+if ($connectTargets.Count -gt 0) {
+    $failedConnectTargets = New-Object System.Collections.Generic.List[string]
+    foreach ($target in $connectTargets) {
+        Write-Step "Connecting to Wireless ADB endpoint $target"
+        if ($DryRun) {
+            Write-Host "  [DRY-RUN] $(Format-CommandArgs -Executable $adbPath -Arguments @('connect', $target))"
         }
-        if ([string]::IsNullOrWhiteSpace($Serial) -and -not $AllDevices) {
-            $Serial = $Connect
+        else {
+            $connRes = Invoke-Adb -AdbPath $adbPath -Arguments @('connect', $target)
+            Write-Host "  $($connRes.Output)"
+            if ($connRes.ExitCode -ne 0 -or $connRes.Output -match 'failed|cannot|unable') {
+                if ($AllDevices) {
+                    Write-Warn "Failed to connect to Wireless ADB device '$target' (continuing due to -AllDevices)."
+                    $failedConnectTargets.Add($target)
+                    continue
+                }
+                throw "Failed to connect to Wireless ADB device '$target'."
+            }
+        }
+    }
+
+    if ($AllDevices -and $failedConnectTargets.Count -gt 0) {
+        Write-Warn "Could not connect to: $($failedConnectTargets -join ', '). Deployment will continue for currently online devices."
+    }
+
+    if ([string]::IsNullOrWhiteSpace($Serial) -and -not $AllDevices) {
+        if ($connectTargets.Count -eq 1) {
+            $Serial = $connectTargets[0]
+        }
+        else {
+            throw "Multiple -Connect endpoints supplied. Also pass -AllDevices or specify -Serial <id>."
         }
     }
 }

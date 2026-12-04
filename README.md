@@ -12,10 +12,12 @@ Modern Jetpack Compose + Material 3 Expressive Android monorepo powering both **
 ├── stats/                         # :stats — Cross-app game statistics, score progression charts, player profiles & match history
 ├── sync/                          # :sync — Google Nearby Connections (Bluetooth + Wi-Fi Direct/WLAN) local co-op engine & UI sheet
 ├── games/
-│   └── flipseven/                 # :games:flipseven — Reusable Flip 7 rules, UI & sync codec (written once!)
+│   ├── flipseven/                 # :games:flipseven — Reusable Flip 7 rules, UI & sync codec (written once!)
+│   └── wizard/                    # :games:wizard — Reusable Wizard rules, UI & sync codec (written once!)
 └── apps/
     ├── hub/                       # :apps:hub — All-in-One ScoreDeck app (bundles all :games:* modules + Game Picker)
     ├── flipseven/                 # :apps:flipseven — Standalone Flip 7 app (mounts only :games:flipseven)
+    ├── wizard/                    # :apps:wizard — Standalone Wizard app (mounts only :games:wizard)
     └── template/                  # :apps:template — Minimal starter template app
 ```
 
@@ -61,8 +63,8 @@ Use [`scripts/deploy.ps1`](scripts/deploy.ps1) (Windows PowerShell) or [`scripts
 # Fast re-upload without rebuilding, clean-reinstalling and launching Hub
 .\scripts\deploy.ps1 -Apps hub -SkipBuild -CleanInstall -Launch
 
-# Connect via Wireless ADB and deploy
-.\scripts\deploy.ps1 -Connect 192.168.1.50:5555 -Apps flipseven
+# Connect via one or more Wireless ADB endpoints and deploy to all online devices
+.\scripts\deploy.ps1 -Connect 192.168.1.50:5555,192.168.1.51:5555 -AllDevices -Apps flipseven
 
 # Preview Gradle + ADB commands without running them
 .\scripts\deploy.ps1 -DryRun
@@ -73,14 +75,17 @@ Use [`scripts/deploy.ps1`](scripts/deploy.ps1) (Windows PowerShell) or [`scripts
 ./scripts/deploy.sh --list
 ./scripts/deploy.sh --apps hub,flipseven --all-devices
 ./scripts/deploy.sh --apps hub --skip-build --clean-install --launch
+./scripts/deploy.sh --connect 192.168.1.50:5555,192.168.1.51:5555 --all-devices --apps flipseven
 ```
 
 ## Adding a New Game
 
+Every game ships **both** as its own standalone app (`:apps:<game>`) and inside the All-in-One Hub (`:apps:hub`), sharing the same reusable `:games:<game>` library module:
+
 1. Create `:games:<game>` implementing `GameTrackerPlugin` and `GameController` (including JSON snapshot & remote action serialization for local sync), wiring `buildConfigField("String", "TRACKER_VERSION", "\"$moduleVersionName\"")` into `GameDescriptor.version`.
-2. Add `include(":games:<game>")` to `settings.gradle.kts` and register `games.<game>.versionName=0.1.0` in `versions.properties` (then run `./gradlew syncVersionsDoc`).
+2. Add `include(":games:<game>")` to `settings.gradle.kts` and register `games.<game>.versionName=0.1.0` in `versions.properties`.
 3. **Add to the All-in-One Hub**: add `implementation(project(":games:<game>"))` in `apps/hub/build.gradle.kts` and append your plugin to `GameRegistry.allPlugins` in `apps/hub/src/main/java/com/scoredeck/hub/GameRegistry.kt`.
-4. **Ship a Standalone Per-Game App (optional)**: copy `apps/flipseven/` to `apps/<game>/`, set its unique `namespace` / `applicationId`, point `MainActivity` to your plugin, register `include(":apps:<game>")` in `settings.gradle.kts`, and add `apps.<game>.versionName` + `apps.<game>.versionCode` to `versions.properties`.
+4. **Ship as a Standalone Per-Game App**: copy `apps/flipseven/` (or `apps/wizard/`) to `apps/<game>/`, set its unique `namespace` / `applicationId`, launcher icon, localized strings, and `CHANGELOG.md`, point `MainActivity` to your plugin, register `include(":apps:<game>")` in `settings.gradle.kts`, add `apps.<game>.versionName=0.1.0` + `apps.<game>.versionCode=1` to `versions.properties`, and run `./gradlew syncVersionsDoc`.
 
 ## Module & Tracker Versioning
 
@@ -107,6 +112,6 @@ All app modules (`:apps:*`), game trackers (`:games:*`), and platform modules (`
 
 Keep all modules on `main` and use scoped tags to trigger per-app or per-tracker releases:
 
-- Apps: `hub/v0.1.0`, `flipseven/v0.1.0`, `template/v0.1.0`
-- Trackers: `games/flipseven/v0.1.0`
+- Apps: `hub/v0.1.0`, `flipseven/v0.1.0`, `wizard/v0.1.0`, `scrabble/v0.1.0`, `sushigo/v0.1.0`, `template/v0.1.0`
+- Trackers: `games/flipseven/v0.1.0`, `games/wizard/v0.1.0`, `games/scrabble/v0.1.0`, `games/sushigo/v0.1.0`
 - Platform: `core/v0.1.0`, `stats/v0.1.0`, `sync/v0.1.0`

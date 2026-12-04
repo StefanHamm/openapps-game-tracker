@@ -7,6 +7,7 @@
     <string name="stats_tab_players">Spieler</string>
     <string name="stats_tab_history">Verlauf</string>
     <string name="stats_all_games">Alle Spiele</string>
+    <string name="stats_all_groups">Alle Gruppen</string>
     <string name="stats_all_players">Alle Spieler</string>
     <string name="stats_clear_all">Verlauf löschen</string>
     <string name="stats_clear_all_title">Gesamten Spielverlauf löschen?</string>
@@ -35,10 +36,12 @@
     <string name="stats_kpi_record_sub">%1$s • %2$s</string>
     <string name="stats_section_wins_chart">Siege-Rangliste</string>
     <string name="stats_section_games_breakdown">Nach Spiel</string>
+    <string name="stats_section_groups_breakdown">Nach Gruppe</string>
     <string name="stats_section_recent_matches">Letzte Spiele</string>
     <string name="stats_wins_count">%1$d S</string>
     <string name="stats_win_rate_pct">%1$d%%</string>
     <string name="stats_game_breakdown_meta">%1$d Spiele • %2$d Runden • Ø Sieg %3$d</string>
+    <string name="stats_group_breakdown_meta">%1$d Spiele • %2$d Runden • %3$d Spieler</string>
     <string name="stats_game_top_winner">Top: %1$s (%2$d S)</string>
 
     <!-- Players Tab & Profile -->

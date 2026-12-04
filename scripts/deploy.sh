@@ -14,7 +14,7 @@ APPS_ARG=""
 EXCLUDE_ARG=""
 VARIANT="debug"
 SERIAL=""
-CONNECT=""
+CONNECT_ARGS=()
 ALL_DEVICES=0
 SKIP_BUILD=0
 CLEAN_BUILD=0
@@ -35,7 +35,7 @@ Options:
   --exclude <list>       Comma-separated app names to skip (e.g. template).
   --variant <name>       Build variant: debug (default) or release.
   --serial <id>          Target ADB device serial or host:port.
-  --connect <host:port>  Connect via Wireless ADB before deploying.
+  --connect <host:port>  Connect via Wireless ADB before deploying (repeatable, comma-separated supported).
   --all-devices          Install onto every online connected Android device.
   --skip-build           Skip Gradle build and install existing APKs.
   --clean-build          Run Gradle clean before assembling.
@@ -50,7 +50,7 @@ Examples:
   ./scripts/deploy.sh
   ./scripts/deploy.sh --apps hub,flipseven --all-devices
   ./scripts/deploy.sh --skip-build --clean-install --launch --apps hub
-  ./scripts/deploy.sh --connect 192.168.1.50:5555 --apps flipseven
+  ./scripts/deploy.sh --connect 192.168.1.50:5555,192.168.1.51:5555 --all-devices --apps flipseven
 EOF
 }
 
@@ -60,7 +60,7 @@ while [[ $# -gt 0 ]]; do
     --exclude) EXCLUDE_ARG="$2"; shift 2 ;;
     --variant) VARIANT="$2"; shift 2 ;;
     --serial) SERIAL="$2"; shift 2 ;;
-    --connect) CONNECT="$2"; shift 2 ;;
+    --connect) CONNECT_ARGS+=("$2"); shift 2 ;;
     --all-devices) ALL_DEVICES=1; shift ;;
     --skip-build) SKIP_BUILD=1; shift ;;
     --clean-build) CLEAN_BUILD=1; shift ;;
@@ -226,19 +226,49 @@ fi
 
 ADB_BIN="$(resolve_adb)"
 
-if [[ -n "${CONNECT}" ]]; then
-  step "Connecting to Wireless ADB endpoint ${CONNECT}"
-  if [[ ${DRY_RUN} -eq 1 ]]; then
-    echo "  [DRY-RUN] ${ADB_BIN} connect ${CONNECT}"
-  else
-    conn_out="$("${ADB_BIN}" connect "${CONNECT}" 2>&1 || true)"
-    echo "  ${conn_out}"
-    if [[ "${conn_out}" =~ failed|cannot|unable ]]; then
-      echo "Failed to connect to Wireless ADB device '${CONNECT}'." >&2
-      exit 1
+CONNECT_TARGETS=()
+if [[ ${#CONNECT_ARGS[@]} -gt 0 ]]; then
+  for raw_conn in "${CONNECT_ARGS[@]}"; do
+    IFS=',' read -r -a parsed_conn <<< "${raw_conn}"
+    for endpoint in "${parsed_conn[@]}"; do
+      endpoint="$(printf '%s' "${endpoint}" | tr -d '[:space:]')"
+      [[ -z "${endpoint}" ]] && continue
+      CONNECT_TARGETS+=("${endpoint}")
+    done
+  done
+fi
+
+if [[ ${#CONNECT_TARGETS[@]} -gt 0 ]]; then
+  FAILED_CONNECT_TARGETS=()
+  for endpoint in "${CONNECT_TARGETS[@]}"; do
+    step "Connecting to Wireless ADB endpoint ${endpoint}"
+    if [[ ${DRY_RUN} -eq 1 ]]; then
+      echo "  [DRY-RUN] ${ADB_BIN} connect ${endpoint}"
+    else
+      conn_out="$("${ADB_BIN}" connect "${endpoint}" 2>&1 || true)"
+      echo "  ${conn_out}"
+      if [[ "${conn_out}" =~ failed|cannot|unable ]]; then
+        if [[ ${ALL_DEVICES} -eq 1 ]]; then
+          warn "Failed to connect to Wireless ADB device '${endpoint}' (continuing due to --all-devices)."
+          FAILED_CONNECT_TARGETS+=("${endpoint}")
+          continue
+        fi
+        echo "Failed to connect to Wireless ADB device '${endpoint}'." >&2
+        exit 1
+      fi
     fi
-    if [[ -z "${SERIAL}" && ${ALL_DEVICES} -eq 0 ]]; then
-      SERIAL="${CONNECT}"
+  done
+
+  if [[ ${ALL_DEVICES} -eq 1 && ${#FAILED_CONNECT_TARGETS[@]} -gt 0 ]]; then
+    warn "Could not connect to: ${FAILED_CONNECT_TARGETS[*]}. Deployment will continue for currently online devices."
+  fi
+
+  if [[ -z "${SERIAL}" && ${ALL_DEVICES} -eq 0 ]]; then
+    if [[ ${#CONNECT_TARGETS[@]} -eq 1 ]]; then
+      SERIAL="${CONNECT_TARGETS[0]}"
+    else
+      echo "Multiple --connect endpoints supplied. Also pass --all-devices or specify --serial <id>." >&2
+      exit 1
     fi
   fi
 fi

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wizard_game_title">Wizard</string>
+    <string name="wizard_tagline">Contador de bazas</string>
+    <string name="wizard_launcher_title">Wizard</string>
+    <string name="wizard_launcher_subtitle">Apuesta y gana bazas</string>
+    <string name="wizard_all_games">Juegos</string>
+    <string name="wizard_player_count_note">Wizard oficial es de 3–6 jugadores. Con %1$d se juegan hasta %2$d rondas.</string>
+
+    <string name="wizard_bid_rule_section">Regla de apuestas</string>
+    <string name="wizard_rule_standard">Estándar</string>
+    <string name="wizard_rule_forbid_even">Sin empate</string>
+    <string name="wizard_rule_forbid_even_r2">Sin emp. R2+</string>
+    <string name="wizard_rule_standard_desc">Apuesta libre: el total puede igualar las cartas repartidas.</string>
+    <string name="wizard_rule_forbid_even_desc">El repartidor no puede igualar el total de apuestas con las bazas.</string>
+    <string name="wizard_rule_forbid_even_r2_desc">Libre en Ronda 1; desde Ronda 2 el total no puede igualar las bazas.</string>
+
+    <string name="wizard_rounds_section">Duración</string>
+    <string name="wizard_rounds_full">Completa (%1$d)</string>
+    <string name="wizard_rounds_short">%1$d rondas</string>
+    <string name="wizard_rounds_hint">De 1 hasta %1$d cartas por jugador</string>
+
+    <string name="wizard_round_of_total">R%1$d / %2$d</string>
+    <string name="wizard_card_single">1 carta</string>
+    <string name="wizard_cards_plural">%1$d cartas</string>
+    <string name="wizard_phase_bids">Apuestas</string>
+    <string name="wizard_phase_tricks">Bazas</string>
+    <string name="wizard_enter_tricks">Anotar bazas</string>
+    <string name="wizard_finish_game">Finalizar</string>
+
+    <string name="wizard_bids_total">Apuestas: %1$d / %2$d</string>
+    <string name="wizard_bids_remaining">Faltan %1$d</string>
+    <string name="wizard_bids_over">+%1$d de más</string>
+    <string name="wizard_bids_under">%1$d menos</string>
+    <string name="wizard_bids_even">Exacto</string>
+    <string name="wizard_bids_even_forbidden">El total no puede ser %1$d</string>
+    <string name="wizard_dealer_forbidden_hint">%1$s no puede apostar %2$d</string>
+
+    <string name="wizard_tricks_total">Bazas: %1$d / %2$d</string>
+    <string name="wizard_tricks_remaining">Quedan %1$d</string>
+    <string name="wizard_tricks_too_many">+%1$d extra</string>
+    <string name="wizard_tricks_ready">Listo</string>
+    <string name="wizard_autofill_remaining">%1$s → %2$d</string>
+
+    <string name="wizard_dealer_badge">Reparte</string>
+    <string name="wizard_first_bidder_badge">1.º</string>
+    <string name="wizard_bid_label">Apuesta: %1$d</string>
+    <string name="wizard_tricks_label">Bazas: %1$d</string>
+    <string name="wizard_tap_to_bid">Elegir apuesta</string>
+    <string name="wizard_pick_tricks">Elegir bazas</string>
+    <string name="wizard_cannot_bid_badge">≠ %1$d</string>
+    <string name="wizard_hit_bid_chip">= %1$d</string>
+    <string name="wizard_exact_summary">%1$d/%2$d apuestas exactas</string>
+    <string name="wizard_winner_tie_title">Empate: %1$s!</string>
+    <string name="wizard_winner_subtitle">Puntuación final %1$d tras %2$d rondas.</string>
+    <string name="wizard_all_numbers">Tabla</string>
+    <string name="wizard_hide_numbers">Ocultar</string>
+</resources>

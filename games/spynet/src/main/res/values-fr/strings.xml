@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spynet_game_title">SpyNet</string>
+    <string name="spynet_tagline">Compteur de score mission secrète</string>
+    <string name="spynet_launcher_title">SpyNet</string>
+    <string name="spynet_launcher_subtitle">Suivez les points de manche et le total</string>
+    <string name="spynet_all_games">Jeux</string>
+</resources>

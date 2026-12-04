@@ -26,7 +26,10 @@ object Flip7Plugin : GameTrackerPlugin {
         accentColorHex = 0xFF059669,
         version = BuildConfig.TRACKER_VERSION,
         defaultTargetScore = Flip7Controller.DEFAULT_TARGET_SCORE,
-        lowestScoreWins = false
+        maxPlayers = Flip7Controller.MAX_PLAYERS,
+        lowestScoreWins = false,
+        launcherBackgroundRes = R.drawable.ic_flip7_launcher_background,
+        launcherForegroundRes = R.drawable.ic_flip7_launcher_foreground
     )
 
     override fun createController(): GameController = Flip7Controller()
@@ -154,5 +157,12 @@ object Flip7Plugin : GameTrackerPlugin {
             onGoToGroups = onGoToGroups,
             onSwitchGame = onSwitchGame
         )
+    }
+
+    @Composable
+    override fun TvContent(controller: GameController) {
+        val flip7Controller = controller as? Flip7Controller ?: return
+        val match by flip7Controller.match.collectAsStateWithLifecycle()
+        Flip7TvScreen(match)
     }
 }

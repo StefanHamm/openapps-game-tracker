@@ -1,13 +1,18 @@
 package com.scoredeck.core.game
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scoredeck.core.model.CastScoreboardState
 import com.scoredeck.core.model.PlayerGroup
 import com.scoredeck.core.stats.CompletedMatchRecord
 import com.scoredeck.core.sync.LocalSyncUiState
+import com.scoredeck.core.ui.components.RankedScoreboardTv
 import com.scoredeck.core.ui.theme.DefaultDarkColorScheme
 import com.scoredeck.core.ui.theme.DefaultLightColorScheme
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +30,15 @@ data class GameDescriptor(
     val accentColorHex: Long,
     val version: String,
     val defaultTargetScore: Int? = null,
-    val lowestScoreWins: Boolean = false
+    /** Official single-deck maximum. Null when the game has no published cap. */
+    val maxPlayers: Int? = null,
+    val lowestScoreWins: Boolean = false,
+    /** Optional single-layer artwork used when launcher layers are not set. */
+    @DrawableRes val iconDrawableRes: Int? = null,
+    /** Home-screen adaptive icon background. Paired with [launcherForegroundRes]. */
+    @DrawableRes val launcherBackgroundRes: Int? = null,
+    /** Home-screen adaptive icon foreground. Paired with [launcherBackgroundRes]. */
+    @DrawableRes val launcherForegroundRes: Int? = null
 )
 
 /**
@@ -99,4 +112,15 @@ interface GameTrackerPlugin {
         onCompleteMatch: (CompletedMatchRecord) -> Unit,
         onOpenLiveStats: (() -> Unit)?
     )
+
+    /**
+     * Full-screen scoreboard drawn on a TV or wireless display.
+     * Override this to show the information spectators need for this game.
+     */
+    @Composable
+    fun TvContent(controller: GameController) {
+        val title = stringResource(descriptor.titleRes)
+        val scoreboard by controller.castScoreboard.collectAsStateWithLifecycle()
+        RankedScoreboardTv(title = title, scoreboard = scoreboard)
+    }
 }

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wizard_game_title">Wizard</string>
+    <string name="wizard_tagline">Trick-taking score tracker</string>
+    <string name="wizard_launcher_title">Wizard</string>
+    <string name="wizard_launcher_subtitle">Bid &amp; win tricks</string>
+    <string name="wizard_all_games">All Games</string>
+    <string name="wizard_player_count_note">Official Wizard is 3–6 players. Playing with %1$d uses up to %2$d rounds.</string>
+
+    <string name="wizard_bid_rule_section">Bidding Rule</string>
+    <string name="wizard_rule_standard">Standard</string>
+    <string name="wizard_rule_forbid_even">No Even</string>
+    <string name="wizard_rule_forbid_even_r2">No Even R2+</string>
+    <string name="wizard_rule_standard_desc">Free bidding: total bids may equal the number of cards dealt.</string>
+    <string name="wizard_rule_forbid_even_desc">Dealer cannot bid a number that makes total bids equal the round cards.</string>
+    <string name="wizard_rule_forbid_even_r2_desc">Free bidding in Round 1; total bids cannot equal cards from Round 2 on.</string>
+
+    <string name="wizard_rounds_section">Match Length</string>
+    <string name="wizard_rounds_full">Full (%1$d)</string>
+    <string name="wizard_rounds_short">%1$d rounds</string>
+    <string name="wizard_rounds_hint">Deals 1 up to %1$d cards per player</string>
+
+    <string name="wizard_round_of_total">R%1$d / %2$d</string>
+    <string name="wizard_card_single">1 card</string>
+    <string name="wizard_cards_plural">%1$d cards</string>
+    <string name="wizard_phase_bids">Bids</string>
+    <string name="wizard_phase_tricks">Tricks</string>
+    <string name="wizard_enter_tricks">Enter Tricks</string>
+    <string name="wizard_finish_game">Finish Game</string>
+
+    <string name="wizard_bids_total">Bids: %1$d / %2$d</string>
+    <string name="wizard_bids_remaining">%1$d left</string>
+    <string name="wizard_bids_over">Over +%1$d</string>
+    <string name="wizard_bids_under">Under %1$d</string>
+    <string name="wizard_bids_even">Even</string>
+    <string name="wizard_bids_even_forbidden">Total bids cannot equal %1$d</string>
+    <string name="wizard_dealer_forbidden_hint">%1$s cannot bid %2$d</string>
+
+    <string name="wizard_tricks_total">Tricks: %1$d / %2$d</string>
+    <string name="wizard_tricks_remaining">%1$d left</string>
+    <string name="wizard_tricks_too_many">+%1$d extra</string>
+    <string name="wizard_tricks_ready">Ready</string>
+    <string name="wizard_autofill_remaining">Fill %1$s → %2$d</string>
+
+    <string name="wizard_dealer_badge">Dealer</string>
+    <string name="wizard_first_bidder_badge">1st</string>
+    <string name="wizard_bid_label">Bid: %1$d</string>
+    <string name="wizard_tricks_label">Won: %1$d</string>
+    <string name="wizard_tap_to_bid">Pick bid</string>
+    <string name="wizard_pick_tricks">Pick tricks won</string>
+    <string name="wizard_cannot_bid_badge">≠ %1$d</string>
+    <string name="wizard_hit_bid_chip">= %1$d</string>
+    <string name="wizard_exact_summary">%1$d/%2$d exact bids</string>
+    <string name="wizard_winner_tie_title">Tie: %1$s!</string>
+    <string name="wizard_winner_subtitle">Final score %1$d after %2$d rounds.</string>
+    <string name="wizard_all_numbers">Grid</string>
+    <string name="wizard_hide_numbers">Hide</string>
+</resources>

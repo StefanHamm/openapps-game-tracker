@@ -3,8 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val moduleVersionName: String by extra
-val appVersionCode: Int by extra
+val moduleVersionName = extra["moduleVersionName"] as String
+val appVersionCode = extra["appVersionCode"] as Int
 
 android {
     namespace = "com.scoredeck.hub"
@@ -55,6 +55,10 @@ dependencies {
 
     // Bundled reusable game modules — add new `:games:<name>` modules here and in GameRegistry.kt
     implementation(project(":games:flipseven"))
+    implementation(project(":games:wizard"))
+    implementation(project(":games:scrabble"))
+    implementation(project(":games:sushigo"))
+    implementation(project(":games:spynet"))
 
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)

@@ -7,6 +7,7 @@
     <string name="stats_tab_players">Players</string>
     <string name="stats_tab_history">History</string>
     <string name="stats_all_games">All Games</string>
+    <string name="stats_all_groups">All Groups</string>
     <string name="stats_all_players">All Players</string>
     <string name="stats_clear_all">Clear History</string>
     <string name="stats_clear_all_title">Clear all game history?</string>
@@ -35,10 +36,12 @@
     <string name="stats_kpi_record_sub">%1$s • %2$s</string>
     <string name="stats_section_wins_chart">Wins Leaderboard</string>
     <string name="stats_section_games_breakdown">By Game</string>
+    <string name="stats_section_groups_breakdown">By Group</string>
     <string name="stats_section_recent_matches">Recent Matches</string>
     <string name="stats_wins_count">%1$d W</string>
     <string name="stats_win_rate_pct">%1$d%%</string>
     <string name="stats_game_breakdown_meta">%1$d games • %2$d rounds • avg win %3$d</string>
+    <string name="stats_group_breakdown_meta">%1$d games • %2$d rounds • %3$d players</string>
     <string name="stats_game_top_winner">Top: %1$s (%2$d W)</string>
 
     <!-- Players Tab & Profile -->
