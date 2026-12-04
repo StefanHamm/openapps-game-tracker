@@ -22,10 +22,10 @@ object SpyNetPlugin : GameTrackerPlugin {
         icon = Icons.Rounded.Visibility,
         accentColorHex = 0xFF0EA5E9,
         version = BuildConfig.TRACKER_VERSION,
-        defaultTargetScore = SpyNetController.DEFAULT_TARGET_SCORE,
+        defaultTargetScore = null,
+        minPlayers = SpyNetController.MIN_PLAYERS,
         maxPlayers = SpyNetController.MAX_PLAYERS,
         lowestScoreWins = false,
-        launcherBackgroundRes = R.drawable.ic_spynet_launcher_background,
         launcherForegroundRes = R.drawable.ic_spynet_launcher_foreground
     )
 
@@ -60,27 +60,45 @@ object SpyNetPlugin : GameTrackerPlugin {
             match = match,
             groups = groups,
             syncState = syncState,
-            onStartMatch = { group, targetScore ->
-                spynetController.startMatch(group = group, targetScore = targetScore)
+            onStartMatch = { group, partnerId ->
+                spynetController.startMatch(group = group, partnerId = partnerId)
             },
-            onAddPoints = { playerId, points ->
+            onAddMission = { playerId, stars, conditional ->
                 dispatch(
                     SpyNetRemoteAction(
-                        type = SpyNetActionType.ADD_POINTS,
+                        type = SpyNetActionType.ADD_MISSION,
                         playerId = playerId,
-                        points = points
+                        stars = stars,
+                        conditional = conditional
                     )
-                ) { spynetController.addPoints(playerId, points) }
+                ) { spynetController.addMission(playerId, stars, conditional) }
             },
-            onPreviousRound = {
-                dispatch(SpyNetRemoteAction(type = SpyNetActionType.PREVIOUS_ROUND)) {
-                    spynetController.previousRound()
-                }
+            onRemoveMission = { playerId, missionId ->
+                dispatch(
+                    SpyNetRemoteAction(
+                        type = SpyNetActionType.REMOVE_MISSION,
+                        playerId = playerId,
+                        missionId = missionId
+                    )
+                ) { spynetController.removeMission(playerId, missionId) }
             },
-            onNextRound = {
-                dispatch(SpyNetRemoteAction(type = SpyNetActionType.NEXT_ROUND)) {
-                    spynetController.nextRound()
-                }
+            onToggleCondition = { playerId, missionId ->
+                dispatch(
+                    SpyNetRemoteAction(
+                        type = SpyNetActionType.TOGGLE_CONDITION,
+                        playerId = playerId,
+                        missionId = missionId
+                    )
+                ) { spynetController.toggleCondition(playerId, missionId) }
+            },
+            onAddFunding = { playerId, delta ->
+                dispatch(
+                    SpyNetRemoteAction(
+                        type = SpyNetActionType.ADD_FUNDING,
+                        playerId = playerId,
+                        fundingDelta = delta
+                    )
+                ) { spynetController.addFunding(playerId, delta) }
             },
             onRematch = {
                 dispatch(SpyNetRemoteAction(type = SpyNetActionType.REMATCH)) {

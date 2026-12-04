@@ -30,14 +30,14 @@ data class GameDescriptor(
     val accentColorHex: Long,
     val version: String,
     val defaultTargetScore: Int? = null,
-    /** Official single-deck maximum. Null when the game has no published cap. */
+    /** Official minimum. Null when the game has no published floor. */
+    val minPlayers: Int? = null,
+    /** Official maximum. Null when the game has no published cap. */
     val maxPlayers: Int? = null,
     val lowestScoreWins: Boolean = false,
-    /** Optional single-layer artwork used when launcher layers are not set. */
+    /** Optional single-layer artwork used when [launcherForegroundRes] is not set. */
     @DrawableRes val iconDrawableRes: Int? = null,
-    /** Home-screen adaptive icon background. Paired with [launcherForegroundRes]. */
-    @DrawableRes val launcherBackgroundRes: Int? = null,
-    /** Home-screen adaptive icon foreground. Paired with [launcherBackgroundRes]. */
+    /** Home-screen icon artwork, without the launcher background. */
     @DrawableRes val launcherForegroundRes: Int? = null
 )
 

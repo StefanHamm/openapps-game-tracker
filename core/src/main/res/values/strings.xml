@@ -31,7 +31,7 @@
     <string name="game_start_button">Start Game</string>
     <string name="game_round_label">Round %1$d</string>
     <string name="game_target_badge">Goal: %1$d</string>
-    <string name="game_max_players_badge">Max %1$d</string>
+    <string name="game_player_range_badge">%1$d–%2$d players</string>
     <string name="game_lowest_wins">Lowest Wins</string>
     <string name="game_highest_wins">Highest Wins</string>
     <string name="game_previous_round">Prev Round</string>
@@ -54,6 +54,15 @@
     <string name="game_custom_dialog_hint">Points (e.g. 24 or -10)</string>
     <string name="game_end_confirm_title">End Current Game?</string>
     <string name="game_end_confirm_body">This will clear the active match so you can launch a new game or switch groups.</string>
+    <string name="game_incomplete_round_title">Not everyone is scored</string>
+    <string name="game_incomplete_round_body">These players have nothing entered this round: %1$s. Continuing scores them as 0.</string>
+    <string name="game_incomplete_round_continue">Continue anyway</string>
+    <string name="game_discard_round_title">Discard this round?</string>
+    <string name="game_discard_round_body">Scores already entered for this round will be dropped.</string>
+    <string name="game_discard_round_confirm">Go back</string>
+    <string name="game_incomplete_save_title">Not everyone is scored</string>
+    <string name="game_incomplete_save_body">These players have nothing entered: %1$s. Save anyway and count them as 0?</string>
+    <string name="game_incomplete_save_confirm">Save anyway</string>
 
     <!-- Groups Screen -->
     <string name="groups_title">Groups</string>
@@ -63,6 +72,7 @@
     <string name="groups_empty_subtitle">Add your friends or family into a group so you never have to re-type player names.</string>
     <string name="groups_player_count">%1$d players</string>
     <string name="groups_play_button">Play</string>
+    <string name="groups_play_named">Play %1$s</string>
     <string name="groups_edit_button">Edit</string>
     <string name="groups_delete_button">Delete</string>
     <string name="group_editor_create_title">Create Group</string>

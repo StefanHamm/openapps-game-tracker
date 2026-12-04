@@ -73,4 +73,10 @@
     <string name="scrabble_history_empty">Enregistrez un mot, un passe ou un échange.</string>
     <string name="scrabble_tv_recent_plays">Derniers coups</string>
     <string name="scrabble_tv_final">Score final</string>
+    <string name="scrabble_midround_title">Manche inachevée</string>
+    <string name="scrabble_midround_body">Ces joueurs n’ont pas encore joué cette manche : %1$s.</string>
+    <string name="scrabble_midround_confirm">Terminer quand même</string>
+    <string name="scrabble_blank_racks_title">Jetons restants manquants</string>
+    <string name="scrabble_blank_racks_body">Aucun jeton restant n’est saisi pour : %1$s. Terminer les compte à 0.</string>
+    <string name="scrabble_blank_racks_confirm">Terminer quand même</string>
 </resources>

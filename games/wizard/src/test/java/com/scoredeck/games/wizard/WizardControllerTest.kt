@@ -341,6 +341,23 @@ class WizardControllerTest {
     }
 
     @Test
+    fun `a partial bid is in progress and cannot skip the round`() {
+        val controller = WizardController()
+        controller.startMatch(threePlayerGroup, totalRounds = 5, bidRule = WizardBidRule.STANDARD)
+        assertFalse(controller.match.value!!.hasInProgressEntries)
+        assertFalse(controller.match.value!!.canCommitRound)
+
+        controller.setBid("p1", 1)
+        val bidding = controller.match.value!!
+        assertTrue(bidding.hasInProgressEntries)
+        assertFalse(bidding.canCommitRound)
+
+        controller.nextRound()
+        assertEquals(1, controller.match.value!!.round)
+        assertEquals(1, controller.match.value!!.bidOf("p1"))
+    }
+
+    @Test
     fun `plugin descriptor exposes tracked BuildConfig version`() {
         val semVer = Regex("""^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$""")
         assertEquals(BuildConfig.TRACKER_VERSION, WizardPlugin.descriptor.version)

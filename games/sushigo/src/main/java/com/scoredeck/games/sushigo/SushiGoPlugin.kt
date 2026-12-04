@@ -26,9 +26,9 @@ object SushiGoPlugin : GameTrackerPlugin {
         accentColorHex = 0xFFE11D48,
         version = BuildConfig.TRACKER_VERSION,
         defaultTargetScore = null,
+        minPlayers = SushiGoController.MIN_PLAYERS,
         maxPlayers = SushiGoController.MAX_PLAYERS,
         lowestScoreWins = false,
-        launcherBackgroundRes = R.drawable.ic_sushigo_launcher_background,
         launcherForegroundRes = R.drawable.ic_sushigo_launcher_foreground
     )
 

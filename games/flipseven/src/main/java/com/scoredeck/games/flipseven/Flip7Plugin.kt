@@ -26,9 +26,9 @@ object Flip7Plugin : GameTrackerPlugin {
         accentColorHex = 0xFF059669,
         version = BuildConfig.TRACKER_VERSION,
         defaultTargetScore = Flip7Controller.DEFAULT_TARGET_SCORE,
+        minPlayers = Flip7Controller.MIN_PLAYERS,
         maxPlayers = Flip7Controller.MAX_PLAYERS,
         lowestScoreWins = false,
-        launcherBackgroundRes = R.drawable.ic_flip7_launcher_background,
         launcherForegroundRes = R.drawable.ic_flip7_launcher_foreground
     )
 

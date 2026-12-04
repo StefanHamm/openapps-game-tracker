@@ -84,6 +84,7 @@ import com.scoredeck.core.ui.components.OutlinedPillButton
 import com.scoredeck.core.ui.components.PillSegmentedControl
 import com.scoredeck.core.ui.components.PlayerAvatarBadge
 import com.scoredeck.core.ui.components.PrimaryPillButton
+import com.scoredeck.core.ui.components.ScoreGuardDialog
 import com.scoredeck.core.ui.components.SelectablePillChip
 import com.scoredeck.core.ui.components.TonalPillButton
 
@@ -203,7 +204,8 @@ private fun Flip7LauncherView(
                 ) {
                     MetaPillBadge(
                         text = stringResource(
-                            CoreR.string.game_max_players_badge,
+                            CoreR.string.game_player_range_badge,
+                            Flip7Controller.MIN_PLAYERS,
                             Flip7Controller.MAX_PLAYERS
                         )
                     )
@@ -487,6 +489,8 @@ private fun Flip7LiveView(
     onOpenLocalSync: () -> Unit
 ) {
     var showEndConfirm by remember { mutableStateOf(false) }
+    var showIncompleteRound by remember { mutableStateOf(false) }
+    var showDiscardRound by remember { mutableStateOf(false) }
     var historyExpanded by remember { mutableStateOf(false) }
 
     val canEdit = syncState.canEditScores
@@ -693,7 +697,13 @@ private fun Flip7LiveView(
                                 text = stringResource(CoreR.string.game_previous_round),
                                 icon = Icons.Rounded.FastRewind,
                                 enabled = match.canGoToPreviousRound,
-                                onClick = onPreviousRound,
+                                onClick = {
+                                    if (match.hasInProgressEntries) {
+                                        showDiscardRound = true
+                                    } else {
+                                        onPreviousRound()
+                                    }
+                                },
                                 height = 50.dp,
                                 horizontalPadding = 12.dp,
                                 modifier = Modifier.weight(1f)
@@ -701,7 +711,13 @@ private fun Flip7LiveView(
                             PrimaryPillButton(
                                 text = stringResource(CoreR.string.game_next_round),
                                 icon = Icons.Rounded.FastForward,
-                                onClick = onNextRound,
+                                onClick = {
+                                    if (match.playersMissingRoundEntry().isNotEmpty()) {
+                                        showIncompleteRound = true
+                                    } else {
+                                        onNextRound()
+                                    }
+                                },
                                 horizontalPadding = 14.dp,
                                 modifier = Modifier.weight(1.25f)
                             )
@@ -933,6 +949,33 @@ private fun Flip7LiveView(
                 }
             }
         }
+    }
+
+    if (showIncompleteRound) {
+        val names = match.playersMissingRoundEntry().joinToString(", ") { it.name }
+        ScoreGuardDialog(
+            title = stringResource(CoreR.string.game_incomplete_round_title),
+            body = stringResource(CoreR.string.game_incomplete_round_body, names),
+            confirmLabel = stringResource(CoreR.string.game_incomplete_round_continue),
+            onConfirm = {
+                showIncompleteRound = false
+                onNextRound()
+            },
+            onDismiss = { showIncompleteRound = false }
+        )
+    }
+
+    if (showDiscardRound) {
+        ScoreGuardDialog(
+            title = stringResource(CoreR.string.game_discard_round_title),
+            body = stringResource(CoreR.string.game_discard_round_body),
+            confirmLabel = stringResource(CoreR.string.game_discard_round_confirm),
+            onConfirm = {
+                showDiscardRound = false
+                onPreviousRound()
+            },
+            onDismiss = { showDiscardRound = false }
+        )
     }
 
     if (showEndConfirm) {

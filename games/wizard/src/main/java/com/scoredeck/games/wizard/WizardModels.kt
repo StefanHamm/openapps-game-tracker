@@ -210,6 +210,9 @@ data class WizardMatch(
         return missing.first() to rem
     }
 
+    val hasInProgressEntries: Boolean
+        get() = currentEntries.values.any { !it.isEmpty }
+
     fun hasAnyScoredData(): Boolean =
         history.isNotEmpty() || currentEntries.values.any { it.isScored }
 

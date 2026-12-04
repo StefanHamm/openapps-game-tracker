@@ -73,4 +73,10 @@
     <string name="scrabble_history_empty">Record a word, pass, or swap to start the log.</string>
     <string name="scrabble_tv_recent_plays">Recent Plays</string>
     <string name="scrabble_tv_final">Final</string>
+    <string name="scrabble_midround_title">Round not finished</string>
+    <string name="scrabble_midround_body">These players have not taken a turn this round: %1$s.</string>
+    <string name="scrabble_midround_confirm">End game anyway</string>
+    <string name="scrabble_blank_racks_title">Missing leftover tiles</string>
+    <string name="scrabble_blank_racks_body">These players have no leftover tiles entered: %1$s. Finishing counts them as 0.</string>
+    <string name="scrabble_blank_racks_confirm">Finish anyway</string>
 </resources>

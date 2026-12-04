@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.util.UUID
 
 class SpyNetController(
     private val gameTitle: String = "SpyNet"
@@ -15,8 +16,8 @@ class SpyNetController(
 
     companion object {
         const val GAME_ID = "spynet"
-        const val DEFAULT_TARGET_SCORE = 100
-        const val MAX_PLAYERS = 12
+        const val MIN_PLAYERS = SpyNetRules.MIN_PLAYERS
+        const val MAX_PLAYERS = SpyNetRules.MAX_PLAYERS
     }
 
     override val gameId: String = GAME_ID
@@ -40,83 +41,84 @@ class SpyNetController(
     override val castScoreboard: StateFlow<CastScoreboardState?> = _castScoreboard.asStateFlow()
 
     override fun startMatch(group: PlayerGroup) {
-        startMatch(group = group, targetScore = DEFAULT_TARGET_SCORE)
+        startMatch(group = group, partnerId = null)
     }
 
-    fun startMatch(group: PlayerGroup, targetScore: Int?) {
+    fun startMatch(group: PlayerGroup, partnerId: String?) {
+        val source = group.players
+        if (source.size !in SpyNetRules.MIN_PLAYERS..SpyNetRules.MAX_PLAYERS) return
+
+        val teams = source.size == SpyNetRules.TEAM_PLAYERS
+        val anchorId = source.first().id
+        val resolvedPartnerId = if (teams) {
+            source.firstOrNull { it.id == partnerId && it.id != anchorId }?.id ?: source[1].id
+        } else {
+            null
+        }
+        val boards = source.map { player ->
+            val teamId = when {
+                !teams -> null
+                player.id == anchorId || player.id == resolvedPartnerId -> SpyNetRules.TEAM_A
+                else -> SpyNetRules.TEAM_B
+            }
+            SpyNetPlayer(
+                id = player.id,
+                name = player.name,
+                colorHex = player.colorHex,
+                teamId = teamId
+            )
+        }
         _match.value = SpyNetMatch(
             groupName = group.name,
-            targetScore = targetScore,
-            players = group.players.map(SpyNetPlayer::fromCore),
-            scores = group.players.associate { it.id to 0 },
-            roundDeltas = group.players.associate { it.id to 0 },
-            round = 1
+            mode = if (teams) SpyNetMode.TEAMS else SpyNetMode.SOLO,
+            players = boards
         )
         refreshMeta(bumpVersion = true)
     }
 
-    fun addPoints(playerId: String, delta: Int) {
-        if (delta == 0) return
-        _match.update { current ->
-            current ?: return@update null
-            val nextScore = (current.scores[playerId] ?: 0) + delta
-            val nextDelta = (current.roundDeltas[playerId] ?: 0) + delta
-            current.copy(
-                scores = current.scores + (playerId to nextScore),
-                roundDeltas = current.roundDeltas + (playerId to nextDelta)
-            )
-        }
+    fun addMission(playerId: String, stars: Int, conditional: Boolean): Boolean {
+        val current = _match.value ?: return false
+        val mission = SpyNetMission(
+            id = UUID.randomUUID().toString(),
+            stars = stars,
+            conditional = conditional,
+            conditionMet = false
+        )
+        val updated = current.withMission(playerId, mission) ?: return false
+        _match.value = updated
         refreshMeta(bumpVersion = true)
+        return true
     }
 
-    fun previousRound() {
-        _match.update { current ->
-            val lastRecord = current?.history?.firstOrNull() ?: return@update current
-            val restoredScores = current.players.associate { player ->
-                val currentScore = current.scores[player.id] ?: 0
-                val unbookedDelta = current.roundDeltas[player.id] ?: 0
-                player.id to (currentScore - unbookedDelta)
-            }
-            val restoredDeltas = current.players.associate { player ->
-                player.id to (lastRecord.deltas[player.id] ?: 0)
-            }
-            current.copy(
-                round = lastRecord.roundNumber,
-                scores = restoredScores,
-                roundDeltas = restoredDeltas,
-                history = current.history.drop(1)
-            )
-        }
+    fun removeMission(playerId: String, missionId: String): Boolean {
+        val current = _match.value ?: return false
+        val updated = current.withoutMission(playerId, missionId) ?: return false
+        _match.value = updated
         refreshMeta(bumpVersion = true)
+        return true
     }
 
-    fun nextRound() {
-        _match.update { current ->
-            current ?: return@update null
-            val record = SpyNetRoundRecord(
-                roundNumber = current.round,
-                deltas = current.players.associate { it.id to (current.roundDeltas[it.id] ?: 0) }
-            )
-            current.copy(
-                round = current.round + 1,
-                roundDeltas = current.players.associate { it.id to 0 },
-                history = listOf(record) + current.history
-            )
-        }
+    fun toggleCondition(playerId: String, missionId: String): Boolean {
+        val current = _match.value ?: return false
+        val updated = current.withConditionToggled(playerId, missionId) ?: return false
+        _match.value = updated
         refreshMeta(bumpVersion = true)
+        return true
     }
 
-    fun rematch() {
-        _match.update { current ->
-            current ?: return@update null
-            current.copy(
-                scores = current.players.associate { it.id to 0 },
-                roundDeltas = current.players.associate { it.id to 0 },
-                round = 1,
-                history = emptyList()
-            )
-        }
+    fun addFunding(playerId: String, delta: Int): Boolean {
+        val current = _match.value ?: return false
+        val updated = current.withFunding(playerId, delta) ?: return false
+        _match.value = updated
         refreshMeta(bumpVersion = true)
+        return true
+    }
+
+    fun rematch(): Boolean {
+        val current = _match.value ?: return false
+        _match.value = current.resetScores()
+        refreshMeta(bumpVersion = true)
+        return true
     }
 
     override fun endMatch() {
@@ -150,23 +152,35 @@ class SpyNetController(
 
     override fun applyRemoteActionJson(actionJson: String): Boolean {
         val action = SpyNetSyncCodec.decodeAction(actionJson) ?: return false
-        when (action.type) {
-            SpyNetActionType.ADD_POINTS -> {
+        return when (action.type) {
+            SpyNetActionType.ADD_MISSION -> {
                 val playerId = action.playerId ?: return false
-                val points = action.points ?: return false
-                addPoints(playerId, points)
+                val stars = action.stars ?: return false
+                addMission(playerId, stars, action.conditional == true)
             }
-            SpyNetActionType.PREVIOUS_ROUND -> previousRound()
-            SpyNetActionType.NEXT_ROUND -> nextRound()
+            SpyNetActionType.REMOVE_MISSION -> {
+                val playerId = action.playerId ?: return false
+                val missionId = action.missionId ?: return false
+                removeMission(playerId, missionId)
+            }
+            SpyNetActionType.TOGGLE_CONDITION -> {
+                val playerId = action.playerId ?: return false
+                val missionId = action.missionId ?: return false
+                toggleCondition(playerId, missionId)
+            }
+            SpyNetActionType.ADD_FUNDING -> {
+                val playerId = action.playerId ?: return false
+                val delta = action.fundingDelta ?: return false
+                addFunding(playerId, delta)
+            }
             SpyNetActionType.REMATCH -> rematch()
         }
-        return true
     }
 
     private fun refreshMeta(bumpVersion: Boolean) {
         val match = _match.value
         _hasActiveMatch.value = match != null
-        _currentRound.value = match?.round
+        _currentRound.value = null
         _activeGroupName.value = match?.groupName
         _castScoreboard.value = match?.toCastScoreboard(gameTitle)
         if (bumpVersion) {

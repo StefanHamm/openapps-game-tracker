@@ -1,7 +1,10 @@
 package com.scoredeck.hub
 
+import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scoredeck.core.game.GameTrackerPlugin
@@ -11,13 +14,15 @@ import com.scoredeck.sync.SyncedScoreDeckActivity
 /**
  * All-in-One ScoreDeck Hub app.
  *
- * Bundles every reusable `:games:*` module from [GameRegistry] so players can pick
- * any supported game from one app — and still host or join local Bluetooth/WLAN games
- * with friends using either the Hub or standalone per-game apps.
+ * Bundles every reusable `:games:*` module from [GameRegistry]. The overview starts
+ * empty; players add the counters they want and can hold one to remove it. Hosting
+ * and joining local Bluetooth/WLAN games still works with the Hub or a standalone app.
  */
 class MainActivity : SyncedScoreDeckActivity() {
 
     override val gamePlugins: List<GameTrackerPlugin> = GameRegistry.allPlugins
+
+    private val libraryViewModel: HubLibraryViewModel by viewModels()
 
     override val showHubGamePicker: Boolean = true
 
@@ -29,6 +34,18 @@ class MainActivity : SyncedScoreDeckActivity() {
 
     override val versionLabel: String
         get() = getString(R.string.hub_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+
+    override fun lastPlayedGameId(): String? = libraryViewModel.lastPlayedId.value
+
+    @Composable
+    override fun rememberLastPlayedGameId(): String? {
+        val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
+        LaunchedEffect(selectedId) {
+            selectedId?.let(libraryViewModel::rememberPlayed)
+        }
+        val lastPlayedId by libraryViewModel.lastPlayedId.collectAsStateWithLifecycle()
+        return lastPlayedId
+    }
 
     @Composable
     override fun rememberAppSubtitle(): String {
@@ -48,6 +65,12 @@ class MainActivity : SyncedScoreDeckActivity() {
         onSelectPlugin: (GameTrackerPlugin) -> Unit,
         onOpenLocalSync: () -> Unit
     ) {
+        val pinnedIds by libraryViewModel.pinnedIds.collectAsStateWithLifecycle()
+        val savedIds = pinnedIds ?: return
+        val pinnedPlugins = remember(plugins, savedIds) {
+            val byId = plugins.associateBy { it.descriptor.id }
+            savedIds.mapNotNull { byId[it] }
+        }
         val activeGameRounds = buildMap {
             plugins.forEach { plugin ->
                 val controller = sessionViewModel.controllerFor(plugin.descriptor.id)
@@ -61,9 +84,13 @@ class MainActivity : SyncedScoreDeckActivity() {
             }
         }
         HubGamePickerScreen(
-            plugins = plugins,
+            pinnedPlugins = pinnedPlugins,
+            catalog = plugins,
+            pinnedIds = savedIds.toSet(),
             activeGameRounds = activeGameRounds,
-            onSelectPlugin = onSelectPlugin
+            onSelectPlugin = onSelectPlugin,
+            onAddPlugin = { chosen -> libraryViewModel.add(chosen.descriptor.id) },
+            onRemovePlugin = { chosen -> libraryViewModel.remove(chosen.descriptor.id) }
         )
     }
 }

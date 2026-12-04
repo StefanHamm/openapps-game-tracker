@@ -1,8 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spynet_game_title">SpyNet</string>
-    <string name="spynet_tagline">Marcador para misiones encubiertas</string>
+    <string name="spynet_tagline">Marcador de estrellas de misión</string>
     <string name="spynet_launcher_title">SpyNet</string>
-    <string name="spynet_launcher_subtitle">Controla puntos por ronda y total</string>
+    <string name="spynet_launcher_subtitle">Estrellas al final; la financiación desempata</string>
     <string name="spynet_all_games">Juegos</string>
+    <string name="spynet_roster">2–4 jugadores</string>
+    <string name="spynet_player_count">SpyNet se juega de 2 a 4 jugadores. Este grupo tiene %1$d.</string>
+    <string name="spynet_rules">Cada estrella de una misión vale 1 punto. Una misión con condición solo puntúa si la condición se cumple al final. Gana la agencia con más estrellas. Las cartas de financiación no dan puntos; si hay empate a estrellas, gana quien tenga más. Si sigue el empate, la victoria es compartida.</string>
+    <string name="spynet_mode_solo">Cada uno por su cuenta</string>
+    <string name="spynet_mode_teams">Dos equipos</string>
+    <string name="spynet_solo_hint">Cada jugador suma solo sus misiones.</string>
+    <string name="spynet_teams_hint">Los dos compañeros suman sus misiones.</string>
+    <string name="spynet_plays_with">%1$s juega con</string>
+    <string name="spynet_other_team">Otro equipo: %1$s y %2$s</string>
+    <string name="spynet_standings">Agencias</string>
+    <string name="spynet_pair">%1$s y %2$s</string>
+    <string name="spynet_with_partner">Con %1$s</string>
+    <string name="spynet_team_total">Total del equipo %1$d</string>
+    <string name="spynet_play_hint">Toca una misión con condición cuando se cumpla. La financiación no suma puntos.</string>
+    <string name="spynet_no_missions">Aún no hay misiones</string>
+    <string name="spynet_condition">Condición</string>
+    <string name="spynet_add_star">%1$d★</string>
+    <string name="spynet_mission_stars">%1$d★</string>
+    <string name="spynet_mission_pending">%1$d★ ?</string>
+    <string name="spynet_mission_met">%1$d★ ✓</string>
+    <string name="spynet_remove_mission">Quitar misión</string>
+    <string name="spynet_funding_help">Solo desempate</string>
+    <string name="spynet_funding_cap">Las 10 cartas de financiación ya están en juego</string>
+    <string name="spynet_funding_decides">La financiación desempata</string>
+    <string name="spynet_shared_lead">Victoria compartida</string>
+
+    <plurals name="spynet_star_count">
+        <item quantity="one">%d estrella</item>
+        <item quantity="other">%d estrellas</item>
+    </plurals>
+    <plurals name="spynet_funding_count">
+        <item quantity="one">%d carta de financiación</item>
+        <item quantity="other">%d cartas de financiación</item>
+    </plurals>
+    <plurals name="spynet_pending_stars">
+        <item quantity="one">%d estrella aún no cuenta</item>
+        <item quantity="other">%d estrellas aún no cuentan</item>
+    </plurals>
 </resources>

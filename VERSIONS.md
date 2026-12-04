@@ -10,21 +10,21 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| `:apps:flipseven` | App | `0.1.1` | 2 | `flipseven/v0.1.1` |
-| `:apps:hub` | App | `0.1.1` | 2 | `hub/v0.1.1` |
-| `:apps:scrabble` | App | `0.1.0` | 1 | `scrabble/v0.1.0` |
-| `:apps:spynet` | App | `0.1.0` | 1 | `spynet/v0.1.0` |
-| `:apps:sushigo` | App | `0.1.0` | 1 | `sushigo/v0.1.0` |
-| `:apps:template` | App | `0.1.1` | 2 | `template/v0.1.1` |
-| `:apps:wizard` | App | `0.1.0` | 1 | `wizard/v0.1.0` |
-| `:games:flipseven` | Tracker | `0.1.1` | — | `games/flipseven/v0.1.1` |
-| `:games:scrabble` | Tracker | `0.1.0` | — | `games/scrabble/v0.1.0` |
-| `:games:spynet` | Tracker | `0.1.0` | — | `games/spynet/v0.1.0` |
-| `:games:sushigo` | Tracker | `0.1.0` | — | `games/sushigo/v0.1.0` |
-| `:games:wizard` | Tracker | `0.1.0` | — | `games/wizard/v0.1.0` |
-| `:core` | Platform | `0.1.1` | — | `core/v0.1.1` |
+| `:apps:flipseven` | App | `0.1.2` | 3 | `flipseven/v0.1.2` |
+| `:apps:hub` | App | `0.2.0` | 3 | `hub/v0.2.0` |
+| `:apps:scrabble` | App | `0.1.1` | 2 | `scrabble/v0.1.1` |
+| `:apps:spynet` | App | `0.1.1` | 2 | `spynet/v0.1.1` |
+| `:apps:sushigo` | App | `0.1.1` | 2 | `sushigo/v0.1.1` |
+| `:apps:template` | App | `0.1.2` | 3 | `template/v0.1.2` |
+| `:apps:wizard` | App | `0.1.1` | 2 | `wizard/v0.1.1` |
+| `:games:flipseven` | Tracker | `0.1.2` | — | `games/flipseven/v0.1.2` |
+| `:games:scrabble` | Tracker | `0.1.1` | — | `games/scrabble/v0.1.1` |
+| `:games:spynet` | Tracker | `0.2.0` | — | `games/spynet/v0.2.0` |
+| `:games:sushigo` | Tracker | `0.1.1` | — | `games/sushigo/v0.1.1` |
+| `:games:wizard` | Tracker | `0.1.1` | — | `games/wizard/v0.1.1` |
+| `:core` | Platform | `0.1.2` | — | `core/v0.1.2` |
 | `:stats` | Platform | `0.1.1` | — | `stats/v0.1.1` |
-| `:sync` | Platform | `0.1.1` | — | `sync/v0.1.1` |
+| `:sync` | Platform | `0.1.2` | — | `sync/v0.1.2` |
 <!-- VERSIONS_TABLE_END -->
 
 ## Managing Versions
@@ -100,34 +100,43 @@ Agents working in this repo follow [`.cursor/rules/module-versioning.mdc`](.curs
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-05** — `v0.2.0` (code `3`): Ship SpyNet mission-star scoring. The game overview starts empty: add games from search, and hold one to remove it. The home screen is now Score Night, with a warmer game-night icon.
 - **2026-12-04** — `v0.1.1` (code `2`): Complete Material 3 Expressive UI upgrade across Hub and modules
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck All-in-One Hub app release with Game Picker, Flip 7 tracker, and local multiplayer sync.
 
 ### `:apps:flipseven`
+- **2026-12-05** — `v0.1.2` (code `3`): Show the Flip 7 icon without the dark launcher background
 - **2026-12-04** — `v0.1.1` (code `2`): Ship Material 3 Expressive UI upgrade across Flip 7 and shared modules
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
 
 ### `:apps:wizard`
+- **2026-12-05** — `v0.1.1` (code `2`): Show the Wizard icon without the dark launcher background
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Wizard Score app release built on `:core`, `:sync`, and `:games:wizard`.
 
 ### `:apps:scrabble`
+- **2026-12-05** — `v0.1.1` (code `2`): Show the Scrabble icon without the dark launcher background
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Scrabble Score app release built on `:core`, `:sync`, and `:games:scrabble`.
 
 ### `:apps:template`
+- **2026-12-05** — `v0.1.2` (code `3`): Ship the shared icon display update
 - **2026-12-04** — `v0.1.1` (code `2`): Upgrade TemplateGameScreen and shared modules to Material 3 Expressive
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck starter template app release.
 
 ### `:games:flipseven`
+- **2026-12-05** — `v0.1.2`: Use the Flip 7 icon artwork without the launcher background
 - **2026-12-04** — `v0.1.1`: Upgrade Flip7Screen tiles, progress, and cards to Material 3 Expressive
 - **2026-12-04** — `v0.1.0`: Initial Flip 7 reusable game tracker (`Flip7Plugin`, card scoring rules, and sync codec).
 
 ### `:games:wizard`
+- **2026-12-05** — `v0.1.1`: Use the Wizard icon artwork without the launcher background
 - **2026-12-04** — `v0.1.0`: Initial Wizard reusable game tracker (`WizardPlugin`, trick-taking bidding/scoring rules, TV scoreboard, and sync codec).
 
 ### `:games:scrabble`
+- **2026-12-05** — `v0.1.1`: Use the Scrabble icon artwork without the launcher background
 - **2026-12-04** — `v0.1.0`: Initial Scrabble reusable game tracker (`ScrabblePlugin`, EN/DE/ES/FR tile sets, interactive Word Calculator, official end-game rack tally, TV scoreboard, and sync codec).
 
 ### `:core`
+- **2026-12-05** — `v0.1.2`: Show the scoreboard on Cast TVs
 - **2026-12-04** — `v0.1.1`: Upgrade Cast, Groups, and Settings UI to Material 3 Expressive
 - **2026-12-04** — `v0.1.0`: Initial ScoreDeck Core module (Pill UI, themes, i18n, Groups, Settings, Cast, and `GameTrackerPlugin` contract).
 
@@ -136,5 +145,18 @@ Agents working in this repo follow [`.cursor/rules/module-versioning.mdc`](.curs
 - **2026-12-04** — `v0.1.0`: Initial cross-app Score Stats module (match history persistence, score progression line charts, wins distribution chart, player profiles, and auto-computed + game-specific match highlights).
 
 ### `:sync`
+- **2026-12-05** — `v0.1.2`: Show the selected game icon in the top bar without the launcher background
 - **2026-12-04** — `v0.1.1`: Upgrade LocalSyncSheet cards and typography to Material 3 Expressive
 - **2026-12-04** — `v0.1.0`: Initial Local Sync module (Google Nearby Connections Bluetooth/WLAN co-op protocol and UI sheet).
+
+### `:games:spynet`
+- **2026-12-05** — `v0.2.0`: Score missions by stars, with team totals and a funding tiebreak
+
+### `:apps:spynet`
+- **2026-12-05** — `v0.1.1` (code `2`): Score SpyNet by mission stars, team totals, and a funding tiebreak
+
+### `:apps:sushigo`
+- **2026-12-05** — `v0.1.1` (code `2`): Show the Sushi Go icon without the dark launcher background
+
+### `:games:sushigo`
+- **2026-12-05** — `v0.1.1`: Use the Sushi Go icon artwork without the launcher background

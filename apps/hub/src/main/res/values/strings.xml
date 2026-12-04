@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ScoreDeck</string>
-    <string name="app_tagline">Game Hub</string>
+    <string name="app_name">Score Night</string>
+    <string name="app_tagline">Your game night</string>
     <string name="hub_library_title">Games</string>
-    <string name="hub_version">ScoreDeck Hub • v%1$s (%2$d)</string>
+    <string name="hub_add_game">Add a game</string>
+    <string name="hub_add_game_hint">Find a game for tonight</string>
+    <string name="hub_search_title">Add a game</string>
+    <string name="hub_search_placeholder">Search games</string>
+    <string name="hub_search_clear">Clear search</string>
+    <string name="hub_search_empty">No games match that search</string>
+    <string name="hub_search_all_added">Every game is already in your list</string>
+    <string name="hub_search_already_added">That game is already in your list</string>
+    <string name="hub_hold_to_remove">Hold a game to remove it</string>
+    <string name="hub_remove_game">Remove</string>
+    <string name="hub_remove_confirm_title">Remove %1$s?</string>
+    <string name="hub_remove_confirm_body">It leaves your list. You can add it again from search.</string>
+    <string name="hub_version">Score Night • v%1$s (%2$d)</string>
 </resources>

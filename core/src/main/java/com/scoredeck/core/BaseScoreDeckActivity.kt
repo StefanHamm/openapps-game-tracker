@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scoredeck.core.cast.CastDisplayController
+import com.scoredeck.core.game.GameDescriptor
 import com.scoredeck.core.model.AppLanguage
 import com.scoredeck.core.model.CastScoreboardState
 import com.scoredeck.core.model.ComponentKind
@@ -80,11 +81,7 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
     @Composable
     open fun rememberBrandIcon(): ImageVector = brandIcon
 
-    /** Home-screen icon background shown at the top left. Null keeps the vector brand mark. */
-    @Composable
-    open fun rememberBrandLauncherBackgroundRes(): Int? = null
-
-    /** Home-screen icon foreground shown at the top left. Paired with [rememberBrandLauncherBackgroundRes]. */
+    /** Home-screen icon artwork shown at the top left, without the launcher background. */
     @Composable
     open fun rememberBrandLauncherForegroundRes(): Int? = null
 
@@ -133,6 +130,10 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
     open fun currentGameRound(): Int? = rememberCastScoreboard()?.roundNumber
 
     abstract fun onPlayWithGroup(group: PlayerGroup)
+
+    /** Game the Groups Play button will start, when one is known. */
+    @Composable
+    open fun rememberGroupPlayGame(): GameDescriptor? = null
 
     @Composable
     open fun ExtraGameplaySettings(scope: ColumnScope) = Unit
@@ -213,13 +214,13 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
             val resolvedTitle = rememberAppTitle()
             val resolvedSubtitle = rememberAppSubtitle()
             val resolvedBrandIcon = rememberBrandIcon()
-            val resolvedLauncherBackground = rememberBrandLauncherBackgroundRes()
             val resolvedLauncherForeground = rememberBrandLauncherForegroundRes()
             val resolvedLightScheme = rememberLightColorScheme()
             val resolvedDarkScheme = rememberDarkColorScheme()
             val resolvedComponentVersions = rememberComponentVersions()
             val syncActive = isLocalSyncActive()
             val syncPeers = localSyncPeerCount()
+            val groupPlayGame = rememberGroupPlayGame()
 
             ScoreDeckTheme(
                 themeMode = coreState.settings.themeMode,
@@ -240,6 +241,7 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
                     onRestoreGroup = coreViewModel::restoreGroup,
                     onForgetDeletedGroup = coreViewModel::forgetDeletedGroup,
                     onPlayWithGroup = ::onPlayWithGroup,
+                    playGame = groupPlayGame,
                     onSelectThemeMode = coreViewModel::setThemeMode,
                     onToggleDynamicColor = coreViewModel::setDynamicColor,
                     onSelectLanguage = { language ->
@@ -254,7 +256,6 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
                     onSetBigScreenPreview = coreViewModel::setBigScreenPreview,
                     tvContent = tvSlot,
                     brandIcon = resolvedBrandIcon,
-                    brandLauncherBackgroundRes = resolvedLauncherBackground,
                     brandLauncherForegroundRes = resolvedLauncherForeground,
                     showLocalSync = supportsLocalSync,
                     isLocalSyncActive = syncActive,

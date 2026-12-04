@@ -26,9 +26,9 @@ object WizardPlugin : GameTrackerPlugin {
         accentColorHex = 0xFF7C3AED,
         version = BuildConfig.TRACKER_VERSION,
         defaultTargetScore = null,
+        minPlayers = WizardController.MIN_PLAYERS,
         maxPlayers = WizardController.MAX_PLAYERS,
         lowestScoreWins = false,
-        launcherBackgroundRes = R.drawable.ic_wizard_launcher_background,
         launcherForegroundRes = R.drawable.ic_wizard_launcher_foreground
     )
 

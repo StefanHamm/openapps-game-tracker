@@ -29,6 +29,10 @@ import com.scoredeck.core.ui.theme.ScoreDeckTheme
 /**
  * Finds TVs and wireless displays from inside the app and shows the game's TV
  * scoreboard on the one the player picks. Does not open system cast settings.
+ *
+ * A wireless display that exposes a second screen gets a live [android.app.Presentation].
+ * A Google Cast device does not, so [CastScoreboardMirror] sends the same scoreboard
+ * to the TV as a still image that refreshes when the scores change.
  */
 class CastDisplayController(
     private val activity: ComponentActivity,
@@ -51,17 +55,20 @@ class CastDisplayController(
     private var connectedRouteId: String? = null
     private var connectedDisplayId: Int? = null
     private var presentation: ScoreboardPresentation? = null
+    private val mirror = CastScoreboardMirror(activity, displayManager, tvContent)
     private var dismissingPresentation = false
     private var lastCastingReported: Boolean? = null
     private var hasGoogleCastSession = false
+    private var activeCastSession: CastSession? = null
 
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) {
-            publish()
-            attachPresentation()
+            if (isMirrorDisplayEvent(displayId)) return
+            syncCastOutput()
         }
 
         override fun onDisplayRemoved(displayId: Int) {
+            if (isMirrorDisplayEvent(displayId)) return
             if (presentation?.display?.displayId == displayId) {
                 dismissPresentation()
             }
@@ -69,27 +76,27 @@ class CastDisplayController(
                 wantsCast = false
                 connectedDisplayId = null
             }
-            publish()
+            syncCastOutput()
         }
 
         override fun onDisplayChanged(displayId: Int) {
-            publish()
-            attachPresentation()
+            if (isMirrorDisplayEvent(displayId)) return
+            syncCastOutput()
         }
     }
 
     private val routeCallback = object : MediaRouter.Callback() {
-        override fun onRouteAdded(router: MediaRouter, route: MediaRouter.RouteInfo) = refreshRoutes()
+        override fun onRouteAdded(router: MediaRouter, route: MediaRouter.RouteInfo) = syncCastOutput()
         override fun onRouteRemoved(router: MediaRouter, route: MediaRouter.RouteInfo) {
             if (route.id == connectedRouteId) {
                 connectedRouteId = null
                 wantsCast = false
                 dismissPresentation()
             }
-            refreshRoutes()
+            syncCastOutput()
         }
 
-        override fun onRouteChanged(router: MediaRouter, route: MediaRouter.RouteInfo) = refreshRoutes()
+        override fun onRouteChanged(router: MediaRouter, route: MediaRouter.RouteInfo) = syncCastOutput()
 
         override fun onRouteSelected(
             router: MediaRouter,
@@ -101,7 +108,7 @@ class CastDisplayController(
                 connectedRouteId = route.id
                 connectedDisplayId = null
             }
-            refreshRoutes()
+            syncCastOutput()
         }
 
         override fun onRouteUnselected(
@@ -114,7 +121,7 @@ class CastDisplayController(
                 wantsCast = false
                 dismissPresentation()
             }
-            refreshRoutes()
+            syncCastOutput()
         }
     }
 
@@ -122,41 +129,46 @@ class CastDisplayController(
         override fun onSessionStarting(session: Session) = Unit
 
         override fun onSessionStarted(session: Session, sessionId: String) {
+            rememberCastSession(session)
             hasGoogleCastSession = true
-            publish()
+            syncCastOutput()
         }
 
         override fun onSessionStartFailed(session: Session, error: Int) {
+            rememberCastSession(null)
             hasGoogleCastSession = false
-            publish()
+            syncCastOutput()
         }
 
         override fun onSessionEnding(session: Session) = Unit
 
         override fun onSessionEnded(session: Session, error: Int) {
+            rememberCastSession(null)
             hasGoogleCastSession = false
             if (connectedRouteId != null && connectedDisplayId == null) {
                 wantsCast = false
                 connectedRouteId = null
             }
-            publish()
+            syncCastOutput()
         }
 
         override fun onSessionResuming(session: Session, sessionId: String) = Unit
 
         override fun onSessionResumed(session: Session, wasSuspended: Boolean) {
+            rememberCastSession(session)
             hasGoogleCastSession = true
-            publish()
+            syncCastOutput()
         }
 
         override fun onSessionResumeFailed(session: Session, error: Int) {
+            rememberCastSession(null)
             hasGoogleCastSession = false
-            publish()
+            syncCastOutput()
         }
 
         override fun onSessionSuspended(session: Session, reason: Int) {
             hasGoogleCastSession = false
-            publish()
+            syncCastOutput()
         }
     }
 
@@ -180,16 +192,17 @@ class CastDisplayController(
         mediaRouter.addCallback(selector, routeCallback, callbackFlags())
         castContext?.sessionManager?.let { manager ->
             manager.addSessionManagerListener(sessionListener, Session::class.java)
-            hasGoogleCastSession = manager.currentCastSession?.isConnected == true
+            activeCastSession = manager.currentCastSession
+            hasGoogleCastSession = activeCastSession?.isConnected == true
         }
         restoreSelection()
-        publish()
-        attachPresentation()
+        syncCastOutput()
     }
 
     fun stop() {
         if (!listening) return
         listening = false
+        mirror.stop()
         dismissPresentation()
         displayManager.unregisterDisplayListener(displayListener)
         mediaRouter.removeCallback(routeCallback)
@@ -222,8 +235,7 @@ class CastDisplayController(
 
             else -> return
         }
-        attachPresentation()
-        publish()
+        syncCastOutput()
     }
 
     fun disconnect() {
@@ -231,16 +243,55 @@ class CastDisplayController(
         wantsCast = false
         connectedRouteId = null
         connectedDisplayId = null
-        dismissPresentation()
         if (routeId != null && mediaRouter.selectedRoute.id == routeId) {
             mediaRouter.unselect(MediaRouter.UNSELECT_REASON_STOPPED)
+        }
+        syncCastOutput()
+    }
+
+    private fun rememberCastSession(session: Session?) {
+        activeCastSession = session as? CastSession
+    }
+
+    private fun isMirrorDisplayEvent(displayId: Int): Boolean {
+        return mirror.ignoreDisplayCallbacks || displayId == mirror.displayId
+    }
+
+    private fun syncCastOutput() {
+        if (!listening || !wantsCast) {
+            dismissPresentation()
+            mirror.stop()
+            publish()
+            return
+        }
+        val castSession = connectedCastSession()
+        if (castSession != null) {
+            // Cast TVs do not host a Presentation. Push the scoreboard as an image.
+            dismissPresentation()
+            mirror.start(castSession)
+            publish()
+            return
+        }
+        val display = resolveDisplay()
+        val mirrorId = mirror.displayId
+        if (display != null &&
+            display.isValid &&
+            display.displayId != Display.DEFAULT_DISPLAY &&
+            display.displayId != mirrorId
+        ) {
+            mirror.stop()
+            showPresentation(display)
+        } else {
+            dismissPresentation()
+            mirror.stop()
         }
         publish()
     }
 
-    private fun refreshRoutes() {
-        publish()
-        attachPresentation()
+    private fun connectedCastSession(): CastSession? {
+        val current = castContext?.sessionManager?.currentCastSession
+        if (current?.isConnected == true) return current
+        return activeCastSession?.takeIf { it.isConnected }
     }
 
     private fun restoreSelection() {
@@ -263,10 +314,7 @@ class CastDisplayController(
         return displayManager.getDisplay(displayId)
     }
 
-    private fun attachPresentation() {
-        if (!listening || !wantsCast) return
-        val display = resolveDisplay() ?: return
-        if (display.displayId == Display.DEFAULT_DISPLAY) return
+    private fun showPresentation(display: Display) {
         val current = presentation
         if (current != null && current.display.displayId == display.displayId && current.isShowing) {
             return
@@ -333,6 +381,7 @@ class CastDisplayController(
         val displays = displayManager
             .getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)
             .filter { it.displayId != Display.DEFAULT_DISPLAY }
+            .filter { mirror.displayId == null || it.displayId != mirror.displayId }
             .filter { it.displayId !in routeDisplayIds }
             .filter { it.name.trim().lowercase() !in routeNames }
             .map { display ->
@@ -378,7 +427,7 @@ class CastDisplayController(
     }
 }
 
-private class ScoreboardPresentation(
+internal class ScoreboardPresentation(
     private val host: ComponentActivity,
     display: Display,
     private val contentState: MutableState<(@Composable () -> Unit)?>

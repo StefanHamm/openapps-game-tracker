@@ -22,7 +22,8 @@ class Flip7Controller(
     companion object {
         const val GAME_ID = "flip7"
         const val DEFAULT_TARGET_SCORE = 200
-        /** One deck is meant for up to 18 players; larger groups use a second deck. */
+        /** Official box is 3 or more; one deck is meant for up to 18 players. */
+        const val MIN_PLAYERS = 3
         const val MAX_PLAYERS = 18
         const val FLIP_SEVEN_BONUS = 15
         const val FLIP_SEVEN_CARD_COUNT = 7

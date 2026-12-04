@@ -262,6 +262,12 @@ data class SushiGoMatch(
     val isFinalRound: Boolean
         get() = round >= totalRounds
 
+    val hasInProgressEntries: Boolean
+        get() = currentEntries.values.any { !it.isEmpty }
+
+    fun playersMissingRoundEntry(): List<SushiGoPlayer> =
+        players.filter { entryOf(it.id).isEmpty }
+
     fun entryOf(playerId: String): SushiGoRoundEntry =
         currentEntries[playerId] ?: SushiGoRoundEntry()
 

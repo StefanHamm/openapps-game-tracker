@@ -280,6 +280,13 @@ data class Flip7Match(
     val canGoToPreviousRound: Boolean
         get() = history.isNotEmpty()
 
+    val hasInProgressEntries: Boolean
+        get() = currentHands.values.any { !it.isEmpty }
+
+    /** Players whose hand is still blank. A bust counts as entered. */
+    fun playersMissingRoundEntry(): List<Flip7Player> =
+        players.filter { handOf(it.id).isEmpty }
+
     fun handOf(playerId: String): Flip7PlayerHand =
         currentHands[playerId] ?: Flip7PlayerHand()
 

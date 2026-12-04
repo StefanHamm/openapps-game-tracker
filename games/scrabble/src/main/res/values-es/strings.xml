@@ -73,4 +73,10 @@
     <string name="scrabble_history_empty">Registra una palabra, pase o cambio para iniciar.</string>
     <string name="scrabble_tv_recent_plays">Últimas jugadas</string>
     <string name="scrabble_tv_final">Final</string>
+    <string name="scrabble_midround_title">Ronda sin terminar</string>
+    <string name="scrabble_midround_body">Estos jugadores no han jugado en esta ronda: %1$s.</string>
+    <string name="scrabble_midround_confirm">Terminar igualmente</string>
+    <string name="scrabble_blank_racks_title">Fichas sobrantes sin anotar</string>
+    <string name="scrabble_blank_racks_body">Estos jugadores no tienen fichas sobrantes anotadas: %1$s. Terminar las cuenta como 0.</string>
+    <string name="scrabble_blank_racks_confirm">Terminar igualmente</string>
 </resources>

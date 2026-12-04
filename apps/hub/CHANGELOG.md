@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.2.0] - 2026-12-05
+
+- Ship SpyNet mission-star scoring. The game overview starts empty: add games from search, and hold one to remove it. The home screen is now Score Night, with a warmer game-night icon.
+
 ## [0.1.1] - 2026-12-04
 
 - Complete Material 3 Expressive UI upgrade across Hub and modules

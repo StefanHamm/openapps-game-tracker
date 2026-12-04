@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:flipseven`. Updated by `bumpVersion`.
 
+## [0.1.2] - 2026-12-05
+
+- Show the Flip 7 icon without the dark launcher background
+
 ## [0.1.1] - 2026-12-04
 
 - Ship Material 3 Expressive UI upgrade across Flip 7 and shared modules

@@ -26,9 +26,9 @@ object ScrabblePlugin : GameTrackerPlugin {
         accentColorHex = 0xFFD97706,
         version = BuildConfig.TRACKER_VERSION,
         defaultTargetScore = null,
+        minPlayers = ScrabbleController.MIN_PLAYERS,
         maxPlayers = ScrabbleController.MAX_PLAYERS,
         lowestScoreWins = false,
-        launcherBackgroundRes = R.drawable.ic_scrabble_launcher_background,
         launcherForegroundRes = R.drawable.ic_scrabble_launcher_foreground
     )
 

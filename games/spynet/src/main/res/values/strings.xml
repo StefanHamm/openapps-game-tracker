@@ -1,8 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spynet_game_title">SpyNet</string>
-    <string name="spynet_tagline">Covert mission score tracker</string>
+    <string name="spynet_tagline">Mission-star score tracker</string>
     <string name="spynet_launcher_title">SpyNet</string>
-    <string name="spynet_launcher_subtitle">Track round intel and total score</string>
+    <string name="spynet_launcher_subtitle">End-of-game stars and funding tiebreak</string>
     <string name="spynet_all_games">All Games</string>
+    <string name="spynet_roster">2–4 players</string>
+    <string name="spynet_player_count">SpyNet is played with 2–4 players. This group has %1$d.</string>
+    <string name="spynet_rules">Each star on a mission is 1 point. A mission with a condition scores only if that condition is met at the end. The agency with the most stars wins. Funding cards do not score; if the stars are tied, the side with more funding cards wins. A remaining tie is a shared win.</string>
+    <string name="spynet_mode_solo">Everyone for themselves</string>
+    <string name="spynet_mode_teams">Two teams of two</string>
+    <string name="spynet_solo_hint">Each player scores only their own missions.</string>
+    <string name="spynet_teams_hint">Partners add their missions together.</string>
+    <string name="spynet_plays_with">%1$s plays with</string>
+    <string name="spynet_other_team">Other team: %1$s and %2$s</string>
+    <string name="spynet_standings">Agencies</string>
+    <string name="spynet_pair">%1$s &amp; %2$s</string>
+    <string name="spynet_with_partner">With %1$s</string>
+    <string name="spynet_team_total">Team total %1$d</string>
+    <string name="spynet_play_hint">Tap a conditional mission once its end condition is met. Funding cards never add points.</string>
+    <string name="spynet_no_missions">No missions yet</string>
+    <string name="spynet_condition">Condition</string>
+    <string name="spynet_add_star">%1$d★</string>
+    <string name="spynet_mission_stars">%1$d★</string>
+    <string name="spynet_mission_pending">%1$d★ ?</string>
+    <string name="spynet_mission_met">%1$d★ ✓</string>
+    <string name="spynet_remove_mission">Remove mission</string>
+    <string name="spynet_funding_help">Tiebreak only</string>
+    <string name="spynet_funding_cap">All 10 funding cards are already in play</string>
+    <string name="spynet_funding_decides">Funding cards break the tie</string>
+    <string name="spynet_shared_lead">Shared win</string>
+
+    <plurals name="spynet_star_count">
+        <item quantity="one">%d star</item>
+        <item quantity="other">%d stars</item>
+    </plurals>
+    <plurals name="spynet_funding_count">
+        <item quantity="one">%d funding card</item>
+        <item quantity="other">%d funding cards</item>
+    </plurals>
+    <plurals name="spynet_pending_stars">
+        <item quantity="one">%d star waiting on a condition</item>
+        <item quantity="other">%d stars waiting on a condition</item>
+    </plurals>
 </resources>

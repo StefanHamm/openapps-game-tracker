@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.scoredeck.core.game.GameDescriptor
 import com.scoredeck.core.model.AppLanguage
 import com.scoredeck.core.model.AppTab
 import com.scoredeck.core.model.ComponentVersion
@@ -55,6 +56,7 @@ fun ScoreDeckShell(
     onRestoreGroup: (String) -> Unit = {},
     onForgetDeletedGroup: (String) -> Unit = {},
     onPlayWithGroup: (PlayerGroup) -> Unit,
+    playGame: GameDescriptor? = null,
     onSelectThemeMode: (ThemeMode) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
     onSelectLanguage: (AppLanguage) -> Unit,
@@ -66,7 +68,6 @@ fun ScoreDeckShell(
     onSetBigScreenPreview: (Boolean) -> Unit,
     tvContent: @Composable () -> Unit,
     brandIcon: ImageVector = Icons.Rounded.Style,
-    @DrawableRes brandLauncherBackgroundRes: Int? = null,
     @DrawableRes brandLauncherForegroundRes: Int? = null,
     showLocalSync: Boolean = false,
     isLocalSyncActive: Boolean = false,
@@ -105,7 +106,6 @@ fun ScoreDeckShell(
                 isCasting = coreState.isCasting,
                 onCastClick = { showCastSheet = true },
                 brandIcon = brandIcon,
-                brandLauncherBackgroundRes = brandLauncherBackgroundRes,
                 brandLauncherForegroundRes = brandLauncherForegroundRes,
                 showLocalSync = showLocalSync,
                 isLocalSyncActive = isLocalSyncActive,
@@ -137,7 +137,8 @@ fun ScoreDeckShell(
                             onPlayWithGroup = { group ->
                                 onPlayWithGroup(group)
                                 onSelectTab(AppTab.GAME)
-                            }
+                            },
+                            playGame = playGame
                         )
                     }
 

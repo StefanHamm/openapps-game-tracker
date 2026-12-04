@@ -73,6 +73,7 @@ fun PrimaryPillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    leading: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     containerColor: Color = MaterialTheme.colorScheme.primary,
     contentColor: Color = MaterialTheme.colorScheme.onPrimary,
@@ -92,7 +93,10 @@ fun PrimaryPillButton(
         ),
         contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = 8.dp)
     ) {
-        if (icon != null) {
+        if (leading != null) {
+            leading()
+            Spacer(modifier = Modifier.width(8.dp))
+        } else if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,

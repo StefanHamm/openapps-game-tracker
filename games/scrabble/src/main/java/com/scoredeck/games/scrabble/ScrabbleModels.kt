@@ -253,6 +253,16 @@ data class ScrabbleMatch(
             (turns.size / players.size) + 1
         }
 
+    /**
+     * Players with no turn in the open round. Empty when the round has not started
+     * or when every seat in the round has already been played.
+     */
+    fun playersMissingCurrentRound(): List<ScrabblePlayer> {
+        if (players.isEmpty() || turns.isEmpty() || turns.size % players.size == 0) return emptyList()
+        val played = turns.filter { it.roundNumber == currentRoundNumber }.map { it.playerId }.toSet()
+        return players.filter { it.id !in played }
+    }
+
     val canUndo: Boolean
         get() = phase != ScrabbleMatchPhase.PLAYING || turns.isNotEmpty()
 

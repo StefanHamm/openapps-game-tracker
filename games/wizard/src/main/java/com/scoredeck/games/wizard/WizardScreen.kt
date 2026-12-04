@@ -84,6 +84,7 @@ import com.scoredeck.core.ui.components.OutlinedPillButton
 import com.scoredeck.core.ui.components.PillSegmentedControl
 import com.scoredeck.core.ui.components.PlayerAvatarBadge
 import com.scoredeck.core.ui.components.PrimaryPillButton
+import com.scoredeck.core.ui.components.ScoreGuardDialog
 import com.scoredeck.core.ui.components.SelectablePillChip
 import com.scoredeck.core.ui.components.TonalPillButton
 
@@ -192,7 +193,8 @@ private fun WizardLauncherView(
                 ) {
                     MetaPillBadge(
                         text = stringResource(
-                            CoreR.string.game_max_players_badge,
+                            CoreR.string.game_player_range_badge,
+                            WizardController.MIN_PLAYERS,
                             WizardController.MAX_PLAYERS
                         )
                     )
@@ -418,6 +420,7 @@ private fun WizardLiveView(
     onOpenLocalSync: () -> Unit
 ) {
     var showEndConfirm by remember { mutableStateOf(false) }
+    var showDiscardRound by remember { mutableStateOf(false) }
     var historyExpanded by remember { mutableStateOf(false) }
     var expandedGridPlayerId by remember(match.round, match.phase) { mutableStateOf<String?>(null) }
 
@@ -673,7 +676,13 @@ private fun WizardLiveView(
                                 text = stringResource(CoreR.string.game_previous_round),
                                 icon = Icons.Rounded.FastRewind,
                                 enabled = match.canGoToPreviousRound,
-                                onClick = onPreviousRound,
+                                onClick = {
+                                    if (match.hasInProgressEntries) {
+                                        showDiscardRound = true
+                                    } else {
+                                        onPreviousRound()
+                                    }
+                                },
                                 height = 50.dp,
                                 horizontalPadding = 12.dp,
                                 modifier = Modifier.weight(1f)
@@ -977,6 +986,19 @@ private fun WizardLiveView(
                 }
             }
         }
+    }
+
+    if (showDiscardRound) {
+        ScoreGuardDialog(
+            title = stringResource(CoreR.string.game_discard_round_title),
+            body = stringResource(CoreR.string.game_discard_round_body),
+            confirmLabel = stringResource(CoreR.string.game_discard_round_confirm),
+            onConfirm = {
+                showDiscardRound = false
+                onPreviousRound()
+            },
+            onDismiss = { showDiscardRound = false }
+        )
     }
 
     if (showEndConfirm) {

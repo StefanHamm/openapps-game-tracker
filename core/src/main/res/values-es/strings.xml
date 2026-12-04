@@ -31,7 +31,7 @@
     <string name="game_start_button">Iniciar partida</string>
     <string name="game_round_label">Ronda %1$d</string>
     <string name="game_target_badge">Meta: %1$d</string>
-    <string name="game_max_players_badge">Máx. %1$d</string>
+    <string name="game_player_range_badge">%1$d–%2$d jugadores</string>
     <string name="game_lowest_wins">Gana el menor</string>
     <string name="game_highest_wins">Gana el mayor</string>
     <string name="game_previous_round">Anterior</string>
@@ -54,6 +54,15 @@
     <string name="game_custom_dialog_hint">Puntos (ej. 24 o -10)</string>
     <string name="game_end_confirm_title">¿Terminar la partida actual?</string>
     <string name="game_end_confirm_body">Esto cerrará la partida activa para que puedas iniciar una nueva o cambiar de grupo.</string>
+    <string name="game_incomplete_round_title">Faltan puntuaciones</string>
+    <string name="game_incomplete_round_body">Estos jugadores no tienen nada anotado en esta ronda: %1$s. Continuar les cuenta 0.</string>
+    <string name="game_incomplete_round_continue">Continuar de todos modos</string>
+    <string name="game_discard_round_title">¿Descartar esta ronda?</string>
+    <string name="game_discard_round_body">Se perderán los puntos ya anotados en esta ronda.</string>
+    <string name="game_discard_round_confirm">Volver</string>
+    <string name="game_incomplete_save_title">Faltan puntuaciones</string>
+    <string name="game_incomplete_save_body">Estos jugadores no tienen nada anotado: %1$s. ¿Guardar de todos modos y contarlos como 0?</string>
+    <string name="game_incomplete_save_confirm">Guardar de todos modos</string>
 
     <!-- Groups Screen -->
     <string name="groups_title">Grupos</string>
@@ -63,6 +72,7 @@
     <string name="groups_empty_subtitle">Agrega amigos o familia a un grupo para no volver a escribir sus nombres.</string>
     <string name="groups_player_count">%1$d jugadores</string>
     <string name="groups_play_button">Jugar</string>
+    <string name="groups_play_named">Jugar a %1$s</string>
     <string name="groups_edit_button">Editar</string>
     <string name="groups_delete_button">Eliminar</string>
     <string name="group_editor_create_title">Crear grupo</string>

@@ -333,4 +333,18 @@ class Flip7ControllerTest {
         assertTrue("flip7_double_trouble" in highlightIds)
         assertTrue("flip7_modifier_magnet" in highlightIds)
     }
+
+    @Test
+    fun `a blank hand is missing and a bust counts as entered`() {
+        val controller = Flip7Controller()
+        controller.startMatch(sampleGroup, targetScore = 200)
+        val open = controller.match.value!!
+        assertEquals(listOf("Alex", "Maya"), open.playersMissingRoundEntry().map { it.name })
+        assertFalse(open.hasInProgressEntries)
+
+        controller.toggleBust("p1")
+        val afterBust = controller.match.value!!
+        assertEquals(listOf("Maya"), afterBust.playersMissingRoundEntry().map { it.name })
+        assertTrue(afterBust.hasInProgressEntries)
+    }
 }

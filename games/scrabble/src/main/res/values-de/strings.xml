@@ -73,4 +73,10 @@
     <string name="scrabble_history_empty">Trage ein Wort, Passen oder Tauschen ein.</string>
     <string name="scrabble_tv_recent_plays">Letzte Züge</string>
     <string name="scrabble_tv_final">Endstand</string>
+    <string name="scrabble_midround_title">Runde nicht fertig</string>
+    <string name="scrabble_midround_body">Diese Spieler sind in dieser Runde noch nicht am Zug gewesen: %1$s.</string>
+    <string name="scrabble_midround_confirm">Spiel trotzdem beenden</string>
+    <string name="scrabble_blank_racks_title">Reststeine fehlen</string>
+    <string name="scrabble_blank_racks_body">Für diese Spieler sind keine Reststeine eingetragen: %1$s. Beenden zählt sie als 0.</string>
+    <string name="scrabble_blank_racks_confirm">Trotzdem beenden</string>
 </resources>

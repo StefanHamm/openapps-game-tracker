@@ -1,8 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spynet_game_title">SpyNet</string>
-    <string name="spynet_tagline">Punktezähler für Geheimmissionen</string>
+    <string name="spynet_tagline">Punktezähler für Operationen</string>
     <string name="spynet_launcher_title">SpyNet</string>
-    <string name="spynet_launcher_subtitle">Rundenpunkte und Gesamtscore erfassen</string>
+    <string name="spynet_launcher_subtitle">Sterne am Spielende, Finanzierung nur bei Gleichstand</string>
     <string name="spynet_all_games">Alle Spiele</string>
+    <string name="spynet_roster">2–4 Spieler</string>
+    <string name="spynet_player_count">SpyNet wird mit 2–4 Spielern gespielt. Diese Gruppe hat %1$d.</string>
+    <string name="spynet_rules">Jeder Stern auf einer Operation zählt 1 Punkt. Eine Operation mit Bedingung zählt nur, wenn die Bedingung am Ende erfüllt ist. Die Agentur mit den meisten Sternen gewinnt. Finanzierungskarten geben keine Punkte; bei gleichem Sternestand gewinnt, wer mehr davon angehängt hat. Bleibt es gleich, ist der Sieg geteilt.</string>
+    <string name="spynet_mode_solo">Jeder für sich</string>
+    <string name="spynet_mode_teams">Zwei Teams</string>
+    <string name="spynet_solo_hint">Jeder zählt nur die eigenen Operationen.</string>
+    <string name="spynet_teams_hint">Beide Partner zählen ihre Operationen zusammen.</string>
+    <string name="spynet_plays_with">%1$s spielt mit</string>
+    <string name="spynet_other_team">Anderes Team: %1$s und %2$s</string>
+    <string name="spynet_standings">Agenturen</string>
+    <string name="spynet_pair">%1$s und %2$s</string>
+    <string name="spynet_with_partner">Mit %1$s</string>
+    <string name="spynet_team_total">Teamwert %1$d</string>
+    <string name="spynet_play_hint">Tippe eine Operation mit Bedingung an, sobald die Bedingung erfüllt ist. Finanzierungskarten geben keine Punkte.</string>
+    <string name="spynet_no_missions">Noch keine Operationen</string>
+    <string name="spynet_condition">Bedingung</string>
+    <string name="spynet_add_star">%1$d★</string>
+    <string name="spynet_mission_stars">%1$d★</string>
+    <string name="spynet_mission_pending">%1$d★ ?</string>
+    <string name="spynet_mission_met">%1$d★ ✓</string>
+    <string name="spynet_remove_mission">Operation entfernen</string>
+    <string name="spynet_funding_help">Nur bei Gleichstand</string>
+    <string name="spynet_funding_cap">Alle 10 Finanzierungskarten liegen bereits</string>
+    <string name="spynet_funding_decides">Finanzierung entscheidet den Gleichstand</string>
+    <string name="spynet_shared_lead">Geteilter Sieg</string>
+
+    <plurals name="spynet_star_count">
+        <item quantity="one">%d Stern</item>
+        <item quantity="other">%d Sterne</item>
+    </plurals>
+    <plurals name="spynet_funding_count">
+        <item quantity="one">%d Finanzierungskarte</item>
+        <item quantity="other">%d Finanzierungskarten</item>
+    </plurals>
+    <plurals name="spynet_pending_stars">
+        <item quantity="one">%d Stern wartet auf die Bedingung</item>
+        <item quantity="other">%d Sterne warten auf die Bedingung</item>
+    </plurals>
 </resources>

@@ -18,6 +18,7 @@ import androidx.lifecycle.viewModelScope
 import com.scoredeck.core.BaseScoreDeckActivity
 import com.scoredeck.core.R as CoreR
 import com.scoredeck.core.game.GameController
+import com.scoredeck.core.game.GameDescriptor
 import com.scoredeck.core.game.GameTrackerPlugin
 import com.scoredeck.core.model.AppTab
 import com.scoredeck.core.model.CastScoreboardState
@@ -187,16 +188,28 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
         }
     }
 
+    /** Last game this app should offer from Groups when none is open. Hub overrides this. */
+    protected open fun lastPlayedGameId(): String? = null
+
+    @Composable
+    protected open fun rememberLastPlayedGameId(): String? = null
+
+    @Composable
+    override fun rememberGroupPlayGame(): GameDescriptor? {
+        val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
+        val lastPlayedId = rememberLastPlayedGameId()
+        val gameId = GroupPlayTarget.resolve(
+            selectedGameId = selectedId,
+            lastPlayedGameId = lastPlayedId,
+            pluginIds = gamePlugins.map { it.descriptor.id }
+        )
+        return gamePlugins.firstOrNull { it.descriptor.id == gameId }?.descriptor
+    }
+
     @Composable
     override fun rememberBrandIcon(): ImageVector {
         val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
         return currentPlugin(selectedId)?.descriptor?.icon ?: brandIcon
-    }
-
-    @Composable
-    override fun rememberBrandLauncherBackgroundRes(): Int? {
-        val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
-        return currentPlugin(selectedId)?.descriptor?.launcherBackgroundRes
     }
 
     @Composable
@@ -306,11 +319,13 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
     }
 
     override fun onPlayWithGroup(group: PlayerGroup) {
-        val selectedId = sessionViewModel.selectedGameId.value
-            ?: gamePlugins.firstOrNull()?.descriptor?.id
-            ?: return
-        sessionViewModel.selectGame(selectedId)
-        sessionViewModel.controllerFor(selectedId)?.startMatch(group)
+        val gameId = GroupPlayTarget.resolve(
+            selectedGameId = sessionViewModel.selectedGameId.value,
+            lastPlayedGameId = lastPlayedGameId(),
+            pluginIds = gamePlugins.map { it.descriptor.id }
+        ) ?: return
+        sessionViewModel.selectGame(gameId)
+        sessionViewModel.controllerFor(gameId)?.startMatch(group)
     }
 
     /**

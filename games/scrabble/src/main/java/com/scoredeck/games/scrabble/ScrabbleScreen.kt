@@ -86,6 +86,7 @@ import com.scoredeck.core.ui.components.OutlinedPillButton
 import com.scoredeck.core.ui.components.PillSegmentedControl
 import com.scoredeck.core.ui.components.PlayerAvatarBadge
 import com.scoredeck.core.ui.components.PrimaryPillButton
+import com.scoredeck.core.ui.components.ScoreGuardDialog
 import com.scoredeck.core.ui.components.SelectablePillChip
 import com.scoredeck.core.ui.components.TonalPillButton
 import java.util.Locale
@@ -215,7 +216,8 @@ private fun ScrabbleLauncherView(
                 ) {
                     MetaPillBadge(
                         text = stringResource(
-                            CoreR.string.game_max_players_badge,
+                            CoreR.string.game_player_range_badge,
+                            ScrabbleController.MIN_PLAYERS,
                             ScrabbleController.MAX_PLAYERS
                         )
                     )
@@ -409,7 +411,15 @@ private fun ScrabbleLiveView(
     onOpenLocalSync: () -> Unit
 ) {
     var showEndConfirm by remember { mutableStateOf(false) }
+    var showMidRoundEnd by remember { mutableStateOf(false) }
     var historyExpanded by remember { mutableStateOf(false) }
+    val requestEndGame = {
+        if (match.playersMissingCurrentRound().isNotEmpty()) {
+            showMidRoundEnd = true
+        } else {
+            onOpenEndGameRacks()
+        }
+    }
 
     val canEdit = syncState.canEditScores
     val leaders = remember(match.turns, match.finalRackAdjustment) { match.leaderIds() }
@@ -571,7 +581,7 @@ private fun ScrabbleLiveView(
                     if (match.phase == ScrabbleMatchPhase.PLAYING && match.consecutiveScorelessTurns >= 2) {
                         val isStalemate = match.isStalemateReached
                         Surface(
-                            onClick = { if (isStalemate && canEdit) onOpenEndGameRacks() },
+                            onClick = { if (isStalemate && canEdit) requestEndGame() },
                             enabled = isStalemate && canEdit,
                             shape = CircleShape,
                             color = if (isStalemate) {
@@ -619,7 +629,7 @@ private fun ScrabbleLiveView(
                                     text = stringResource(R.string.scrabble_tally_racks),
                                     icon = Icons.Rounded.Flag,
                                     enabled = match.turns.isNotEmpty(),
-                                    onClick = onOpenEndGameRacks,
+                                    onClick = requestEndGame,
                                     height = 46.dp,
                                     horizontalPadding = 12.dp,
                                     modifier = Modifier.weight(1.25f)
@@ -942,6 +952,20 @@ private fun ScrabbleLiveView(
                 }
             }
         }
+    }
+
+    if (showMidRoundEnd) {
+        val names = match.playersMissingCurrentRound().joinToString(", ") { it.name }
+        ScoreGuardDialog(
+            title = stringResource(R.string.scrabble_midround_title),
+            body = stringResource(R.string.scrabble_midround_body, names),
+            confirmLabel = stringResource(R.string.scrabble_midround_confirm),
+            onConfirm = {
+                showMidRoundEnd = false
+                onOpenEndGameRacks()
+            },
+            onDismiss = { showMidRoundEnd = false }
+        )
     }
 
     if (showEndConfirm) {
@@ -1545,6 +1569,7 @@ private fun ScrabbleEndGameRacksCard(
     onCancel: () -> Unit,
     onFinalize: () -> Unit
 ) {
+    var showBlankRacks by remember { mutableStateOf(false) }
     val rawInputs = remember(match.players) {
         mutableStateMapOf<String, String>().apply {
             match.players.forEach { p ->
@@ -1682,11 +1707,35 @@ private fun ScrabbleEndGameRacksCard(
                 PrimaryPillButton(
                     text = stringResource(R.string.scrabble_finalize_match),
                     icon = Icons.Rounded.CheckCircle,
-                    onClick = onFinalize,
+                    onClick = {
+                        val missing = match.players.any { player ->
+                            player.id != match.rackDraftWentOutPlayerId &&
+                                rawInputs[player.id].isNullOrBlank()
+                        }
+                        if (missing) showBlankRacks = true else onFinalize()
+                    },
                     modifier = Modifier.weight(1.35f)
                 )
             }
         }
+    }
+
+    if (showBlankRacks) {
+        val names = match.players
+            .filter { player ->
+                player.id != match.rackDraftWentOutPlayerId && rawInputs[player.id].isNullOrBlank()
+            }
+            .joinToString(", ") { it.name }
+        ScoreGuardDialog(
+            title = stringResource(R.string.scrabble_blank_racks_title),
+            body = stringResource(R.string.scrabble_blank_racks_body, names),
+            confirmLabel = stringResource(R.string.scrabble_blank_racks_confirm),
+            onConfirm = {
+                showBlankRacks = false
+                onFinalize()
+            },
+            onDismiss = { showBlankRacks = false }
+        )
     }
 }
 

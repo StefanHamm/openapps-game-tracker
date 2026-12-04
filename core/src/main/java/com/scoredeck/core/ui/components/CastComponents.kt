@@ -54,7 +54,6 @@ fun ScoreDeckTopBar(
     onCastClick: () -> Unit,
     modifier: Modifier = Modifier,
     brandIcon: ImageVector = Icons.Rounded.Style,
-    @DrawableRes brandLauncherBackgroundRes: Int? = null,
     @DrawableRes brandLauncherForegroundRes: Int? = null,
     showLocalSync: Boolean = false,
     isLocalSyncActive: Boolean = false,
@@ -112,9 +111,8 @@ fun ScoreDeckTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            if (brandLauncherBackgroundRes != null && brandLauncherForegroundRes != null) {
+            if (brandLauncherForegroundRes != null) {
                 GameAppIcon(
-                    backgroundRes = brandLauncherBackgroundRes,
                     foregroundRes = brandLauncherForegroundRes,
                     modifier = Modifier.size(40.dp),
                     contentDescription = appTitle

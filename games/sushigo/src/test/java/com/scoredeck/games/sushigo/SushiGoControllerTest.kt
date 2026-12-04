@@ -280,4 +280,18 @@ class SushiGoControllerTest {
         )
         assertEquals(2, host.match.value?.round)
     }
+
+    @Test
+    fun `an empty round entry is missing until a card is entered`() {
+        val controller = SushiGoController()
+        controller.startMatch(twoPlayerGroup)
+        val open = controller.match.value!!
+        assertEquals(listOf("Alex", "Maya"), open.playersMissingRoundEntry().map { it.name })
+        assertFalse(open.hasInProgressEntries)
+
+        controller.adjustCard("p1", SushiGoCardType.TEMPURA, 1)
+        val scored = controller.match.value!!
+        assertEquals(listOf("Maya"), scored.playersMissingRoundEntry().map { it.name })
+        assertTrue(scored.hasInProgressEntries)
+    }
 }

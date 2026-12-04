@@ -69,8 +69,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.scoredeck.core.R
+import com.scoredeck.core.game.GameDescriptor
 import com.scoredeck.core.model.Player
 import com.scoredeck.core.model.PlayerGroup
+import com.scoredeck.core.ui.components.GameMark
 import com.scoredeck.core.ui.components.OutlinedPillButton
 import com.scoredeck.core.ui.components.PlayerAvatarBadge
 import com.scoredeck.core.ui.components.PrimaryPillButton
@@ -88,6 +90,7 @@ fun GroupsScreen(
     onRestoreGroup: (String) -> Unit = {},
     onForgetDeletedGroup: (String) -> Unit = {},
     onPlayWithGroup: (PlayerGroup) -> Unit,
+    playGame: GameDescriptor? = null,
     modifier: Modifier = Modifier
 ) {
     var showEditorSheet by remember { mutableStateOf(false) }
@@ -179,6 +182,7 @@ fun GroupsScreen(
             items(groups, key = { it.id }) { group ->
                 GroupCard(
                     group = group,
+                    playGame = playGame,
                     onPlay = { onPlayWithGroup(group) },
                     onEdit = {
                         editingGroup = group
@@ -257,13 +261,34 @@ fun GroupsScreen(
     }
 }
 
+@Composable
+private fun GroupPlayIcon(
+    game: GameDescriptor,
+    contentDescription: String?
+) {
+    Box(
+        modifier = Modifier
+            .size(28.dp)
+            .clip(CircleShape)
+            .background(Color.White),
+        contentAlignment = Alignment.Center
+    ) {
+        GameMark(
+            descriptor = game,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(24.dp)
+        )
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun GroupCard(
     group: PlayerGroup,
     onPlay: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    playGame: GameDescriptor? = null
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -348,9 +373,20 @@ private fun GroupCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val playName = playGame?.let { game ->
+                    stringResource(R.string.groups_play_named, stringResource(game.titleRes))
+                }
                 PrimaryPillButton(
                     text = stringResource(R.string.groups_play_button),
-                    icon = Icons.Rounded.PlayArrow,
+                    icon = if (playGame == null) Icons.Rounded.PlayArrow else null,
+                    leading = playGame?.let { game ->
+                        {
+                            GroupPlayIcon(
+                                game = game,
+                                contentDescription = playName
+                            )
+                        }
+                    },
                     onClick = onPlay,
                     horizontalPadding = 16.dp,
                     modifier = Modifier.weight(1f)

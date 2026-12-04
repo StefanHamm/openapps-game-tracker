@@ -31,7 +31,7 @@
     <string name="game_start_button">Démarrer la partie</string>
     <string name="game_round_label">Manche %1$d</string>
     <string name="game_target_badge">Objectif : %1$d</string>
-    <string name="game_max_players_badge">%1$d max</string>
+    <string name="game_player_range_badge">%1$d–%2$d joueurs</string>
     <string name="game_lowest_wins">Plus bas gagne</string>
     <string name="game_highest_wins">Plus haut gagne</string>
     <string name="game_previous_round">Précédente</string>
@@ -54,6 +54,15 @@
     <string name="game_custom_dialog_hint">Points (ex. 24 ou -10)</string>
     <string name="game_end_confirm_title">Terminer la partie en cours ?</string>
     <string name="game_end_confirm_body">Cela fermera la partie active pour en lancer une nouvelle ou changer de groupe.</string>
+    <string name="game_incomplete_round_title">Scores incomplets</string>
+    <string name="game_incomplete_round_body">Ces joueurs n’ont encore rien saisi pour cette manche : %1$s. Continuer les compte à 0.</string>
+    <string name="game_incomplete_round_continue">Continuer quand même</string>
+    <string name="game_discard_round_title">Abandonner cette manche ?</string>
+    <string name="game_discard_round_body">Les points déjà saisis pour cette manche seront perdus.</string>
+    <string name="game_discard_round_confirm">Revenir</string>
+    <string name="game_incomplete_save_title">Scores incomplets</string>
+    <string name="game_incomplete_save_body">Ces joueurs n’ont encore rien saisi : %1$s. Enregistrer quand même et les compter à 0 ?</string>
+    <string name="game_incomplete_save_confirm">Enregistrer quand même</string>
 
     <!-- Groups Screen -->
     <string name="groups_title">Groupes</string>
@@ -63,6 +72,7 @@
     <string name="groups_empty_subtitle">Ajoutez vos amis ou votre famille dans un groupe pour ne plus ressaisir les prénoms.</string>
     <string name="groups_player_count">%1$d joueurs</string>
     <string name="groups_play_button">Jouer</string>
+    <string name="groups_play_named">Jouer à %1$s</string>
     <string name="groups_edit_button">Modifier</string>
     <string name="groups_delete_button">Supprimer</string>
     <string name="group_editor_create_title">Créer un groupe</string>

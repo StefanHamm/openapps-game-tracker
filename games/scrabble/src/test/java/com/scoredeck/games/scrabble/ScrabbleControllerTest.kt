@@ -285,6 +285,23 @@ class ScrabbleControllerTest {
     }
 
     @Test
+    fun `a partial round names the players who have not taken a turn`() {
+        val controller = ScrabbleController()
+        controller.startMatch(threePlayerGroup)
+        assertTrue(controller.match.value!!.playersMissingCurrentRound().isEmpty())
+
+        controller.recordPlay("p1", 12, "CAT")
+        assertEquals(
+            listOf("Maya", "Liam"),
+            controller.match.value!!.playersMissingCurrentRound().map { it.name }
+        )
+
+        controller.recordPlay("p2", 8, "DOG")
+        controller.recordPlay("p3", 10, "HAT")
+        assertTrue(controller.match.value!!.playersMissingCurrentRound().isEmpty())
+    }
+
+    @Test
     fun `plugin descriptor exposes tracked BuildConfig version`() {
         val semVer = Regex("""^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$""")
         assertEquals(BuildConfig.TRACKER_VERSION, ScrabblePlugin.descriptor.version)
