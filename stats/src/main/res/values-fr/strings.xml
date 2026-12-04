@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Main Stats Screen -->
+    <string name="stats_title">Statistiques</string>
+    <string name="stats_matches_badge">%1$d parties</string>
+    <string name="stats_tab_overview">Aperçu</string>
+    <string name="stats_tab_players">Joueurs</string>
+    <string name="stats_tab_history">Historique</string>
+    <string name="stats_all_games">Tous les jeux</string>
+    <string name="stats_all_players">Tous les joueurs</string>
+    <string name="stats_clear_all">Effacer l’historique</string>
+    <string name="stats_clear_all_title">Effacer tout l’historique ?</string>
+    <string name="stats_clear_all_body">Les %1$d parties enregistrées et leurs statistiques seront définitivement supprimées. Vos groupes et paramètres restent intacts.</string>
+
+    <!-- Empty States -->
+    <string name="stats_empty_title">Aucune statistique</string>
+    <string name="stats_empty_subtitle">Terminez et enregistrez une partie dans n’importe quel jeu pour débloquer les graphiques, récompenses et classements.</string>
+    <string name="stats_empty_go_play">Aller à Partie</string>
+    <string name="stats_no_matching_games">Aucune partie correspondante</string>
+    <string name="stats_no_matching_players">Aucun joueur trouvé</string>
+
+    <!-- Live Match Pulse Banner -->
+    <string name="stats_live_badge">DIRECT</string>
+    <string name="stats_live_banner_title">Stats en direct</string>
+    <string name="stats_live_banner_subtitle">%1$s • %2$s • Manche %3$d</string>
+    <string name="stats_live_inspect">Voir</string>
+
+    <!-- Overview KPIs & Sections -->
+    <string name="stats_kpi_games">Parties</string>
+    <string name="stats_kpi_rounds">Manches totales</string>
+    <string name="stats_kpi_avg_rounds">Moy. %1$.1f / partie</string>
+    <string name="stats_kpi_players">%1$d joueurs</string>
+    <string name="stats_kpi_high_score">Meilleur score</string>
+    <string name="stats_kpi_best_round">Meilleure manche</string>
+    <string name="stats_kpi_record_sub">%1$s • %2$s</string>
+    <string name="stats_section_wins_chart">Classement des victoires</string>
+    <string name="stats_section_games_breakdown">Par jeu</string>
+    <string name="stats_section_recent_matches">Parties récentes</string>
+    <string name="stats_wins_count">%1$d V</string>
+    <string name="stats_win_rate_pct">%1$d%%</string>
+    <string name="stats_game_breakdown_meta">%1$d parties • %2$d manches • moy. %3$d</string>
+    <string name="stats_game_top_winner">Top : %1$s (%2$d V)</string>
+
+    <!-- Players Tab & Profile -->
+    <string name="stats_search_players">Rechercher un joueur</string>
+    <string name="stats_sort_wins">Victoires</string>
+    <string name="stats_sort_win_rate">Taux</string>
+    <string name="stats_sort_games">Parties</string>
+    <string name="stats_sort_best">Record</string>
+    <string name="stats_sort_name">Nom</string>
+    <string name="stats_player_games_short">%1$d parties</string>
+    <string name="stats_player_wins_short">%1$d victoires</string>
+    <string name="stats_player_avg_short">Moy. %1$d</string>
+    <string name="stats_player_best_short">Max %1$d</string>
+    <string name="stats_profile_streak">Série : %1$d</string>
+    <string name="stats_profile_best_streak">Meilleure série</string>
+    <string name="stats_profile_podiums">Top 3</string>
+    <string name="stats_profile_avg_round">Moy. / Manche</string>
+    <string name="stats_profile_score_trend">Tendance des scores</string>
+    <string name="stats_profile_by_game">Par jeu</string>
+    <string name="stats_profile_recent_games">Historique des parties</string>
+    <string name="stats_form_win">V</string>
+    <string name="stats_form_loss">D</string>
+
+    <!-- Match Detail Sheet -->
+    <string name="stats_match_live_title">Analyse en direct</string>
+    <string name="stats_match_summary_title">Résumé de la partie</string>
+    <string name="stats_match_winner_single">Vainqueur : %1$s</string>
+    <string name="stats_match_winner_tie">Ex æquo : %1$s</string>
+    <string name="stats_match_leader_live">En tête : %1$s</string>
+    <string name="stats_match_rounds_count">%1$d manches</string>
+    <string name="stats_match_lead_changes">%1$d changements de tête</string>
+    <string name="stats_chart_title">Progression des scores</string>
+    <string name="stats_chart_tap_hint">Touchez un joueur pour isoler sa courbe</string>
+    <string name="stats_chart_goal_label">Objectif %1$d</string>
+    <string name="stats_highlights_title">Faits marquants</string>
+    <string name="stats_breakdown_title">Détail des scores</string>
+    <string name="stats_breakdown_by_players">Par joueur</string>
+    <string name="stats_breakdown_by_rounds">Par manche</string>
+    <string name="stats_round_short">M%1$d</string>
+    <string name="stats_player_round_meta">Moy. %1$.1f • Max %2$s</string>
+    <string name="stats_delete_match">Supprimer</string>
+    <string name="stats_delete_match_title">Supprimer cette partie ?</string>
+    <string name="stats_delete_match_body">Cette partie sera retirée de l’historique et les statistiques seront recalculées.</string>
+
+    <!-- Universal Match Highlights -->
+    <string name="stats_hl_best_round_title">Meilleure manche</string>
+    <string name="stats_hl_best_round_detail">%1$s à la manche %2$d</string>
+    <string name="stats_hl_comeback_title">Remontada</string>
+    <string name="stats_hl_comeback_detail">%1$d pts de retard après M%2$d</string>
+    <string name="stats_hl_start_to_finish_title">De bout en bout</string>
+    <string name="stats_hl_start_to_finish_detail">En tête sur les %1$d manches</string>
+    <string name="stats_hl_close_call_title">De justesse</string>
+    <string name="stats_hl_close_call_detail">Gagné par %1$d pts</string>
+    <string name="stats_hl_thriller_title">Suspense</string>
+    <string name="stats_hl_thriller_detail">Changement de tête %1$d fois</string>
+    <string name="stats_hl_rocket_title">Fusée</string>
+    <string name="stats_hl_rocket_detail">Rang %1$d → %2$d à la manche %3$d</string>
+    <string name="stats_hl_strong_finish_title">Sprint final</string>
+    <string name="stats_hl_strong_finish_detail">+%1$d à la dernière manche</string>
+    <string name="stats_hl_hot_streak_title">En feu</string>
+    <string name="stats_hl_hot_streak_detail">%1$d manches de suite avec points</string>
+    <string name="stats_hl_metronome_title">Métronome</string>
+    <string name="stats_hl_metronome_detail">Manches entre %1$d et %2$d</string>
+</resources>

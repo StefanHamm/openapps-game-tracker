@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_sheet_title">Lokaler Mehrspieler</string>
+    <string name="sync_host_button">Hosten</string>
+    <string name="sync_join_button">Beitreten</string>
+    <string name="sync_host_start_match_hint">Starte ein Spiel zum Hosten.</string>
+    <string name="sync_scanning_hint">Suche…</string>
+    <string name="sync_hosting_active_title">Hosting aktiv</string>
+    <string name="sync_peers_count">%1$d verbunden</string>
+    <string name="sync_waiting_for_peers">Warte auf Mitspieler…</string>
+    <string name="sync_allow_guest_edits_title">Gäste dürfen bearbeiten</string>
+    <string name="sync_stop_hosting">Hosting beenden</string>
+    <string name="sync_unsupported_game">Anderes Spiel</string>
+    <string name="sync_connecting_to">Verbinde mit %1$s…</string>
+    <string name="sync_connected_to">Synchronisiert mit %1$s</string>
+    <string name="sync_leave_game">Verlassen</string>
+    <string name="sync_mode_collab">Gemeinsam</string>
+    <string name="sync_mode_view_only">Nur Ansicht</string>
+</resources>

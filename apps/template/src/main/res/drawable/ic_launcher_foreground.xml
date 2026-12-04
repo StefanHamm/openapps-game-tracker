@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Back tilted card -->
+    <path
+        android:fillColor="#A5B4FC"
+        android:pathData="M34,30 L62,24 C65.3,23.3 68.5,25.4 69.2,28.7 L76.8,64.7 C77.5,68 75.4,71.2 72.1,71.9 L44.1,77.9 C40.8,78.6 37.6,76.5 36.9,73.2 L29.3,37.2 C28.6,33.9 30.7,30.7 34,30 Z" />
+    <!-- Front crisp card -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,28 L68,28 C71.3,28 74,30.7 74,34 L74,74 C74,77.3 71.3,80 68,80 L40,80 C36.7,80 34,77.3 34,74 L34,34 C34,30.7 36.7,28 40,28 Z" />
+    <!-- Number 7 / diamond accent on card -->
+    <path
+        android:fillColor="#4F46E5"
+        android:pathData="M46,42 L62,42 L62,46.5 L53,66 L48,66 L56.8,46.8 L46,46.8 Z" />
+    <!-- Emerald pip dot -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M62,64 A4,4 0 1,1 54,64 A4,4 0 1,1 62,64 Z" />
+</vector>

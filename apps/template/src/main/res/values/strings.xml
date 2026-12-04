@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ScoreDeck Template</string>
+    <string name="app_tagline">Starter Game Tracker</string>
+    <string name="template_game_name">Template Match</string>
+    <string name="template_launcher_title">Start a Template Match</string>
+    <string name="template_launcher_subtitle">Minimal reference app built on `:core`. Copy this or mount a `:games:*` plugin to launch a new game.</string>
+    <string name="template_version">ScoreDeck Template • v%1$s (%2$d)</string>
+</resources>

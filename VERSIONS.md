@@ -1,0 +1,101 @@
+# ScoreDeck Versions
+
+Single-source-of-truth version tracker for every **Android app module** (`:apps:*`), **reusable game tracker** (`:games:*`), and **shared platform module** (`:core`, `:sync`).
+
+> Machine-readable source of truth: [`versions.properties`](versions.properties)  
+> Gradle automation: [`gradle/versioning.gradle.kts`](gradle/versioning.gradle.kts)
+
+## Current Versions
+
+<!-- VERSIONS_TABLE_START -->
+| Module | Type | Version | Code | Release Tag |
+| :--- | :--- | :--- | :--- | :--- |
+| `:apps:flipseven` | App | `0.1.0` | 1 | `flipseven/v0.1.0` |
+| `:apps:hub` | App | `0.1.0` | 1 | `hub/v0.1.0` |
+| `:apps:template` | App | `0.1.0` | 1 | `template/v0.1.0` |
+| `:games:flipseven` | Tracker | `0.1.0` | — | `games/flipseven/v0.1.0` |
+| `:core` | Platform | `0.1.0` | — | `core/v0.1.0` |
+| `:stats` | Platform | `0.1.0` | — | `stats/v0.1.0` |
+| `:sync` | Platform | `0.1.0` | — | `sync/v0.1.0` |
+<!-- VERSIONS_TABLE_END -->
+
+## Managing Versions
+
+```bash
+# View all tracked module & tracker versions
+./gradlew printVersions
+
+# Validate versions.properties coverage, SemVer syntax, and VERSIONS.md sync
+./gradlew checkVersions
+
+# Bump an app module (increments SemVer + versionCode, updates versions.properties & VERSIONS.md)
+./gradlew bumpVersion -Pmodule=apps/hub -Ppart=patch -Pnote="Describe change"
+
+# Bump a game tracker (updates BuildConfig.TRACKER_VERSION, GameDescriptor.version & VERSIONS.md)
+./gradlew bumpVersion -Pmodule=games/flipseven -Ppart=minor -Pnote="Describe change"
+
+# Set an explicit version
+./gradlew bumpVersion -Pmodule=apps/flipseven -PsetVersion=1.0.0 -Pnote="Initial Play Store release"
+
+# Re-sync the Current Versions table after manual edits to versions.properties
+./gradlew syncVersionsDoc
+
+# Show which modules changed since their last version bump
+./gradlew versionImpact
+
+# Fail the build when a shipping change still needs a bump (useful in CI)
+./gradlew versionImpact -PfailOnPending=true
+```
+
+On Windows, use `gradlew.bat` and single quotes around the note: `-Pnote='Describe change'`.
+
+## When to bump
+
+Bump a module when its shipped artifact changes. `versionImpact` compares each module with the last commit that changed its `versionName`.
+
+| Status | Action | What to do |
+| :--- | :--- | :--- |
+| `CHANGED` | `BUMP` | The module's own shipping files changed. Pick a SemVer part. |
+| `DEPENDENCY` / `BUILD_CONFIG` | `BUMP` on apps, `REVIEW` on libraries | Apps need a bump so `versionCode` increases. Libraries stay put unless their own API or behavior changed. |
+| `BUMPED` | `COMMIT` | This working tree already bumped the module. Do not bump it again. |
+| `NEW` | `NONE` | No committed baseline yet. Keep the version already in `versions.properties`. |
+| `CLEAN` | `NONE` | Nothing shipped since the last bump. |
+
+Tests (`src/test`, `src/androidTest`) and markdown do not require a bump on their own.
+
+### SemVer part
+
+- **patch** — bugfix, copy, visual tweak, translation, or a refactor that keeps the same behavior. Also the right part for an app whose only change is a dependency or shared Gradle config.
+- **minor** — new feature or API that existing callers can ignore.
+- **major** — breaking plugin contract, incompatible sync protocol, or saved match data older apps cannot read.
+
+While versions are still `0.x.y`, use the same three levels. Do not jump to `1.0.0` unless you mean that milestone.
+
+Run `bumpVersion` once per affected module, libraries and trackers before the apps that ship them. A second call in the same uncommitted change set recomputes from the committed version and replaces the pending bump, including its history line and (for apps) `versionCode`. Pass `-Pstack=true` only when you intentionally want two releases before the next commit.
+
+New modules start at `0.1.0` (`versionCode=1` for apps). Add those keys by hand, then run `syncVersionsDoc`. After that, change versions only through `bumpVersion`.
+
+Agents working in this repo follow [`.cursor/rules/module-versioning.mdc`](.cursor/rules/module-versioning.mdc) and the `bump-module-version` skill: they run `versionImpact` after shipping changes and bump without waiting to be asked.
+
+## Version History
+
+### `:apps:hub`
+- **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck All-in-One Hub app release with Game Picker, Flip 7 tracker, and local multiplayer sync.
+
+### `:apps:flipseven`
+- **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
+
+### `:apps:template`
+- **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck starter template app release.
+
+### `:games:flipseven`
+- **2026-12-04** — `v0.1.0`: Initial Flip 7 reusable game tracker (`Flip7Plugin`, card scoring rules, and sync codec).
+
+### `:core`
+- **2026-12-04** — `v0.1.0`: Initial ScoreDeck Core module (Pill UI, themes, i18n, Groups, Settings, Cast, and `GameTrackerPlugin` contract).
+
+### `:stats`
+- **2026-12-04** — `v0.1.0`: Initial cross-app Score Stats module (match history persistence, score progression line charts, wins distribution chart, player profiles, and auto-computed + game-specific match highlights).
+
+### `:sync`
+- **2026-12-04** — `v0.1.0`: Initial Local Sync module (Google Nearby Connections Bluetooth/WLAN co-op protocol and UI sheet).

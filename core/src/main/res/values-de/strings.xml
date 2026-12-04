@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_groups">Gruppen</string>
+    <string name="nav_game">Spiel</string>
+    <string name="nav_live_game">Live</string>
+    <string name="nav_stats">Statistik</string>
+    <string name="nav_settings">Einstellungen</string>
+
+    <!-- Cast Top Bar & Sheet -->
+    <string name="cast_button">Casten</string>
+    <string name="cast_active">Aktiv</string>
+    <string name="cast_sheet_title">Auf Bildschirm übertragen</string>
+    <string name="cast_sheet_subtitle">Live-Punkte auf einen Fernseher oder Monitor übertragen.</string>
+    <string name="cast_external_displays">Erkannte Displays</string>
+    <string name="cast_no_displays">Noch kein kabelloses oder externes Display verbunden.</string>
+    <string name="cast_connect_display">Hierhin casten</string>
+    <string name="cast_disconnect">Übertragung stoppen</string>
+    <string name="cast_open_system">Android-Cast-Einstellungen öffnen</string>
+    <string name="cast_preview_tv">Großbild-Vorschau öffnen</string>
+    <string name="cast_close_preview">Großbild beenden</string>
+    <string name="cast_tv_waiting">Starte ein Spiel, um Live-Punkte anzuzeigen</string>
+    <string name="cast_settings_unavailable">System-Cast-Einstellungen sind auf diesem Gerät nicht verfügbar.</string>
+
+    <!-- Shared Game Labels -->
+    <string name="game_choose_group">Gruppe wählen</string>
+    <string name="game_no_groups_hint">Erstelle zuerst eine Gruppe im Tab „Gruppen“, um loszulegen.</string>
+    <string name="game_go_to_groups">Gruppe erstellen</string>
+    <string name="game_target_score">Zielpunktzahl</string>
+    <string name="game_target_none">Unbegrenzt</string>
+    <string name="game_start_button">Spiel starten</string>
+    <string name="game_round_label">Runde %1$d</string>
+    <string name="game_target_badge">Ziel: %1$d</string>
+    <string name="game_lowest_wins">Wenigste gewinnt</string>
+    <string name="game_highest_wins">Höchste gewinnt</string>
+    <string name="game_previous_round">Runde zurück</string>
+    <string name="game_next_round">Nächste Runde</string>
+    <string name="game_undo">Rückgängig</string>
+    <string name="game_end">Beenden</string>
+    <string name="game_finish_save">Abschließen</string>
+    <string name="game_save_and_end">Speichern &amp; Ende</string>
+    <string name="game_discard">Verwerfen</string>
+    <string name="game_live_stats">Live-Statistik</string>
+    <string name="game_reset_scores">Revanche</string>
+    <string name="game_custom_points">Eigener Wert</string>
+    <string name="game_round_delta">Diese Runde: %1$s</string>
+    <string name="game_leader_badge">Führend</string>
+    <string name="game_winner_title">%1$s gewinnt!</string>
+    <string name="game_winner_subtitle">Zielpunktzahl von %1$d in Runde %2$d erreicht.</string>
+    <string name="game_history_title">Rundenverlauf</string>
+    <string name="game_history_empty">Schließe eine Runde ab, um den Verlauf zu speichern.</string>
+    <string name="game_custom_dialog_title">Punkte für %1$s anpassen</string>
+    <string name="game_custom_dialog_hint">Punkte (z. B. 24 oder -10)</string>
+    <string name="game_end_confirm_title">Aktuelles Spiel beenden?</string>
+    <string name="game_end_confirm_body">Dadurch wird das laufende Spiel beendet, damit du ein neues starten oder die Gruppe wechseln kannst.</string>
+
+    <!-- Groups Screen -->
+    <string name="groups_title">Gruppen</string>
+    <string name="groups_subtitle">Gespeicherte Spielrunden</string>
+    <string name="groups_new_button">Neu</string>
+    <string name="groups_empty_title">Noch keine Gruppen</string>
+    <string name="groups_empty_subtitle">Füge Freunde oder Familie zu einer Gruppe hinzu, um Namen nicht jedes Mal neu einzugeben.</string>
+    <string name="groups_player_count">%1$d Spieler</string>
+    <string name="groups_play_button">Spielen</string>
+    <string name="groups_edit_button">Bearbeiten</string>
+    <string name="groups_delete_button">Löschen</string>
+    <string name="group_editor_create_title">Gruppe erstellen</string>
+    <string name="group_editor_edit_title">Gruppe bearbeiten</string>
+    <string name="group_name_label">Gruppenname</string>
+    <string name="group_name_placeholder">z. B. Freitags-Kartenrunde</string>
+    <string name="group_color_label">Akzentfarbe</string>
+    <string name="group_players_label">Spieler (%1$d)</string>
+    <string name="group_add_player_hint">Spielername hinzufügen</string>
+    <string name="group_add_player_button">Hinzufügen</string>
+    <string name="group_save_button">Gruppe speichern</string>
+    <string name="group_min_players_hint">Füge mindestens 2 Spieler hinzu, um die Gruppe zu speichern.</string>
+    <string name="group_delete_confirm_title">%1$s löschen?</string>
+    <string name="group_delete_confirm_body">Die Gruppe wird aus deiner gespeicherten Liste entfernt.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_subtitle">Design, Sprache und Standard-Spieleinstellungen anpassen.</string>
+    <string name="settings_appearance_section">Erscheinungsbild</string>
+    <string name="settings_theme_label">Designmodus</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="settings_dynamic_color">Material You</string>
+    <string name="settings_dynamic_color_desc">Farben vom Hintergrundbild</string>
+    <string name="settings_language_section">Sprache</string>
+    <string name="settings_language_desc">App-Sprache sofort wechseln.</string>
+    <string name="lang_system">System</string>
+    <string name="lang_en">English</string>
+    <string name="lang_de">Deutsch</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_fr">Français</string>
+    <string name="settings_gameplay_section">Spielablauf</string>
+    <string name="settings_keep_screen_on">Bildschirm aktiv</string>
+    <string name="settings_keep_screen_on_desc">Bleibt im Spiel an</string>
+    <string name="settings_cast_section">Display &amp; Cast</string>
+    <string name="settings_cast_action">Cast öffnen</string>
+    <string name="settings_feedback_section">Feedback</string>
+    <string name="settings_feedback_desc">Fehler gefunden oder eine Idee? Schreib uns eine E-Mail.</string>
+    <string name="settings_feedback_action">Feedback geben</string>
+    <string name="settings_feedback_subject">%1$s Feedback (%2$s)</string>
+    <string name="settings_feedback_unavailable">Keine E-Mail-App auf diesem Gerät gefunden.</string>
+    <string name="settings_about_section">Über</string>
+    <string name="settings_about_trackers">Tracker</string>
+    <string name="settings_about_modules">Module</string>
+    <string name="settings_module_core">ScoreDeck Core</string>
+    <string name="settings_module_stats">Spielstatistik</string>
+    <string name="settings_module_sync">Lokal-Sync</string>
+
+    <!-- Local Sync (Top Bar & Shared Banners) -->
+    <string name="sync_button">Lokal</string>
+    <string name="sync_button_active">Verbunden</string>
+    <string name="sync_banner_hosting">Live-Host • %1$d verbunden</string>
+    <string name="sync_banner_collab">Synchronisiert mit %1$s • Gemeinsam</string>
+    <string name="sync_banner_view_only">Synchronisiert mit %1$s • Nur Ansicht</string>
+    <string name="sync_banner_manage">Verwalten</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_confirm">Bestätigen</string>
+    <string name="action_apply">Übernehmen</string>
+    <string name="action_close">Schließen</string>
+</resources>

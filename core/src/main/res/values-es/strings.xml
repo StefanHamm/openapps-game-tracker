@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_groups">Grupos</string>
+    <string name="nav_game">Partida</string>
+    <string name="nav_live_game">En vivo</string>
+    <string name="nav_stats">Estadísticas</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Cast Top Bar & Sheet -->
+    <string name="cast_button">Enviar</string>
+    <string name="cast_active">Transmitiendo</string>
+    <string name="cast_sheet_title">Transmitir a pantalla</string>
+    <string name="cast_sheet_subtitle">Muestra los puntajes en vivo en un TV o pantalla externa.</string>
+    <string name="cast_external_displays">Pantallas detectadas</string>
+    <string name="cast_no_displays">Aún no hay ninguna pantalla externa o inalámbrica conectada.</string>
+    <string name="cast_connect_display">Transmitir aquí</string>
+    <string name="cast_disconnect">Detener transmisión</string>
+    <string name="cast_open_system">Abrir ajustes de transmisión</string>
+    <string name="cast_preview_tv">Vista previa en pantalla grande</string>
+    <string name="cast_close_preview">Salir de pantalla grande</string>
+    <string name="cast_tv_waiting">Inicia una partida para ver los puntajes en vivo</string>
+    <string name="cast_settings_unavailable">Los ajustes de transmisión no están disponibles en este dispositivo.</string>
+
+    <!-- Shared Game Labels -->
+    <string name="game_choose_group">Elegir grupo</string>
+    <string name="game_no_groups_hint">Crea primero un grupo en la pestaña Grupos para empezar.</string>
+    <string name="game_go_to_groups">Crear grupo</string>
+    <string name="game_target_score">Puntaje objetivo</string>
+    <string name="game_target_none">Ilimitado</string>
+    <string name="game_start_button">Iniciar partida</string>
+    <string name="game_round_label">Ronda %1$d</string>
+    <string name="game_target_badge">Meta: %1$d</string>
+    <string name="game_lowest_wins">Gana el menor</string>
+    <string name="game_highest_wins">Gana el mayor</string>
+    <string name="game_previous_round">Anterior</string>
+    <string name="game_next_round">Siguiente ronda</string>
+    <string name="game_undo">Deshacer</string>
+    <string name="game_end">Terminar</string>
+    <string name="game_finish_save">Finalizar y guardar</string>
+    <string name="game_save_and_end">Guardar y salir</string>
+    <string name="game_discard">Descartar</string>
+    <string name="game_live_stats">Estadísticas</string>
+    <string name="game_reset_scores">Revancha</string>
+    <string name="game_custom_points">Manual</string>
+    <string name="game_round_delta">Esta ronda: %1$s</string>
+    <string name="game_leader_badge">Líder</string>
+    <string name="game_winner_title">¡%1$s gana!</string>
+    <string name="game_winner_subtitle">Meta de %1$d alcanzada en la ronda %2$d.</string>
+    <string name="game_history_title">Historial de rondas</string>
+    <string name="game_history_empty">Completa una ronda para guardar el historial.</string>
+    <string name="game_custom_dialog_title">Ajustar puntaje de %1$s</string>
+    <string name="game_custom_dialog_hint">Puntos (ej. 24 o -10)</string>
+    <string name="game_end_confirm_title">¿Terminar la partida actual?</string>
+    <string name="game_end_confirm_body">Esto cerrará la partida activa para que puedas iniciar una nueva o cambiar de grupo.</string>
+
+    <!-- Groups Screen -->
+    <string name="groups_title">Grupos</string>
+    <string name="groups_subtitle">Grupos guardados</string>
+    <string name="groups_new_button">Nuevo</string>
+    <string name="groups_empty_title">Aún no hay grupos</string>
+    <string name="groups_empty_subtitle">Agrega amigos o familia a un grupo para no volver a escribir sus nombres.</string>
+    <string name="groups_player_count">%1$d jugadores</string>
+    <string name="groups_play_button">Jugar</string>
+    <string name="groups_edit_button">Editar</string>
+    <string name="groups_delete_button">Eliminar</string>
+    <string name="group_editor_create_title">Crear grupo</string>
+    <string name="group_editor_edit_title">Editar grupo</string>
+    <string name="group_name_label">Nombre del grupo</string>
+    <string name="group_name_placeholder">ej. Noche de Cartas</string>
+    <string name="group_color_label">Color de acento</string>
+    <string name="group_players_label">Jugadores (%1$d)</string>
+    <string name="group_add_player_hint">Añadir nombre</string>
+    <string name="group_add_player_button">Añadir</string>
+    <string name="group_save_button">Guardar grupo</string>
+    <string name="group_min_players_hint">Añade al menos 2 jugadores para guardar este grupo.</string>
+    <string name="group_delete_confirm_title">¿Eliminar %1$s?</string>
+    <string name="group_delete_confirm_body">Esto eliminará el grupo de tu lista guardada.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_subtitle">Personaliza el tema, el idioma y las opciones de juego.</string>
+    <string name="settings_appearance_section">Apariencia</string>
+    <string name="settings_theme_label">Modo de tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="settings_dynamic_color">Material You</string>
+    <string name="settings_dynamic_color_desc">Colores del fondo</string>
+    <string name="settings_language_section">Idioma</string>
+    <string name="settings_language_desc">Cambia el idioma al instante.</string>
+    <string name="lang_system">Sistema</string>
+    <string name="lang_en">English</string>
+    <string name="lang_de">Deutsch</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_fr">Français</string>
+    <string name="settings_gameplay_section">Juego</string>
+    <string name="settings_keep_screen_on">Pantalla activa</string>
+    <string name="settings_keep_screen_on_desc">No apagar durante el juego</string>
+    <string name="settings_cast_section">Pantalla y Cast</string>
+    <string name="settings_cast_action">Controles Cast</string>
+    <string name="settings_feedback_section">Comentarios</string>
+    <string name="settings_feedback_desc">¿Encontraste un error o tienes una idea? Envíanos un correo.</string>
+    <string name="settings_feedback_action">Enviar comentarios</string>
+    <string name="settings_feedback_subject">Comentarios de %1$s (%2$s)</string>
+    <string name="settings_feedback_unavailable">No se encontró ninguna app de correo en este dispositivo.</string>
+    <string name="settings_about_section">Acerca de</string>
+    <string name="settings_about_trackers">Rastreadores</string>
+    <string name="settings_about_modules">Módulos</string>
+    <string name="settings_module_core">ScoreDeck Core</string>
+    <string name="settings_module_stats">Estadísticas</string>
+    <string name="settings_module_sync">Sync local</string>
+
+    <!-- Local Sync (Top Bar & Shared Banners) -->
+    <string name="sync_button">Local</string>
+    <string name="sync_button_active">En línea</string>
+    <string name="sync_banner_hosting">Anfitrión • %1$d conectados</string>
+    <string name="sync_banner_collab">Sincronizado con %1$s • Colaborativo</string>
+    <string name="sync_banner_view_only">Sincronizado con %1$s • Solo lectura</string>
+    <string name="sync_banner_manage">Gestionar</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="action_close">Cerrar</string>
+</resources>

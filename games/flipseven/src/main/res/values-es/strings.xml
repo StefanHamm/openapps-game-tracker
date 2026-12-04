@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flip7_game_title">Flip 7</string>
+    <string name="flip7_tagline">Contador de cartas</string>
+    <string name="flip7_launcher_title">Flip 7</string>
+    <string name="flip7_launcher_subtitle">Primero a 200 puntos</string>
+    <string name="flip7_deck_section">Mazo y expansión</string>
+    <string name="flip7_mode_classic">Clásico</string>
+    <string name="flip7_mode_vengeance">Vengeance</string>
+    <string name="flip7_mode_combined">Combinado</string>
+    <string name="flip7_mode_classic_desc">Números 0–12 con modificadores ×2 y de +2 a +10.</string>
+    <string name="flip7_mode_vengeance_desc">Números 0–13, 13 de suerte, penalización del 0, ÷2 y de -2 a -10.</string>
+    <string name="flip7_mode_combined_desc">Números 0–13, 13 de suerte, penalización del 0 y modificadores + y −.</string>
+    <string name="flip7_brutal_mode">Modo brutal</string>
+    <string name="flip7_brutal_mode_desc">Puntos negativos, modificadores en Bust y ataque Flip 7 -15</string>
+    <string name="flip7_brutal_badge">Brutal</string>
+    <string name="flip7_number_cards">Cartas numéricas</string>
+    <string name="flip7_modifiers">Modificadores</string>
+    <string name="flip7_positive_modifiers">Modificadores positivos</string>
+    <string name="flip7_negative_modifiers">Modificadores Vengeance</string>
+    <string name="flip7_lucky_13">13 Suerte</string>
+    <string name="flip7_unlucky_7">7 Mala suerte</string>
+    <string name="flip7_bonus_badge">Flip 7 +15</string>
+    <string name="flip7_brutal_attack_label">Bono Flip 7</string>
+    <string name="flip7_brutal_self_bonus">+15 Propio</string>
+    <string name="flip7_brutal_attack_chip">-15 %1$s</string>
+    <string name="flip7_brutal_attack_status">Flip 7 → -15 %1$s</string>
+    <string name="flip7_incoming_penalty_chip">-%1$d Flip 7</string>
+    <string name="flip7_zero_penalty_label">Cero • %1$s</string>
+    <string name="flip7_bust_button">Bust</string>
+    <string name="flip7_busted_label">Bust • 0</string>
+    <string name="flip7_busted_brutal_label">Bust • %1$s</string>
+    <string name="flip7_clear_hand">Limpiar</string>
+    <string name="flip7_tap_to_pick">Elegir cartas</string>
+    <string name="flip7_pick_cards">Toca las cartas</string>
+    <string name="flip7_join_nearby">Unirse</string>
+    <string name="flip7_all_games">Juegos</string>
+</resources>

@@ -1,0 +1,26 @@
+---
+description: Bump ScoreDeck module versions after shipping changes
+alwaysApply: true
+---
+
+# Module version bumps
+
+When you change shipping code, bump each affected module before you finish. Decide yourself. Do not ask first. Versions live in `versions.properties` and `VERSIONS.md`. Change them only with Gradle.
+
+Skip this when the edit is test-only or markdown-only, when you are adding a module at its initial `0.1.0`, or when the user said not to bump.
+
+After the code change, run `versionImpact` (`gradlew.bat` on Windows, `./gradlew` elsewhere). Then:
+
+- `BUMP` + `CHANGED`: bump that module. `patch` = fix or same behavior, `minor` = backward-compatible feature, `major` = breaking plugin contract, sync protocol, or saved data. If you are unsure between patch and minor, use patch.
+- `BUMP` + `DEPENDENCY` or `BUILD_CONFIG`: app modules only, always `patch`.
+- `REVIEW`: do not bump.
+- `COMMIT`: already bumped in this working tree. Do not bump again. A later `bumpVersion` replaces that pending bump.
+- `NEW` or `CLEAN`: do not bump.
+
+```bash
+gradlew bumpVersion -Pmodule=apps/hub -Ppart=patch -Pnote='Why this shipped'
+```
+
+Keys: `apps/hub`, `apps/flipseven`, `apps/template`, `games/flipseven`, `core`, `stats`, `sync`. Bump libraries and trackers before the apps that ship them. Then run `checkVersions`. Do not pass `-Pstack=true`, and do not create git tags or commits unless asked.
+
+Follow `.cursor/skills/bump-module-version/SKILL.md` for the full rubric. Mention each bump in the final summary.

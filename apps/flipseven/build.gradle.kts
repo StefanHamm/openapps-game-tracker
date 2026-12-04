@@ -1,0 +1,57 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+}
+
+val moduleVersionName: String by extra
+val appVersionCode: Int by extra
+
+android {
+    namespace = "com.scoredeck.flipseven"
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
+
+    defaultConfig {
+        applicationId = "com.scoredeck.flipseven"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = appVersionCode
+        versionName = moduleVersionName
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    androidResources {
+        generateLocaleConfig = false
+    }
+}
+
+dependencies {
+    implementation(project(":core"))
+    implementation(project(":sync"))
+    implementation(project(":games:flipseven"))
+    testImplementation(libs.junit)
+}
