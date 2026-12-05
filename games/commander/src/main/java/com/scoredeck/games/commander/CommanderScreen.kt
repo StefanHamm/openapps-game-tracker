@@ -1,8 +1,5 @@
 package com.scoredeck.games.commander
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1171,11 +1168,7 @@ private fun CommanderSeatPanel(
                                     .fillMaxWidth(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                AnimatedVisibility(
-                                    visible = pendingDelta != 0,
-                                    enter = fadeIn(),
-                                    exit = fadeOut()
-                                ) {
+                                if (pendingDelta != 0) {
                                     Text(
                                         text = if (pendingDelta > 0) "+$pendingDelta" else "$pendingDelta",
                                         style = MaterialTheme.typography.labelLarge,

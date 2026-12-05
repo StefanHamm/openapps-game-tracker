@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:commander`. Updated by `bumpVersion`.
 
+## [0.1.3] - 2026-12-05
+
+- Life totals stay put, and -1 and +1 are real buttons
+
 ## [0.1.2] - 2026-12-05
 
 - Rearrange player order from the shared menu and save seating order to the group on game start

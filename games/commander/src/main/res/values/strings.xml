@@ -12,23 +12,24 @@
     <string name="commander_seating_title">Tabletop Seating</string>
     <string name="commander_seating_hint">Lay the phone flat on the board. Tap two seats to swap positions.</string>
     <string name="commander_shuffle_seats">Shuffle</string>
-    <string name="commander_layout_label">4-Player Facing</string>
-    <string name="commander_layout_side">Sides (90°)</string>
-    <string name="commander_layout_face">Across (180°)</string>
+    <string name="commander_layout_label">Facing</string>
+    <string name="commander_layout_side">Sides</string>
+    <string name="commander_layout_face">Across</string>
     <string name="commander_link_cmdr_life">Commander damage reduces life</string>
+    <string name="commander_link_life_short">− Life</string>
     <string name="commander_link_cmdr_life_desc">Automatically deduct life when adding commander combat damage.</string>
 
     <!-- Live Tabletop -->
     <string name="commander_turn_short">T%1$d</string>
     <string name="commander_turn_label">Turn %1$d</string>
     <string name="commander_next_turn">Next Turn</string>
-    <string name="commander_counters_button">Cmdr &amp; Counters</string>
+    <string name="commander_counters_button">Counters</string>
     <string name="commander_tax_short">+%1$d Tax</string>
     <string name="commander_first_badge">1st</string>
     <string name="commander_monarch">Monarch</string>
     <string name="commander_initiative">Initiative</string>
     <string name="commander_poison">Poison</string>
-    <string name="commander_tax">Commander Tax</string>
+    <string name="commander_tax">Tax</string>
     <string name="commander_casts_label">%1$d casts</string>
     <string name="commander_ko">KO</string>
     <string name="commander_ko_life">0 Life</string>
@@ -39,21 +40,21 @@
 
     <!-- Player Inspector Sheet -->
     <string name="commander_select_player">Select Player</string>
-    <string name="commander_life_section">Life Total</string>
-    <string name="commander_damage_section">Commander Damage Taken</string>
+    <string name="commander_life_section">Life</string>
+    <string name="commander_damage_section">Commander Damage</string>
     <string name="commander_damage_from">From %1$s</string>
     <string name="commander_damage_progress">%1$d / %2$d</string>
-    <string name="commander_counters_section">Counters &amp; Status</string>
-    <string name="commander_concede">Concede / KO</string>
+    <string name="commander_counters_section">Status</string>
+    <string name="commander_concede">Concede</string>
     <string name="commander_revive">Revive</string>
-    <string name="commander_swap_seat">Swap Seat With</string>
+    <string name="commander_swap_seat">Swap with</string>
 
     <!-- Center Hub & Dice -->
     <string name="commander_hub_title">Table Controls</string>
-    <string name="commander_fullscreen_enter">Fullscreen Flat Mode</string>
-    <string name="commander_fullscreen_exit">Exit Fullscreen</string>
-    <string name="commander_dice_section">Dice &amp; Starting Player</string>
-    <string name="commander_roll_first">Pick First Player</string>
+    <string name="commander_fullscreen_enter">Fullscreen</string>
+    <string name="commander_fullscreen_exit">Exit</string>
+    <string name="commander_dice_section">Dice</string>
+    <string name="commander_roll_first">First player</string>
     <string name="commander_first_player_result">%1$s goes first!</string>
     <string name="commander_roll_d20">D20</string>
     <string name="commander_roll_d6">D6</string>

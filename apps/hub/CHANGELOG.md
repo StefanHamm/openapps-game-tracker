@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.4.3] - 2026-12-05
+
+- Commander life totals stay put, and -1 and +1 are real buttons
+
 ## [0.4.2] - 2026-12-05
 
 - Show the dice game under its local name: Yahtzee, Yams, or Generala
