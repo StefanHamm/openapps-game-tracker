@@ -23,16 +23,17 @@ internal class DlnaCastClient(
         Thread(r, "ScoreDeckDlna").apply { isDaemon = true }
     }
     private val running = AtomicBoolean(false)
-    private val frameListener: (Int) -> Unit = { version -> schedulePush(version) }
+    private val pushLock = Any()
+    private val frameListener: (Int) -> Unit = { version -> schedulePush(version, force = false) }
 
     @Volatile
     private var targetControlUrl: String? = null
     @Volatile
     private var targetHost: String? = null
-    @Volatile
     private var pushInFlight = false
-    @Volatile
     private var pendingVersion = 0
+    private var lastPushedVersion = 0
+    private var pushRetries = 0
     @Volatile
     private var connected = false
 
@@ -53,17 +54,23 @@ internal class DlnaCastClient(
         notifyState(connected = false, connecting = true)
         streamHost.addFrameListener(frameListener)
         if (streamHost.hasFrame) {
-            schedulePush(streamHost.currentVersion)
+            schedulePush(streamHost.currentVersion, force = true)
         }
     }
 
     fun stop() {
         val prevControl = targetControlUrl
         val wasRunning = running.getAndSet(false)
+        mainHandler.removeCallbacksAndMessages(null)
         streamHost.removeFrameListener(frameListener)
         targetControlUrl = null
         targetHost = null
-        pendingVersion = 0
+        synchronized(pushLock) {
+            pendingVersion = 0
+            lastPushedVersion = 0
+            pushRetries = 0
+            pushInFlight = false
+        }
         val wasConnected = connected
         connected = false
         if (wasRunning && wasConnected && prevControl != null) {
@@ -76,32 +83,67 @@ internal class DlnaCastClient(
         }
     }
 
-    private fun schedulePush(version: Int) {
-        if (!running.get()) return
-        if (pushInFlight) {
-            pendingVersion = version
-            return
-        }
-        pushInFlight = true
-        executor.execute {
-            try {
-                pushFrame(version)
-            } finally {
-                pushInFlight = false
-                val next = pendingVersion
-                if (next > version && running.get()) {
-                    pendingVersion = 0
-                    schedulePush(next)
+    private fun schedulePush(version: Int, force: Boolean = false) {
+        if (!running.get() || version <= 0) return
+        synchronized(pushLock) {
+            if (!force && version == lastPushedVersion && !pushInFlight) return
+            if (pushInFlight) {
+                if (version > pendingVersion || force) {
+                    pendingVersion = maxOf(pendingVersion, version)
                 }
+                return
+            }
+            pushInFlight = true
+            if (version > lastPushedVersion) {
+                pushRetries = 0
+            }
+        }
+        executor.execute {
+            val ok = try {
+                pushFrame(version)
+            } catch (_: Exception) {
+                false
+            }
+            var nextToPush = 0
+            var retryDelayMs = -1L
+            synchronized(pushLock) {
+                pushInFlight = false
+                if (ok) {
+                    lastPushedVersion = version
+                    pushRetries = 0
+                }
+                val queued = maxOf(pendingVersion, streamHost.currentVersion)
+                pendingVersion = 0
+                if (running.get()) {
+                    if (ok && queued > lastPushedVersion) {
+                        nextToPush = queued
+                    } else if (!ok && connected) {
+                        if (queued > version) {
+                            pushRetries = 0
+                            nextToPush = queued
+                        } else if (pushRetries < MAX_PUSH_RETRIES) {
+                            retryDelayMs = RETRY_BASE_MS shl pushRetries
+                            pushRetries += 1
+                        }
+                    }
+                }
+            }
+            if (nextToPush > 0) {
+                schedulePush(nextToPush, force = !ok)
+            } else if (retryDelayMs >= 0L) {
+                mainHandler.postDelayed({
+                    val latest = streamHost.currentVersion
+                    if (latest > 0) schedulePush(latest, force = true)
+                }, retryDelayMs)
             }
         }
     }
 
-    private fun pushFrame(version: Int) {
-        val controlUrl = targetControlUrl ?: return
-        val host = targetHost ?: return
+    private fun pushFrame(version: Int): Boolean {
+        val controlUrl = targetControlUrl ?: return false
+        val host = targetHost ?: return false
         val peer = runCatching { InetAddress.getByName(host) }.getOrNull()
-        val imageUrl = streamHost.imageUrl(peer = peer, version = version) ?: return
+        val imageUrl = streamHost.imageUrl(peer = peer, version = version) ?: return false
 
         var ok = sendSoap(
             controlUrl,
@@ -122,12 +164,15 @@ internal class DlnaCastClient(
                 Log.i(TAG, "Scoreboard is showing on DLNA TV ($host)")
                 notifyState(connected = true, connecting = false)
             }
-        } else if (!connected && running.get()) {
+            return true
+        }
+        if (!connected && running.get()) {
             Log.w(TAG, "DLNA TV ($host) rejected SetAVTransportURI")
             running.set(false)
             streamHost.removeFrameListener(frameListener)
             notifyState(connected = false, connecting = false)
         }
+        return false
     }
 
     private fun sendSoap(controlUrl: String, action: String, body: String): Boolean {
@@ -160,6 +205,8 @@ internal class DlnaCastClient(
 
     internal companion object {
         private const val TAG = "ScoreDeckDlna"
+        private const val RETRY_BASE_MS = 600L
+        private const val MAX_PUSH_RETRIES = 3
         const val SERVICE_TYPE = "urn:schemas-upnp-org:service:AVTransport:1"
 
         fun buildSetUriEnvelope(imageUrl: String, richMetadata: Boolean = true): String {
@@ -172,7 +219,7 @@ internal class DlnaCastClient(
                     append("<item id=\"scoredeck\" parentID=\"0\" restricted=\"1\">")
                     append("<dc:title>ScoreDeck</dc:title>")
                     append("<upnp:class>object.item.imageItem.photo</upnp:class>")
-                    append("<res protocolInfo=\"http-get:*:image/jpeg:DLNA.ORG_PN=JPEG_LRG;DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=00D00000000000000000000000000000\">")
+                    append("<res protocolInfo=\"http-get:*:image/jpeg:DLNA.ORG_PN=JPEG_LRG;DLNA.ORG_OP=00;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=00D00000000000000000000000000000\">")
                     append(escapedUrl)
                     append("</res>")
                     append("</item>")

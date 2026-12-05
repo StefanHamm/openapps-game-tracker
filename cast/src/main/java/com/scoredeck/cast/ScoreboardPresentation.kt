@@ -5,6 +5,9 @@ import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
 import android.view.Display
+import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.view.Window
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
@@ -302,6 +305,9 @@ class CastDisplayController(
             waitingTitle = waitingTitle
         )
         messageChannel.updatePayload(payload)
+        if (streamHost.isRunning) {
+            streamHost.notifyContentChanged(invalidateWindow = true)
+        }
     }
 
     fun openSheet() {
@@ -889,17 +895,29 @@ private const val GMS_PACKAGE_NAME = "com.google.android.gms"
 internal class ScoreboardPresentation(
     private val host: ComponentActivity,
     display: Display,
-    private val contentState: MutableState<(@Composable () -> Unit)?>
+    private val contentState: MutableState<(@Composable () -> Unit)?>,
+    private val onDrawCallback: (() -> Unit)? = null
 ) : android.app.Presentation(host, display) {
 
+    private var rootComposeView: ComposeView? = null
+    private val drawListener = ViewTreeObserver.OnDrawListener {
+        onDrawCallback?.invoke()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        requestWindowFeature(Window.FEATURE_NO_TITLE)
         super.onCreate(savedInstanceState)
         window?.setBackgroundDrawable(
             android.graphics.drawable.ColorDrawable(android.graphics.Color.parseColor("#0C1017"))
         )
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window?.decorView?.setPadding(0, 0, 0, 0)
 
         val composeView = ComposeView(context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
             setViewTreeLifecycleOwner(host)
             setViewTreeViewModelStoreOwner(host)
             setViewTreeSavedStateRegistryOwner(host)
@@ -915,8 +933,16 @@ internal class ScoreboardPresentation(
                 }
             }
         }
+        rootComposeView = composeView
         setContentView(composeView)
+        if (onDrawCallback != null) {
+            composeView.viewTreeObserver.addOnDrawListener(drawListener)
+        }
         window?.let { win ->
+            win.setLayout(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT
+            )
             WindowCompat.setDecorFitsSystemWindows(win, false)
             WindowInsetsControllerCompat(win, win.decorView).apply {
                 systemBarsBehavior =
@@ -924,5 +950,16 @@ internal class ScoreboardPresentation(
                 hide(WindowInsetsCompat.Type.systemBars())
             }
         }
+    }
+
+    override fun onStop() {
+        val view = rootComposeView
+        if (onDrawCallback != null && view != null) {
+            val vto = view.viewTreeObserver
+            if (vto.isAlive) {
+                vto.removeOnDrawListener(drawListener)
+            }
+        }
+        super.onStop()
     }
 }

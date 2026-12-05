@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.PixelCopy
 import androidx.activity.ComponentActivity
@@ -25,11 +26,13 @@ import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
+import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -63,8 +66,12 @@ internal class ScoreboardStreamHost(
     private val mainHandler = Handler(Looper.getMainLooper())
     private val imageBytes = AtomicReference<ByteArray?>(null)
     private val generation = AtomicInteger(0)
+    private val lastImageReaderAtMs = AtomicLong(0L)
+    private val lastContentSignalAtMs = AtomicLong(0L)
     private val frameListeners = CopyOnWriteArrayList<(Int) -> Unit>()
 
+    @Volatile
+    private var sessionToken: String = newSessionToken()
     private var running = false
     private var virtualDisplay: VirtualDisplay? = null
     private var imageReader: ImageReader? = null
@@ -72,9 +79,26 @@ internal class ScoreboardStreamHost(
     private var server: ScoreboardHttpServer? = null
     private var worker: HandlerThread? = null
     private var workerHandler: Handler? = null
-    private var lastHash = 0
-    private var encodePosted = false
+    private var lastHash = 0L
+    private var hasPublishedHash = false
+    private var firstPendingAtMs = 0L
     private var pendingBitmap: Bitmap? = null
+    private var pixelBuffer: IntArray? = null
+
+    private val encodeRunnable = Runnable {
+        val frame = pendingBitmap
+        pendingBitmap = null
+        firstPendingAtMs = 0L
+        if (frame != null) publishFrame(frame)
+    }
+
+    private val contentFallbackRunnable = Runnable {
+        if (!running) return@Runnable
+        if (lastImageReaderAtMs.get() >= lastContentSignalAtMs.get() && imageBytes.get() != null) {
+            return@Runnable
+        }
+        captureViaPixelCopy()
+    }
 
     fun addFrameListener(listener: (Int) -> Unit) {
         frameListeners.addIfAbsent(listener)
@@ -95,10 +119,13 @@ internal class ScoreboardStreamHost(
         thread.start()
         worker = thread
         workerHandler = Handler(thread.looper)
+        sessionToken = newSessionToken()
+        lastImageReaderAtMs.set(0L)
+        lastContentSignalAtMs.set(0L)
         val http = try {
             ScoreboardHttpServer(
                 currentImage = { imageBytes.get() },
-                currentVersion = { generation.get() }
+                currentVersionToken = { versionToken() }
             )
         } catch (error: Exception) {
             Log.w(TAG, "Could not start scoreboard HTTP server", error)
@@ -130,7 +157,30 @@ internal class ScoreboardStreamHost(
 
     fun imageUrl(peer: InetAddress? = null, version: Int = generation.get()): String? {
         val base = baseUrl(peer) ?: return null
-        return "$base$IMAGE_PATH?v=$version"
+        return "$base$IMAGE_PATH?v=$sessionToken-$version"
+    }
+
+    /**
+     * Nudges the offscreen Presentation to redraw and arms a safety-net PixelCopy capture in
+     * case the VirtualDisplay's ImageReader skips delivering an onImageAvailable callback.
+     */
+    fun notifyContentChanged(invalidateWindow: Boolean = true) {
+        if (!running) return
+        val now = SystemClock.uptimeMillis()
+        lastContentSignalAtMs.set(now)
+        if (invalidateWindow) {
+            mainHandler.post {
+                if (!running) return@post
+                presentation?.window?.decorView?.invalidate()
+            }
+        }
+        mainHandler.removeCallbacks(contentFallbackRunnable)
+        mainHandler.postDelayed(contentFallbackRunnable, CONTENT_FALLBACK_MS)
+    }
+
+    private fun versionToken(): String {
+        val v = generation.get()
+        return if (v > 0) "$sessionToken-$v" else ""
     }
 
     fun stop() {
@@ -154,19 +204,27 @@ internal class ScoreboardStreamHost(
         server = null
         imageBytes.set(null)
         generation.set(0)
-        lastHash = 0
+        lastImageReaderAtMs.set(0L)
+        lastContentSignalAtMs.set(0L)
         val thread = worker
         val handler = workerHandler
         worker = null
         workerHandler = null
         if (handler != null) {
             handler.post {
+                handler.removeCallbacks(encodeRunnable)
                 pendingBitmap?.recycle()
                 pendingBitmap = null
-                encodePosted = false
+                firstPendingAtMs = 0L
+                lastHash = 0L
+                hasPublishedHash = false
+                pixelBuffer = null
                 thread?.quitSafely()
             }
         } else {
+            lastHash = 0L
+            hasPublishedHash = false
+            pixelBuffer = null
             thread?.quitSafely()
         }
     }
@@ -183,6 +241,7 @@ internal class ScoreboardStreamHost(
             } ?: return@setOnImageAvailableListener
             try {
                 if (!running) return@setOnImageAvailableListener
+                lastImageReaderAtMs.set(SystemClock.uptimeMillis())
                 val bitmap = image.toScoreboardBitmap() ?: return@setOnImageAvailableListener
                 enqueue(bitmap)
             } finally {
@@ -202,7 +261,12 @@ internal class ScoreboardStreamHost(
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
             ) ?: error("Virtual display was not created")
             virtualDisplay = created
-            val shown = ScoreboardPresentation(activity, created.display, contentState)
+            val shown = ScoreboardPresentation(
+                host = activity,
+                display = created.display,
+                contentState = contentState,
+                onDrawCallback = { notifyContentChanged(invalidateWindow = false) }
+            )
             shown.show()
             presentation = shown
             shown.window?.decorView?.post {
@@ -219,30 +283,39 @@ internal class ScoreboardStreamHost(
             bitmap.recycle()
             return
         }
+        val now = SystemClock.uptimeMillis()
+        if (pendingBitmap == null) {
+            firstPendingAtMs = now
+        }
         pendingBitmap?.recycle()
         pendingBitmap = bitmap
-        if (encodePosted) return
-        encodePosted = true
-        handler.postDelayed({
-            encodePosted = false
-            val frame = pendingBitmap
-            pendingBitmap = null
-            if (frame != null) publishFrame(frame)
-        }, FRAME_SETTLE_MS)
+        handler.removeCallbacks(encodeRunnable)
+        val elapsed = (now - firstPendingAtMs).coerceAtLeast(0L)
+        val delay = (MAX_DEBOUNCE_MS - elapsed).coerceIn(0L, FRAME_SETTLE_MS)
+        handler.postDelayed(encodeRunnable, delay)
     }
 
     private fun publishFrame(frame: Bitmap) {
         try {
             if (!running) return
-            if (isBlank(frame)) return
-            val hash = sampleHash(frame)
-            if (hash == lastHash && imageBytes.get() != null) return
+            val width = frame.width
+            val height = frame.height
+            val pixels = if (width == WIDTH && height == HEIGHT) {
+                pixelBuffer ?: IntArray(WIDTH * HEIGHT).also { pixelBuffer = it }
+            } else {
+                IntArray(width * height)
+            }
+            frame.getPixels(pixels, 0, width, 0, 0, width, height)
+            val fingerprint = analyzeArgbFrame(width, height, pixels)
+            if (fingerprint.isBlank) return
+            if (hasPublishedHash && fingerprint.hash == lastHash && imageBytes.get() != null) return
             val encoded = ByteArrayOutputStream()
             if (!frame.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, encoded)) return
-            lastHash = hash
+            lastHash = fingerprint.hash
+            hasPublishedHash = true
             imageBytes.set(encoded.toByteArray())
             val version = generation.incrementAndGet()
-            server?.notifyVersion(version)
+            server?.notifyVersion("$sessionToken-$version")
             mainHandler.post {
                 if (!running) return@post
                 for (listener in frameListeners) {
@@ -257,55 +330,29 @@ internal class ScoreboardStreamHost(
     private fun scheduleFallbackCapture(delayMs: Long) {
         mainHandler.postDelayed({
             if (!running || imageBytes.get() != null) return@postDelayed
-            val window = presentation?.window ?: return@postDelayed
-            val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
-            try {
-                PixelCopy.request(window, bitmap, { result ->
-                    if (!running || result != PixelCopy.SUCCESS) {
-                        if (running && result != PixelCopy.SUCCESS) {
-                            Log.w(TAG, "Could not copy the scoreboard frame: $result")
-                        }
-                        bitmap.recycle()
-                        return@request
-                    }
-                    workerHandler?.post { enqueue(bitmap) } ?: bitmap.recycle()
-                }, mainHandler)
-            } catch (error: RuntimeException) {
-                bitmap.recycle()
-                Log.w(TAG, "Could not copy the scoreboard frame", error)
-            }
+            captureViaPixelCopy()
         }, delayMs)
     }
 
-    private fun isBlank(bitmap: Bitmap): Boolean {
-        val stepX = (bitmap.width / 16).coerceAtLeast(1)
-        val stepY = (bitmap.height / 9).coerceAtLeast(1)
-        var y = 0
-        while (y < bitmap.height) {
-            var x = 0
-            while (x < bitmap.width) {
-                if ((bitmap.getPixel(x, y) and 0x00FFFFFF) != TV_BACKGROUND) return false
-                x += stepX
-            }
-            y += stepY
+    private fun captureViaPixelCopy() {
+        if (!running) return
+        val window = presentation?.window ?: return
+        val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+        try {
+            PixelCopy.request(window, bitmap, { result ->
+                if (!running || result != PixelCopy.SUCCESS) {
+                    if (running && result != PixelCopy.SUCCESS) {
+                        Log.w(TAG, "Could not copy the scoreboard frame: $result")
+                    }
+                    bitmap.recycle()
+                    return@request
+                }
+                workerHandler?.post { enqueue(bitmap) } ?: bitmap.recycle()
+            }, mainHandler)
+        } catch (error: RuntimeException) {
+            bitmap.recycle()
+            Log.w(TAG, "Could not copy the scoreboard frame", error)
         }
-        return true
-    }
-
-    private fun sampleHash(bitmap: Bitmap): Int {
-        var hash = bitmap.width * 31 + bitmap.height
-        val stepX = (bitmap.width / 40).coerceAtLeast(1)
-        val stepY = (bitmap.height / 24).coerceAtLeast(1)
-        var y = 0
-        while (y < bitmap.height) {
-            var x = 0
-            while (x < bitmap.width) {
-                hash = 31 * hash + bitmap.getPixel(x, y)
-                x += stepX
-            }
-            y += stepY
-        }
-        return hash
     }
 
     private companion object {
@@ -316,8 +363,11 @@ internal class ScoreboardStreamHost(
         const val HEIGHT = 1080
         const val DENSITY_DPI = 320
         const val JPEG_QUALITY = 90
-        const val TV_BACKGROUND = 0x0C1017
-        const val FRAME_SETTLE_MS = 350L
+        const val FRAME_SETTLE_MS = 280L
+        const val MAX_DEBOUNCE_MS = 750L
+        const val CONTENT_FALLBACK_MS = 550L
+
+        fun newSessionToken(): String = UUID.randomUUID().toString().substring(0, 8)
     }
 }
 
@@ -371,7 +421,7 @@ internal fun lanCandidates(context: Context): List<InetAddress> {
  */
 private class ScoreboardHttpServer(
     private val currentImage: () -> ByteArray?,
-    private val currentVersion: () -> Int
+    private val currentVersionToken: () -> String
 ) {
     private val socket = ServerSocket()
     private val clients = Executors.newCachedThreadPool()
@@ -403,9 +453,9 @@ private class ScoreboardHttpServer(
         }, "ScoreDeckCastHttp").apply { isDaemon = true }.start()
     }
 
-    fun notifyVersion(version: Int) {
-        if (sseClients.isEmpty()) return
-        val payload = "data: $version\n\n"
+    fun notifyVersion(token: String) {
+        if (sseClients.isEmpty() || token.isEmpty()) return
+        val payload = "data: $token\n\n"
         clients.execute { broadcastSse(payload) }
     }
 
@@ -447,10 +497,11 @@ private class ScoreboardHttpServer(
                 )
                 return
             }
+            val out = client.getOutputStream()
             val includeBody = request.method != "HEAD"
             when (request.path) {
                 "/", "/index.html" -> {
-                    client.getOutputStream().write(
+                    out.write(
                         httpResponse(
                             status = 200,
                             reason = "OK",
@@ -460,10 +511,16 @@ private class ScoreboardHttpServer(
                             contentLength = viewerHtmlBytes.size
                         )
                     )
+                    out.flush()
                 }
 
                 IMAGE_PATH -> {
                     val image = currentImage()
+                    val cacheControl = if (hasVersionQuery(head)) {
+                        "private, max-age=60"
+                    } else {
+                        "no-store"
+                    }
                     val response = if (image != null) {
                         httpResponse(
                             status = 200,
@@ -471,7 +528,9 @@ private class ScoreboardHttpServer(
                             contentType = "image/jpeg",
                             body = image,
                             includeBody = includeBody,
-                            contentLength = image.size
+                            contentLength = image.size,
+                            cacheControl = cacheControl,
+                            extraHeaders = DLNA_IMAGE_HEADERS
                         )
                     } else {
                         val body = "waiting".toByteArray()
@@ -484,12 +543,14 @@ private class ScoreboardHttpServer(
                             contentLength = body.size
                         )
                     }
-                    client.getOutputStream().write(response)
+                    out.write(response)
+                    out.flush()
                 }
 
                 VERSION_PATH -> {
-                    val body = currentVersion().toString().toByteArray(Charsets.US_ASCII)
-                    client.getOutputStream().write(
+                    val token = currentVersionToken().ifEmpty { "0" }
+                    val body = token.toByteArray(Charsets.US_ASCII)
+                    out.write(
                         httpResponse(
                             status = 200,
                             reason = "OK",
@@ -499,14 +560,15 @@ private class ScoreboardHttpServer(
                             contentLength = body.size
                         )
                     )
+                    out.flush()
                 }
 
                 EVENTS_PATH -> {
                     client.soTimeout = 0
-                    val sse = SseClient(client, client.getOutputStream())
+                    val sse = SseClient(client, out)
                     val initial = buildString {
-                        val v = currentVersion()
-                        if (v > 0) append("data: ").append(v).append("\n\n")
+                        val token = currentVersionToken()
+                        if (token.isNotEmpty()) append("data: ").append(token).append("\n\n")
                         else append(": connected\n\n")
                     }.toByteArray(Charsets.UTF_8)
                     if (sse.write(sseResponseHeaders()) && sse.write(initial)) {
@@ -519,7 +581,7 @@ private class ScoreboardHttpServer(
 
                 else -> {
                     val body = "missing".toByteArray()
-                    client.getOutputStream().write(
+                    out.write(
                         httpResponse(
                             status = 404,
                             reason = "Not Found",
@@ -529,6 +591,7 @@ private class ScoreboardHttpServer(
                             contentLength = body.size
                         )
                     )
+                    out.flush()
                 }
             }
         } catch (_: Exception) {
@@ -580,5 +643,9 @@ private class ScoreboardHttpServer(
         const val IMAGE_PATH = "/scoreboard.jpg"
         const val VERSION_PATH = "/version"
         const val EVENTS_PATH = "/events"
+        val DLNA_IMAGE_HEADERS = listOf(
+            "transferMode.dlna.org" to "Interactive",
+            "contentFeatures.dlna.org" to "DLNA.ORG_PN=JPEG_LRG;DLNA.ORG_OP=00;DLNA.ORG_CI=0"
+        )
     }
 }

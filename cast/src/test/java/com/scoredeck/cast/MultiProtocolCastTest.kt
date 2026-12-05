@@ -156,6 +156,12 @@ class MultiProtocolCastTest {
         assertTrue(html.contains("EventSource('/events')"))
         assertTrue(html.contains("/scoreboard.jpg?v="))
         assertTrue(html.contains("/version?t="))
+        // Double-buffered swap & self-healing recovery hooks
+        assertTrue(html.contains("id=\"frameA\""))
+        assertTrue(html.contains("id=\"frameB\""))
+        assertTrue(html.contains("back.decode"))
+        assertTrue(html.contains("scheduleRetry"))
+        assertTrue(html.contains("parseToken"))
 
         val sse = sseResponseHeaders().decodeToString()
         assertTrue(sse.contains("Content-Type: text/event-stream"))

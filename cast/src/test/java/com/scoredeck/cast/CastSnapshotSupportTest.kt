@@ -2,6 +2,8 @@ package com.scoredeck.cast
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -109,6 +111,61 @@ class CastSnapshotSupportTest {
                 bytes = ByteArray(4)
             )
         )
+    }
+
+    @Test
+    fun analyzeArgbFrame_rejectsTransparentBlackAndSolidBackgroundFrames() {
+        val transparent = IntArray(16) { 0x00000000 }
+        val solidBlack = IntArray(16) { 0xFF000000.toInt() }
+        val solidBg = IntArray(16) { 0xFF0C1017.toInt() }
+
+        assertTrue(analyzeArgbFrame(4, 4, transparent).isBlank)
+        assertTrue(analyzeArgbFrame(4, 4, solidBlack).isBlank)
+        assertTrue(analyzeArgbFrame(4, 4, solidBg).isBlank)
+        assertTrue(analyzeArgbFrame(4, 4, IntArray(4)).isBlank)
+    }
+
+    @Test
+    fun analyzeArgbFrame_detectsSinglePixelChangesAnywhereOnScreen() {
+        val frameA = IntArray(100 * 60) { 0xFF0C1017.toInt() }
+        frameA[13 * 100 + 27] = 0xFFF1F5F9.toInt()
+
+        val frameB = frameA.copyOf()
+        // Change a single pixel off any coarse grid stride
+        frameB[17 * 100 + 31] = 0xFF34D399.toInt()
+
+        val fpA = analyzeArgbFrame(100, 60, frameA)
+        val fpA2 = analyzeArgbFrame(100, 60, frameA.copyOf())
+        val fpB = analyzeArgbFrame(100, 60, frameB)
+
+        assertFalse(fpA.isBlank)
+        assertFalse(fpB.isBlank)
+        assertEquals(fpA.hash, fpA2.hash)
+        assertNotEquals(fpA.hash, fpB.hash)
+    }
+
+    @Test
+    fun hasVersionQuery_detectsNonEmptyVersionParam() {
+        assertTrue(hasVersionQuery("GET /scoreboard.jpg?v=abc12345-4 HTTP/1.1\r\nHost: x\r\n\r\n"))
+        assertTrue(hasVersionQuery("GET /scoreboard.jpg?foo=1&v=2 HTTP/1.1"))
+        assertFalse(hasVersionQuery("GET /scoreboard.jpg HTTP/1.1"))
+        assertFalse(hasVersionQuery("GET /scoreboard.jpg?v= HTTP/1.1"))
+        assertFalse(hasVersionQuery("GET /scoreboard.jpg?t=123 HTTP/1.1"))
+    }
+
+    @Test
+    fun httpResponse_supportsCustomCacheControlAndExtraHeaders() {
+        val raw = httpResponse(
+            status = 200,
+            reason = "OK",
+            contentType = "image/jpeg",
+            body = byteArrayOf(9, 8),
+            cacheControl = "private, max-age=60",
+            extraHeaders = listOf("transferMode.dlna.org" to "Interactive")
+        ).decodeToString()
+
+        assertTrue(raw.contains("Cache-Control: private, max-age=60\r\n"))
+        assertTrue(raw.contains("transferMode.dlna.org: Interactive\r\n"))
     }
 
     private fun v4(a: Int, b: Int, c: Int, d: Int): InetAddress =

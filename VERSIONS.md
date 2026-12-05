@@ -10,19 +10,19 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| `:apps:flipseven` | App | `0.1.3` | 4 | `flipseven/v0.1.3` |
-| `:apps:hub` | App | `0.2.1` | 4 | `hub/v0.2.1` |
-| `:apps:scrabble` | App | `0.1.2` | 3 | `scrabble/v0.1.2` |
-| `:apps:spynet` | App | `0.1.2` | 3 | `spynet/v0.1.2` |
-| `:apps:sushigo` | App | `0.1.2` | 3 | `sushigo/v0.1.2` |
-| `:apps:template` | App | `0.1.3` | 4 | `template/v0.1.3` |
-| `:apps:wizard` | App | `0.1.2` | 3 | `wizard/v0.1.2` |
+| `:apps:flipseven` | App | `0.1.4` | 5 | `flipseven/v0.1.4` |
+| `:apps:hub` | App | `0.2.2` | 5 | `hub/v0.2.2` |
+| `:apps:scrabble` | App | `0.1.3` | 4 | `scrabble/v0.1.3` |
+| `:apps:spynet` | App | `0.1.3` | 4 | `spynet/v0.1.3` |
+| `:apps:sushigo` | App | `0.1.3` | 4 | `sushigo/v0.1.3` |
+| `:apps:template` | App | `0.1.4` | 5 | `template/v0.1.4` |
+| `:apps:wizard` | App | `0.1.3` | 4 | `wizard/v0.1.3` |
 | `:games:flipseven` | Tracker | `0.1.3` | — | `games/flipseven/v0.1.3` |
 | `:games:scrabble` | Tracker | `0.1.2` | — | `games/scrabble/v0.1.2` |
 | `:games:spynet` | Tracker | `0.2.1` | — | `games/spynet/v0.2.1` |
 | `:games:sushigo` | Tracker | `0.1.2` | — | `games/sushigo/v0.1.2` |
 | `:games:wizard` | Tracker | `0.2.0` | — | `games/wizard/v0.2.0` |
-| `:cast` | Platform | `0.1.0` | — | `cast/v0.1.0` |
+| `:cast` | Platform | `0.1.1` | — | `cast/v0.1.1` |
 | `:core` | Platform | `0.1.3` | — | `core/v0.1.3` |
 | `:stats` | Platform | `0.1.2` | — | `stats/v0.1.2` |
 | `:sync` | Platform | `0.1.3` | — | `sync/v0.1.3` |
@@ -101,28 +101,33 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-05** — `v0.2.2` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.2.1` (code `4`): Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), and custom max rounds. The top bar names the open game without repeating it on setup or live cards, with sharper in-app game icons and an aligned launcher background
 - **2026-12-05** — `v0.2.0` (code `3`): Ship SpyNet mission-star scoring. The game overview starts empty: add games from search, and hold one to remove it. The home screen is now Score Night, with a warmer game-night icon.
 - **2026-12-04** — `v0.1.1` (code `2`): Complete Material 3 Expressive UI upgrade across Hub and modules
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck All-in-One Hub app release with Game Picker, Flip 7 tracker, and local multiplayer sync.
 
 ### `:apps:flipseven`
+- **2026-12-05** — `v0.1.4` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.3` (code `4`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.2` (code `3`): Show the Flip 7 icon without the dark launcher background
 - **2026-12-04** — `v0.1.1` (code `2`): Ship Material 3 Expressive UI upgrade across Flip 7 and shared modules
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
 
 ### `:apps:wizard`
+- **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), and custom max rounds; top bar shows the game name without a subtitle, removes the repeated title on setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Wizard icon without the dark launcher background
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Wizard Score app release built on `:core`, `:sync`, and `:games:wizard`.
 
 ### `:apps:scrabble`
+- **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Scrabble icon without the dark launcher background
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Scrabble Score app release built on `:core`, `:sync`, and `:games:scrabble`.
 
 ### `:apps:template`
+- **2026-12-05** — `v0.1.4` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.3` (code `4`): Align top bar, setup header, and live score card with the shared ScoreDeck template UI and sharper in-app icons
 - **2026-12-05** — `v0.1.2` (code `3`): Ship the shared icon display update
 - **2026-12-04** — `v0.1.1` (code `2`): Upgrade TemplateGameScreen and shared modules to Material 3 Expressive
@@ -166,13 +171,18 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.2.0`: Score missions by stars, with team totals and a funding tiebreak
 
 ### `:apps:spynet`
+- **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Score SpyNet by mission stars, team totals, and a funding tiebreak
 
 ### `:apps:sushigo`
+- **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Sushi Go icon without the dark launcher background
 
 ### `:games:sushigo`
 - **2026-12-05** — `v0.1.2`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.1.1`: Use the Sushi Go icon artwork without the launcher background
+
+### `:cast`
+- **2026-12-05** — `v0.1.1`: Fix TV cast sync drops and brief black flickers

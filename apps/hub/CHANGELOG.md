@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.2.2] - 2026-12-05
+
+- Improve TV casting sync reliability and prevent brief black flickers
+
 ## [0.2.1] - 2026-12-05
 
 - Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), and custom max rounds. The top bar names the open game without repeating it on setup or live cards, with sharper in-app game icons and an aligned launcher background

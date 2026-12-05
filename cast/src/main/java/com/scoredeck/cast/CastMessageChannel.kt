@@ -1,5 +1,7 @@
 package com.scoredeck.cast
 
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.google.android.gms.cast.Cast
 import com.google.android.gms.cast.CastDevice
@@ -16,8 +18,10 @@ import java.util.UUID
  */
 internal class CastMessageChannel {
 
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var activeSession: CastSession? = null
     private var callbackSession: CastSession? = null
+    private var retryRunnable: Runnable? = null
     private var gameSessionId: String = UUID.randomUUID().toString()
     private var gameIdentityKey: String? = null
     private var revision: Long = 0L
@@ -31,16 +35,19 @@ internal class CastMessageChannel {
     fun attach(session: CastSession) {
         val changed = activeSession?.sessionId != session.sessionId
         activeSession = session
+        var newlyRegistered = false
         if (callbackSession !== session) {
             removeCallbackLocked()
             registerCallback(session)
+            newlyRegistered = callbackSession === session
         }
-        if (changed || callbackSession === session) {
+        if (changed || newlyRegistered) {
             latestMessage?.let { sendSnapshot(session, it) }
         }
     }
 
     fun detach() {
+        cancelRetry()
         removeCallbackLocked()
         activeSession = null
     }
@@ -138,7 +145,11 @@ internal class CastMessageChannel {
         sendSnapshot(session, message)
     }
 
-    private fun sendSnapshot(session: CastSession, message: CastSnapshotMessage) {
+    private fun sendSnapshot(
+        session: CastSession,
+        message: CastSnapshotMessage,
+        attempt: Int = 0
+    ) {
         if (!session.isConnected) {
             Log.w(TAG, "Cast session disconnected before snapshot delivery")
             return
@@ -148,11 +159,26 @@ internal class CastMessageChannel {
             Log.e(TAG, "Refusing to send invalid Cast snapshot: $errors")
             return
         }
+        cancelRetry()
         val encoded = CastProtocolCodec.encodeSnapshot(message)
         try {
             session.sendMessage(CAST_SCOREBOARD_NAMESPACE, encoded).setResultCallback { status ->
                 if (!status.isSuccess) {
                     Log.w(TAG, "Cast snapshot send failed with status ${status.statusCode}")
+                    if (attempt < MAX_SEND_RETRIES) {
+                        val delay = RETRY_BASE_MS shl attempt
+                        val task = Runnable {
+                            retryRunnable = null
+                            if (activeSession === session &&
+                                session.isConnected &&
+                                latestMessage?.messageId == message.messageId
+                            ) {
+                                sendSnapshot(session, message, attempt + 1)
+                            }
+                        }
+                        retryRunnable = task
+                        mainHandler.postDelayed(task, delay)
+                    }
                 }
             }
         } catch (error: Exception) {
@@ -160,7 +186,14 @@ internal class CastMessageChannel {
         }
     }
 
+    private fun cancelRetry() {
+        retryRunnable?.let { mainHandler.removeCallbacks(it) }
+        retryRunnable = null
+    }
+
     private companion object {
         const val TAG = "ScoreDeckCast"
+        const val RETRY_BASE_MS = 700L
+        const val MAX_SEND_RETRIES = 2
     }
 }

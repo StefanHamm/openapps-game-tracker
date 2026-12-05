@@ -16,20 +16,30 @@ internal class CastScoreboardMirror(
     private val streamHost: ScoreboardStreamHost
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val frameListener: (Int) -> Unit = { loadOnCast() }
+    private val frameListener: (Int) -> Unit = { loadOnCast(force = false) }
 
     private var running = false
     private var castSession: CastSession? = null
     private var loadInFlight = false
+    private var inFlightVersion = 0
+    private var lastLoadedVersion = 0
     private var loadAgain = false
     private var clientRetries = 0
+    private var loadRetries = 0
+    private var loadRequestSeq = 0
     private var loggedLoad = false
+    private var retryRunnable: Runnable? = null
+    private var timeoutRunnable: Runnable? = null
 
     fun start(session: CastSession) {
         val sessionChanged = castSession?.sessionId != session.sessionId
         castSession = session
+        if (sessionChanged) {
+            lastLoadedVersion = 0
+            loadRetries = 0
+        }
         if (running) {
-            if (sessionChanged) mainHandler.post { loadOnCast() }
+            if (sessionChanged) mainHandler.post { loadOnCast(force = true) }
             return
         }
         if (!streamHost.ensureStarted()) {
@@ -39,7 +49,7 @@ internal class CastScoreboardMirror(
         running = true
         streamHost.addFrameListener(frameListener)
         if (streamHost.hasFrame) {
-            mainHandler.post { loadOnCast() }
+            mainHandler.post { loadOnCast(force = true) }
         }
     }
 
@@ -48,22 +58,32 @@ internal class CastScoreboardMirror(
         running = false
         castSession = null
         mainHandler.removeCallbacksAndMessages(null)
+        retryRunnable = null
+        timeoutRunnable = null
         streamHost.removeFrameListener(frameListener)
         loggedLoad = false
         loadInFlight = false
+        inFlightVersion = 0
+        lastLoadedVersion = 0
         loadAgain = false
         clientRetries = 0
+        loadRetries = 0
+        loadRequestSeq += 1
     }
 
-    private fun loadOnCast() {
+    private fun loadOnCast(force: Boolean) {
         if (!running) return
         val session = castSession
         if (session == null || !session.isConnected) return
         if (!streamHost.hasFrame) return
+        val version = streamHost.currentVersion
+        if (version <= 0) return
+        if (!force && version == lastLoadedVersion && !loadInFlight) return
+
         val client = session.remoteMediaClient
         if (client == null) {
             if (clientRetries++ < MAX_CLIENT_RETRIES) {
-                mainHandler.postDelayed({ loadOnCast() }, CLIENT_RETRY_MS)
+                mainHandler.postDelayed({ loadOnCast(force = true) }, CLIENT_RETRY_MS)
             } else {
                 Log.w(TAG, "Cast session has no media client")
             }
@@ -72,13 +92,30 @@ internal class CastScoreboardMirror(
         clientRetries = 0
         val url = streamHost.imageUrl(
             peer = session.castDevice?.inetAddress,
-            version = streamHost.currentVersion
+            version = version
         ) ?: return
         if (loadInFlight) {
-            loadAgain = true
+            if (force || version != inFlightVersion) {
+                loadAgain = true
+            }
             return
         }
+
+        cancelScheduled()
         loadInFlight = true
+        inFlightVersion = version
+        val seq = ++loadRequestSeq
+
+        val watchdog = Runnable {
+            if (!running || !loadInFlight || seq != loadRequestSeq) return@Runnable
+            Log.w(TAG, "Cast media load timed out for version $version; retrying")
+            loadInFlight = false
+            inFlightVersion = 0
+            scheduleRetryOrLatest(failedVersion = version)
+        }
+        timeoutRunnable = watchdog
+        mainHandler.postDelayed(watchdog, LOAD_TIMEOUT_MS)
+
         val metadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_PHOTO).apply {
             putString(MediaMetadata.KEY_TITLE, "ScoreDeck")
         }
@@ -92,25 +129,68 @@ internal class CastScoreboardMirror(
             .setAutoplay(true)
             .build()
         client.load(request).setResultCallback { result ->
+            if (seq != loadRequestSeq) return@setResultCallback
+            cancelTimeout()
             loadInFlight = false
+            inFlightVersion = 0
             if (result.status.isSuccess) {
+                lastLoadedVersion = version
+                loadRetries = 0
                 if (!loggedLoad) {
                     loggedLoad = true
                     Log.i(TAG, "Scoreboard is on the TV")
                 }
+                if (running && (loadAgain || streamHost.currentVersion > lastLoadedVersion)) {
+                    loadAgain = false
+                    loadOnCast(force = false)
+                }
             } else {
-                Log.w(TAG, "TV did not show the scoreboard: ${result.status}")
-            }
-            if (loadAgain && running) {
-                loadAgain = false
-                loadOnCast()
+                Log.w(TAG, "TV did not show the scoreboard (v=$version): ${result.status}")
+                if (running) {
+                    scheduleRetryOrLatest(failedVersion = version)
+                }
             }
         }
+    }
+
+    private fun scheduleRetryOrLatest(failedVersion: Int) {
+        if (!running) return
+        val latest = streamHost.currentVersion
+        if (loadAgain || latest > failedVersion) {
+            loadAgain = false
+            loadRetries = 0
+            loadOnCast(force = true)
+            return
+        }
+        if (loadRetries < MAX_LOAD_RETRIES) {
+            val delay = RETRY_BASE_MS shl loadRetries
+            loadRetries += 1
+            val task = Runnable {
+                retryRunnable = null
+                loadOnCast(force = true)
+            }
+            retryRunnable = task
+            mainHandler.postDelayed(task, delay)
+        }
+    }
+
+    private fun cancelTimeout() {
+        timeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+        timeoutRunnable = null
+    }
+
+    private fun cancelScheduled() {
+        cancelTimeout()
+        retryRunnable?.let { mainHandler.removeCallbacks(it) }
+        retryRunnable = null
     }
 
     private companion object {
         const val TAG = "ScoreDeckCast"
         const val CLIENT_RETRY_MS = 300L
         const val MAX_CLIENT_RETRIES = 10
+        const val LOAD_TIMEOUT_MS = 6_000L
+        const val RETRY_BASE_MS = 600L
+        const val MAX_LOAD_RETRIES = 3
     }
 }

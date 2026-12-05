@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:template`. Updated by `bumpVersion`.
 
+## [0.1.4] - 2026-12-05
+
+- Improve TV casting sync reliability and prevent brief black flickers
+
 ## [0.1.3] - 2026-12-05
 
 - Align top bar, setup header, and live score card with the shared ScoreDeck template UI and sharper in-app icons
