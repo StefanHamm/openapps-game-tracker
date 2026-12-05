@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <group
+        android:translateX="-18"
+        android:translateY="-18">
+
+        <!-- Back arcane card -->
+        <group
+            android:pivotX="50"
+            android:pivotY="66"
+            android:rotation="-12">
+            <path android:pathData="M38,34 L61,34 C64.04,34 66.5,36.46 66.5,39.5 L66.5,67.5 C66.5,70.54 64.04,73 61,73 L38,73 C34.96,73 32.5,70.54 32.5,67.5 L32.5,39.5 C32.5,36.46 34.96,34 38,34 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="66.5"
+                        android:endY="73"
+                        android:startX="32.5"
+                        android:startY="34"
+                        android:type="linear">
+                        <item
+                            android:color="#C4B5FD"
+                            android:offset="0.0" />
+                        <item
+                            android:color="#7C3AED"
+                            android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <!-- Subtle arcane corner pip on back card -->
+            <path
+                android:fillColor="#EDE9FE"
+                android:pathData="M37.4,37.8 Q37.4,39.8 39.4,39.8 Q37.4,39.8 37.4,41.8 Q37.4,39.8 35.4,39.8 Q37.4,39.8 37.4,37.8 Z" />
+        </group>
+
+        <!-- Front card -->
+        <group
+            android:pivotX="57"
+            android:pivotY="57"
+            android:rotation="4">
+            <!-- Soft drop shadow -->
+            <path
+                android:fillColor="#3A000000"
+                android:pathData="M45,33.2 L70,33.2 C73.04,33.2 75.5,35.66 75.5,38.7 L75.5,72.7 C75.5,75.74 73.04,78.2 70,78.2 L45,78.2 C41.96,78.2 39.5,75.74 39.5,72.7 L39.5,38.7 C39.5,35.66 41.96,33.2 45,33.2 Z" />
+
+            <!-- Crisp white front card -->
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M45,31 L70,31 C73.04,31 75.5,33.46 75.5,36.5 L75.5,70.5 C75.5,73.54 73.04,76 70,76 L45,76 C41.96,76 39.5,73.54 39.5,70.5 L39.5,36.5 C39.5,33.46 41.96,31 45,31 Z" />
+
+            <!-- Card index sparkle -->
+            <path
+                android:fillColor="#F59E0B"
+                android:pathData="M45.5,34.4 Q45.5,37.2 48.3,37.2 Q45.5,37.2 45.5,40.0 Q45.5,37.2 42.7,37.2 Q45.5,37.2 45.5,34.4 Z" />
+
+            <!-- Stylized wizard: draped royal cloak -->
+            <path android:pathData="M49.2,57.4 C50.0,53.2 53.0,51.2 57.5,51.2 C62.0,51.2 65.0,53.2 65.8,57.4 C67.6,60.2 68.8,64.4 69.2,69.2 C65.2,72.4 49.8,72.4 45.8,69.2 C46.2,64.4 47.4,60.2 49.2,57.4 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="57.5"
+                        android:endY="72.4"
+                        android:startX="57.5"
+                        android:startY="56.0"
+                        android:type="linear">
+                        <item
+                            android:color="#7C3AED"
+                            android:offset="0.0" />
+                        <item
+                            android:color="#4C1D95"
+                            android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+
+            <!-- Shadowed mysterious face under brim -->
+            <path
+                android:fillColor="#1E1B4B"
+                android:pathData="M50.2,52.2 L64.8,52.2 L64.1,59.4 C62.0,61.2 53.0,61.2 50.9,59.4 Z" />
+
+            <!-- Glowing golden arcane eyes -->
+            <path
+                android:fillColor="#FDE047"
+                android:pathData="M54.6,54.6 C55.4,54.6 56.0,55.3 56.0,56.2 C56.0,57.1 55.4,57.8 54.6,57.8 C53.8,57.8 53.2,57.1 53.2,56.2 C53.2,55.3 53.8,54.6 54.6,54.6 Z" />
+            <path
+                android:fillColor="#FDE047"
+                android:pathData="M60.4,54.6 C61.2,54.6 61.8,55.3 61.8,56.2 C61.8,57.1 61.2,57.8 60.4,57.8 C59.6,57.8 59.0,57.1 59.0,56.2 C59.0,55.3 59.6,54.6 60.4,54.6 Z" />
+
+            <!-- Flowing sculpted silver-white beard -->
+            <path android:pathData="M50.8,59.2 C52.8,58.1 55.3,58.0 57.5,59.0 C59.7,58.0 62.2,58.1 64.2,59.2 C64.8,63.8 62.4,68.6 57.5,71.4 C52.6,68.6 50.2,63.8 50.8,59.2 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="57.5"
+                        android:endY="71.4"
+                        android:startX="57.5"
+                        android:startY="58.4"
+                        android:type="linear">
+                        <item
+                            android:color="#FFFFFF"
+                            android:offset="0.0" />
+                        <item
+                            android:color="#DDD6FE"
+                            android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+
+            <!-- Sculpted mustache contour -->
+            <path
+                android:fillColor="#C4B5FD"
+                android:pathData="M57.5,59.5 C59.8,60.0 61.6,60.4 63.3,59.6 C62.5,61.6 60.3,62.0 57.5,61.0 C54.7,62.0 52.5,61.6 51.7,59.6 C53.4,60.4 55.2,60.0 57.5,59.5 Z" />
+
+            <!-- Tall sweeping pointed wizard hat crown -->
+            <path android:pathData="M48.6,51.0 C49.6,43.2 53.2,37.2 60.2,34.9 C61.9,34.4 63.3,34.8 63.9,35.8 C61.5,37.4 60.9,40.4 62.4,43.8 L66.4,51.0 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="66.4"
+                        android:endY="51.0"
+                        android:startX="51.4"
+                        android:startY="34.9"
+                        android:type="linear">
+                        <item
+                            android:color="#A78BFA"
+                            android:offset="0.0" />
+                        <item
+                            android:color="#7C3AED"
+                            android:offset="0.54" />
+                        <item
+                            android:color="#5B21B6"
+                            android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+
+            <!-- Subtle highlight on hat crown -->
+            <path
+                android:fillColor="#38FFFFFF"
+                android:pathData="M50.8,47.8 C51.8,42.4 54.6,38.0 59.4,36.2 C56.2,39.0 54.0,43.0 53.2,47.6 Z" />
+
+            <!-- Gold hatband sitting flush on brim -->
+            <path android:pathData="M49.0,48.3 C53.9,47.1 61.1,47.1 66.0,48.3 L66.7,51.0 C61.3,49.8 53.7,49.8 48.3,51.0 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="66.7"
+                        android:endY="49.5"
+                        android:startX="48.3"
+                        android:startY="49.5"
+                        android:type="linear">
+                        <item
+                            android:color="#FBBF24"
+                            android:offset="0.0" />
+                        <item
+                            android:color="#F59E0B"
+                            android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+
+            <!-- Wide graceful hat brim -->
+            <path
+                android:fillColor="#4C1D95"
+                android:pathData="M42.8,53.0 C46.6,49.7 51.8,48.8 57.5,48.8 C63.2,48.8 68.4,49.7 72.2,53.0 C72.8,53.6 72.3,54.6 71.2,54.6 C66.4,53.2 62.1,52.6 57.5,52.6 C52.9,52.6 48.6,53.2 43.8,54.6 C42.7,54.6 42.2,53.6 42.8,53.0 Z" />
+        </group>
+
+        <!-- Magic wand accent -->
+        <group
+            android:pivotX="72.5"
+            android:pivotY="69"
+            android:rotation="30">
+            <!-- Soft drop shadow under wand -->
+            <path
+                android:fillColor="#2A000000"
+                android:pathData="M71.5,60.6 L74.5,60.6 L74.9,78.4 C74.9,79.2 74.2,79.8 73.0,79.8 C71.8,79.8 71.1,79.2 71.1,78.4 Z" />
+            <!-- Deep violet wand shaft -->
+            <path android:pathData="M71.0,59.5 L74.0,59.5 L74.4,77.6 C74.4,78.4 73.7,79.0 72.5,79.0 C71.3,79.0 70.6,78.4 70.6,77.6 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="74.4"
+                        android:endY="79.0"
+                        android:startX="70.6"
+                        android:startY="59.5"
+                        android:type="linear">
+                        <item
+                            android:color="#6D28D9"
+                            android:offset="0.0" />
+                        <item
+                            android:color="#3B0764"
+                            android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <!-- Gold wand ferrule -->
+            <path
+                android:fillColor="#F59E0B"
+                android:pathData="M70.9,59.5 L74.1,59.5 L74.2,63.2 L70.8,63.2 Z" />
+            <!-- Crisp amber-gold 4-point star sparkle tip -->
+            <path android:pathData="M72.5,48.6 Q72.9,54.8 78.9,55.2 Q72.9,55.6 72.5,61.8 Q72.1,55.6 66.1,55.2 Q72.1,54.8 72.5,48.6 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="78.9"
+                        android:endY="61.8"
+                        android:startX="66.1"
+                        android:startY="48.6"
+                        android:type="linear">
+                        <item
+                            android:color="#FEF08A"
+                            android:offset="0.0" />
+                        <item
+                            android:color="#FBBF24"
+                            android:offset="0.55" />
+                        <item
+                            android:color="#F59E0B"
+                            android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+        </group>
+    </group>
+</vector>

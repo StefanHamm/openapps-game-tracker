@@ -444,6 +444,7 @@ subprojects {
 tasks.register("printVersions") {
     group = "versioning"
     description = "Prints tracked versions for all app modules, game trackers, and platform modules."
+    notCompatibleWithConfigurationCache("Inspects the root project graph and reads versions.properties directly at execution time.")
     doLast {
         val props = loadVersionsProperties(versionsFile)
         val rows = leafModuleProjects().map { mod ->
@@ -474,6 +475,7 @@ tasks.register("printVersions") {
 tasks.register("syncVersionsDoc") {
     group = "versioning"
     description = "Synchronizes the Current Versions table in VERSIONS.md from versions.properties."
+    notCompatibleWithConfigurationCache("Inspects the root project graph and updates VERSIONS.md directly at execution time.")
     doLast {
         withVersioningLock("syncVersionsDoc") {
             val props = loadVersionsProperties(versionsFile)
@@ -486,6 +488,7 @@ tasks.register("syncVersionsDoc") {
 tasks.register("checkVersions") {
     group = "versioning"
     description = "Validates versions.properties coverage, SemVer syntax, VERSIONS.md alignment, and app changelogs."
+    notCompatibleWithConfigurationCache("Inspects the root project graph and validates versions.properties, VERSIONS.md, and changelogs directly at execution time.")
     doLast {
         val props = loadVersionsProperties(versionsFile)
         val errors = mutableListOf<String>()
@@ -562,6 +565,7 @@ tasks.register("versionImpact") {
     description = "Reports which modules changed since their last version bump (own sources, project " +
         "dependencies, shared build config) and which ones need a bump. " +
         "Options: -Pverbose=true (list every file), -PfailOnPending=true (fail if any bump is still required)."
+    notCompatibleWithConfigurationCache("Inspects the project dependency graph and runs git commands directly at execution time.")
     doLast {
         if (!isGitWorkTree()) {
             throw GradleException("versionImpact requires a git work tree (git must be on PATH).")
@@ -698,6 +702,7 @@ tasks.register("bumpVersion") {
     group = "versioning"
     description = "Bumps a module or tracker version in versions.properties and logs the change in VERSIONS.md. " +
         "Usage: ./gradlew bumpVersion -Pmodule=apps.hub -Ppart=patch [-Pnote=\"...\"] [-PsetVersion=x.y.z] [-Pstack=true]"
+    notCompatibleWithConfigurationCache("Inspects the project graph, runs git commands, and mutates version files directly at execution time.")
     doLast {
         withVersioningLock("bumpVersion") {
             val rawModule = (project.findProperty("module") as String?)?.trim()

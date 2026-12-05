@@ -51,6 +51,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -70,6 +71,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.scoredeck.core.R
 import com.scoredeck.core.game.GameDescriptor
+import com.scoredeck.core.model.ActiveGroupPlayMatch
 import com.scoredeck.core.model.Player
 import com.scoredeck.core.model.PlayerGroup
 import com.scoredeck.core.ui.components.GameMark
@@ -90,12 +92,22 @@ fun GroupsScreen(
     onRestoreGroup: (String) -> Unit = {},
     onForgetDeletedGroup: (String) -> Unit = {},
     onPlayWithGroup: (PlayerGroup) -> Unit,
+    activePlayMatch: ActiveGroupPlayMatch? = null,
+    onReplaceActiveMatch: (PlayerGroup, Boolean) -> Unit = { group, _ -> onPlayWithGroup(group) },
+    onResumeActiveMatch: () -> Unit = {},
     playGame: GameDescriptor? = null,
     modifier: Modifier = Modifier
 ) {
     var showEditorSheet by remember { mutableStateOf(false) }
     var editingGroup by remember { mutableStateOf<PlayerGroup?>(null) }
     var groupPendingDelete by remember { mutableStateOf<PlayerGroup?>(null) }
+    var groupPendingPlay by remember { mutableStateOf<PlayerGroup?>(null) }
+
+    LaunchedEffect(activePlayMatch == null) {
+        if (activePlayMatch == null) {
+            groupPendingPlay = null
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -183,7 +195,13 @@ fun GroupsScreen(
                 GroupCard(
                     group = group,
                     playGame = playGame,
-                    onPlay = { onPlayWithGroup(group) },
+                    onPlay = {
+                        if (activePlayMatch != null) {
+                            groupPendingPlay = group
+                        } else {
+                            onPlayWithGroup(group)
+                        }
+                    },
                     onEdit = {
                         editingGroup = group
                         showEditorSheet = true
@@ -259,6 +277,111 @@ fun GroupsScreen(
             }
         )
     }
+
+    val pendingPlay = groupPendingPlay
+    if (pendingPlay != null && activePlayMatch != null) {
+        RunningGameConflictDialog(
+            activeMatch = activePlayMatch,
+            requestedGroup = pendingPlay,
+            onResumeCurrent = {
+                groupPendingPlay = null
+                onResumeActiveMatch()
+            },
+            onSaveAndStartNew = {
+                groupPendingPlay = null
+                onReplaceActiveMatch(pendingPlay, true)
+            },
+            onDiscardAndStartNew = {
+                groupPendingPlay = null
+                onReplaceActiveMatch(pendingPlay, false)
+            },
+            onDismiss = { groupPendingPlay = null }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun RunningGameConflictDialog(
+    activeMatch: ActiveGroupPlayMatch,
+    requestedGroup: PlayerGroup,
+    onResumeCurrent: () -> Unit,
+    onSaveAndStartNew: () -> Unit,
+    onDiscardAndStartNew: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val gameTitle = activeMatch.gameTitle?.takeIf { it.isNotBlank() }
+    val activeGroupName = activeMatch.activeGroupName?.takeIf { it.isNotBlank() }
+    val canSave = activeMatch.canSaveProgress && !activeMatch.isSyncedGuest
+
+    val title = if (gameTitle != null) {
+        stringResource(R.string.groups_running_title, gameTitle)
+    } else {
+        stringResource(R.string.groups_running_title_generic)
+    }
+    val body = when {
+        activeMatch.isSyncedGuest && activeGroupName != null ->
+            stringResource(R.string.groups_running_body_guest, activeGroupName, requestedGroup.name)
+
+        activeMatch.isSyncedGuest ->
+            stringResource(R.string.groups_running_body_guest_generic, requestedGroup.name)
+
+        activeGroupName != null && activeGroupName.equals(requestedGroup.name, ignoreCase = true) ->
+            stringResource(R.string.groups_running_body_same_group, activeGroupName)
+
+        activeGroupName != null ->
+            stringResource(R.string.groups_running_body_other_group, activeGroupName, requestedGroup.name)
+
+        else ->
+            stringResource(R.string.groups_running_body_generic, requestedGroup.name)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(body) },
+        confirmButton = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                PrimaryPillButton(
+                    text = stringResource(R.string.groups_running_resume),
+                    onClick = onResumeCurrent,
+                    horizontalPadding = 16.dp,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (canSave) {
+                    TonalPillButton(
+                        text = stringResource(R.string.groups_running_save_and_start),
+                        onClick = onSaveAndStartNew,
+                        height = 46.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                OutlinedPillButton(
+                    text = stringResource(
+                        if (canSave) R.string.groups_running_discard_and_start
+                        else R.string.groups_running_start_new
+                    ),
+                    contentColor = MaterialTheme.colorScheme.error,
+                    onClick = onDiscardAndStartNew,
+                    height = 46.dp,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                TextButton(
+                    onClick = onDismiss,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_cancel),
+                        style = MaterialTheme.typography.labelLargeEmphasized
+                    )
+                }
+            }
+        }
+    )
 }
 
 @Composable
@@ -266,19 +389,11 @@ private fun GroupPlayIcon(
     game: GameDescriptor,
     contentDescription: String?
 ) {
-    Box(
-        modifier = Modifier
-            .size(28.dp)
-            .clip(CircleShape)
-            .background(Color.White),
-        contentAlignment = Alignment.Center
-    ) {
-        GameMark(
-            descriptor = game,
-            contentDescription = contentDescription,
-            modifier = Modifier.size(24.dp)
-        )
-    }
+    GameMark(
+        descriptor = game,
+        contentDescription = contentDescription,
+        modifier = Modifier.size(32.dp)
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)

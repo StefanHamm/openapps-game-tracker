@@ -9,11 +9,12 @@
     <string name="hub_search_placeholder">Search games</string>
     <string name="hub_search_clear">Clear search</string>
     <string name="hub_search_empty">No games match that search</string>
+    <string name="hub_missing_game">Missing a game?</string>
+    <string name="hub_missing_game_subject">Missing a game: %1$s</string>
+    <string name="hub_missing_game_body">I looked for %1$s and could not find it.</string>
     <string name="hub_search_all_added">Every game is already in your list</string>
     <string name="hub_search_already_added">That game is already in your list</string>
-    <string name="hub_hold_to_remove">Hold a game to remove it</string>
+    <string name="hub_done_editing">Done</string>
     <string name="hub_remove_game">Remove</string>
-    <string name="hub_remove_confirm_title">Remove %1$s?</string>
-    <string name="hub_remove_confirm_body">It leaves your list. You can add it again from search.</string>
-    <string name="hub_version">Score Night • v%1$s (%2$d)</string>
+    <string name="hub_reorder_game">Reorder %1$s</string>
 </resources>

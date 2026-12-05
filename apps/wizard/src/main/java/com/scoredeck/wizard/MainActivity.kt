@@ -15,12 +15,7 @@ class MainActivity : SyncedScoreDeckActivity() {
 
     override val gamePlugins: List<GameTrackerPlugin> = listOf(WizardPlugin)
 
-    override val appTitle: String
-        get() = getString(R.string.app_name)
+    override val appVersionName: String = BuildConfig.VERSION_NAME
 
-    override val appSubtitle: String
-        get() = getString(R.string.app_tagline)
-
-    override val versionLabel: String
-        get() = getString(R.string.wizard_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+    override val appVersionCode: Int = BuildConfig.VERSION_CODE
 }

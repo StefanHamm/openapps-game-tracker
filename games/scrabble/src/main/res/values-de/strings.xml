@@ -2,7 +2,6 @@
 <resources>
     <string name="scrabble_game_title">Scrabble</string>
     <string name="scrabble_tagline">Wortpunkte &amp; Steinrechner</string>
-    <string name="scrabble_launcher_title">Scrabble</string>
     <string name="scrabble_launcher_subtitle">Wörter, Bingos &amp; Reststeine</string>
     <string name="scrabble_all_games">Alle Spiele</string>
     <string name="scrabble_player_count_note">Offiziell für 2–4 Spieler. Mit %1$d Spielern wird reihum gespielt.</string>

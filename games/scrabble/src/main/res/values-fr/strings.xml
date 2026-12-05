@@ -2,7 +2,6 @@
 <resources>
     <string name="scrabble_game_title">Scrabble</string>
     <string name="scrabble_tagline">Score de mots &amp; calculateur</string>
-    <string name="scrabble_launcher_title">Scrabble</string>
     <string name="scrabble_launcher_subtitle">Mots, scrabbles &amp; chevalets</string>
     <string name="scrabble_all_games">Jeux</string>
     <string name="scrabble_player_count_note">Le Scrabble officiel se joue de 2 à 4 joueurs. À %1$d joueurs, les tours alternent.</string>

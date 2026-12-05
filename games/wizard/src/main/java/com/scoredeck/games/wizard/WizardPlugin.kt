@@ -29,7 +29,7 @@ object WizardPlugin : GameTrackerPlugin {
         minPlayers = WizardController.MIN_PLAYERS,
         maxPlayers = WizardController.MAX_PLAYERS,
         lowestScoreWins = false,
-        launcherForegroundRes = R.drawable.ic_wizard_launcher_foreground
+        iconDrawableRes = R.drawable.ic_wizard_icon
     )
 
     override fun createController(): GameController = WizardController()
@@ -63,11 +63,12 @@ object WizardPlugin : GameTrackerPlugin {
             match = match,
             groups = groups,
             syncState = syncState,
-            onStartMatch = { group, totalRounds, bidRule ->
+            onStartMatch = { group, totalRounds, bidRule, mode ->
                 wizardController.startMatch(
                     group = group,
                     totalRounds = totalRounds,
-                    bidRule = bidRule
+                    bidRule = bidRule,
+                    mode = mode
                 )
             },
             onSetBid = { playerId, bid ->
@@ -95,6 +96,42 @@ object WizardPlugin : GameTrackerPlugin {
                         phase = phase
                     )
                 ) { wizardController.setPhase(phase) }
+            },
+            onSetBombedTricks = { bombedCount ->
+                dispatch(
+                    WizardRemoteAction(
+                        type = WizardActionType.SET_BOMBED_TRICKS,
+                        value = bombedCount
+                    )
+                ) { wizardController.setBombedTricks(bombedCount) }
+            },
+            onSetCloudAdjustment = { playerId, adjustment ->
+                dispatch(
+                    WizardRemoteAction(
+                        type = WizardActionType.SET_CLOUD_ADJUSTMENT,
+                        playerId = playerId,
+                        value = adjustment
+                    )
+                ) { wizardController.setCloudAdjustment(playerId, adjustment) }
+            },
+            onSetExtremeSeals = { playerId, colored, black, white ->
+                dispatch(
+                    WizardRemoteAction(
+                        type = WizardActionType.SET_EXTREME_SEALS,
+                        playerId = playerId,
+                        coloredSeals = colored,
+                        blackSeals = black,
+                        whiteSeals = white
+                    )
+                ) { wizardController.setExtremeSeals(playerId, colored, black, white) }
+            },
+            onToggleBlackMagician = { playerId ->
+                dispatch(
+                    WizardRemoteAction(
+                        type = WizardActionType.TOGGLE_BLACK_MAGICIAN,
+                        playerId = playerId
+                    )
+                ) { wizardController.toggleBlackMagician(playerId) }
             },
             onPreviousRound = {
                 dispatch(WizardRemoteAction(type = WizardActionType.PREVIOUS_ROUND)) {

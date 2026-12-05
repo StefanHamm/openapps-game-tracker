@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cast_sheet_title">Diffuser sur un écran</string>
+    <string name="cast_external_displays">Écrans disponibles</string>
+    <string name="cast_no_displays">Recherche d\'écrans…</string>
+    <string name="cast_connect_display">Caster</string>
+    <string name="cast_disconnect">Arrêter</string>
+    <string name="cast_connecting">Connexion…</string>
+    <string name="cast_accept_on_tv">Acceptez la connexion sur votre TV…</string>
+    <string name="cast_transport_google_cast">Google Cast</string>
+    <string name="cast_transport_lg_webos">LG WebOS TV</string>
+    <string name="cast_transport_dlna">DLNA TV</string>
+    <string name="cast_transport_display">Écran sans fil</string>
+    <string name="cast_web_title">Navigateur web</string>
+    <string name="cast_web_subtitle">Ouvrir sur n\'importe quelle TV, PC ou tablette sur ce Wi-Fi</string>
+    <string name="cast_web_start">Démarrer</string>
+    <string name="cast_web_copy">Copier le lien</string>
+    <string name="cast_web_copied">Lien copié</string>
+    <string name="cast_preview_tv">Aperçu TV</string>
+    <string name="cast_close_preview">Quitter l\'aperçu</string>
+    <string name="cast_permission_hint">Autorisez la découverte d\'appareils à proximité pour trouver les TV et écrans Cast sur votre Wi-Fi.</string>
+    <string name="cast_permission_allow">Autoriser</string>
+    <string name="cast_notification_channel">Diffusion TV</string>
+    <string name="cast_notification_title">Tableau des scores diffusé sur la TV</string>
+    <string name="cast_notification_text">Appuyez pour revenir à ScoreDeck</string>
+    <string name="cast_label_leader">En tête</string>
+</resources>

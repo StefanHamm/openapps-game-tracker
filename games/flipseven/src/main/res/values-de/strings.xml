@@ -2,7 +2,6 @@
 <resources>
     <string name="flip7_game_title">Flip 7</string>
     <string name="flip7_tagline">Karten-Punktezähler</string>
-    <string name="flip7_launcher_title">Flip 7</string>
     <string name="flip7_launcher_subtitle">Zuerst 200 Punkte</string>
     <string name="flip7_deck_section">Deck &amp; Erweiterung</string>
     <string name="flip7_mode_classic">Klassisch</string>

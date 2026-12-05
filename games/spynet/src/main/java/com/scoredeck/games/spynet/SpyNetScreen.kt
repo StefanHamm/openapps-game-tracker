@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -148,15 +149,8 @@ fun SpyNetScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.spynet_game_title),
-                                style = MaterialTheme.typography.headlineSmallEmphasized,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
                                 text = match.groupName,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.headlineSmallEmphasized,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -228,7 +222,7 @@ fun SpyNetScreen(
                                     color = if (winning) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = stringResource(R.plurals.spynet_funding_count, side.funding, side.funding),
+                                    text = pluralStringResource(R.plurals.spynet_funding_count, side.funding, side.funding),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -240,7 +234,7 @@ fun SpyNetScreen(
                                     color = if (winning) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = stringResource(R.plurals.spynet_star_count, side.stars, side.stars),
+                                    text = pluralStringResource(R.plurals.spynet_star_count, side.stars, side.stars),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -320,7 +314,7 @@ fun SpyNetScreen(
                             }
                             if (pending > 0) {
                                 Text(
-                                    text = stringResource(R.plurals.spynet_pending_stars, pending, pending),
+                                    text = pluralStringResource(R.plurals.spynet_pending_stars, pending, pending),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -332,7 +326,7 @@ fun SpyNetScreen(
                                 style = MaterialTheme.typography.displaySmallEmphasized
                             )
                             Text(
-                                text = stringResource(R.plurals.spynet_star_count, personal, personal),
+                                text = pluralStringResource(R.plurals.spynet_star_count, personal, personal),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -413,7 +407,7 @@ fun SpyNetScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = stringResource(R.plurals.spynet_funding_count, player.funding, player.funding),
+                                text = pluralStringResource(R.plurals.spynet_funding_count, player.funding, player.funding),
                                 style = MaterialTheme.typography.labelLargeEmphasized,
                                 textAlign = TextAlign.Center
                             )
@@ -587,20 +581,15 @@ private fun SpyNetSetup(
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.spynet_launcher_title),
-                        style = MaterialTheme.typography.headlineMediumEmphasized
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.spynet_launcher_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.spynet_launcher_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
                 MetaPillBadge(text = stringResource(R.string.spynet_roster))
             }
         }

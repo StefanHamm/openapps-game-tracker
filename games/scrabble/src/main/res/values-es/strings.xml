@@ -2,7 +2,6 @@
 <resources>
     <string name="scrabble_game_title">Scrabble</string>
     <string name="scrabble_tagline">Puntos de palabras y fichas</string>
-    <string name="scrabble_launcher_title">Scrabble</string>
     <string name="scrabble_launcher_subtitle">Palabras, bingos y atriles</string>
     <string name="scrabble_all_games">Juegos</string>
     <string name="scrabble_player_count_note">Scrabble oficial es de 2–4 jugadores. Con %1$d jugadores se rotan los turnos.</string>

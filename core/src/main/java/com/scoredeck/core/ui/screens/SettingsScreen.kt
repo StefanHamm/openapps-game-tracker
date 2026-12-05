@@ -57,7 +57,7 @@ fun SettingsScreen(
     onToggleDynamicColor: (Boolean) -> Unit,
     onSelectLanguage: (AppLanguage) -> Unit,
     onToggleKeepScreenOn: (Boolean) -> Unit,
-    onOpenCastSheet: () -> Unit,
+    onOpenCastSheet: (() -> Unit)? = null,
     onSendFeedback: () -> Unit = {},
     modifier: Modifier = Modifier,
     extraGameplaySettings: (@Composable ColumnScope.() -> Unit)? = null
@@ -145,17 +145,19 @@ fun SettingsScreen(
         }
 
         // Cast Shortcut Section
-        item {
-            SettingsCard(
-                title = stringResource(R.string.settings_cast_section),
-                icon = Icons.Rounded.Cast
-            ) {
-                TonalPillButton(
-                    text = stringResource(R.string.settings_cast_action),
-                    icon = Icons.Rounded.Cast,
-                    onClick = onOpenCastSheet,
-                    modifier = Modifier.fillMaxWidth()
-                )
+        if (onOpenCastSheet != null) {
+            item {
+                SettingsCard(
+                    title = stringResource(R.string.settings_cast_section),
+                    icon = Icons.Rounded.Cast
+                ) {
+                    TonalPillButton(
+                        text = stringResource(R.string.settings_cast_action),
+                        icon = Icons.Rounded.Cast,
+                        onClick = onOpenCastSheet,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
 

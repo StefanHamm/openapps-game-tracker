@@ -49,13 +49,6 @@ data class CoreSettings(
     val keepScreenOn: Boolean = true
 )
 
-data class ExternalDisplayInfo(
-    val id: String,
-    val name: String,
-    val isConnected: Boolean = false,
-    val isConnecting: Boolean = false
-)
-
 /**
  * Game-agnostic scoreboard snapshot that any specialized game app can provide
  * to the shared Cast / Big Screen presentation mode.
@@ -73,4 +66,15 @@ data class CastScoreboardState(
     val roundNumber: Int,
     val targetScore: Int? = null,
     val rankedScores: List<CastPlayerScore>
+)
+
+/**
+ * Snapshot of an already-running match that would be replaced if the user taps
+ * Play on a group in the Groups screen.
+ */
+data class ActiveGroupPlayMatch(
+    val gameTitle: String? = null,
+    val activeGroupName: String? = null,
+    val canSaveProgress: Boolean = false,
+    val isSyncedGuest: Boolean = false
 )

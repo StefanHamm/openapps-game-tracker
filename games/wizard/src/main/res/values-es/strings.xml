@@ -2,7 +2,6 @@
 <resources>
     <string name="wizard_game_title">Wizard</string>
     <string name="wizard_tagline">Contador de bazas</string>
-    <string name="wizard_launcher_title">Wizard</string>
     <string name="wizard_launcher_subtitle">Apuesta y gana bazas</string>
     <string name="wizard_all_games">Juegos</string>
     <string name="wizard_player_count_note">Wizard oficial es de 3–6 jugadores. Con %1$d se juegan hasta %2$d rondas.</string>
@@ -55,4 +54,38 @@
     <string name="wizard_winner_subtitle">Puntuación final %1$d tras %2$d rondas.</string>
     <string name="wizard_all_numbers">Tabla</string>
     <string name="wizard_hide_numbers">Ocultar</string>
+
+    <string name="wizard_mode_section">Modo de juego</string>
+    <string name="wizard_mode_standard">Estándar</string>
+    <string name="wizard_mode_extended">Extendido</string>
+    <string name="wizard_mode_extreme">Extreme</string>
+    <string name="wizard_mode_standard_desc">Wizard clásico de 60 cartas: predice bazas y acierta tu apuesta.</string>
+    <string name="wizard_mode_extended_desc">Cartas especiales (Aniversario): registra Bomba (bazas destruidas) y Nube (ajuste ±1).</string>
+    <string name="wizard_mode_extreme_desc">Wizard Extreme: sellos de color (2), negros (3), blancos (4) y Mago Negro. Gana menos penalización.</string>
+
+    <string name="wizard_rounds_custom_label">Rondas personalizadas</string>
+    <string name="wizard_rounds_custom_dialog_title">Rondas máximas</string>
+    <string name="wizard_rounds_custom_dialog_hint">Introduce rondas (%1$d–%2$d)</string>
+    <string name="wizard_rounds_hint_extreme">Se juegan %1$d rondas · gana menos penalización</string>
+    <string name="wizard_rounds_apply">Aplicar</string>
+
+    <string name="wizard_bomb_label">Bomba</string>
+    <string name="wizard_bomb_count_badge">%1$d bomba</string>
+    <string name="wizard_cloud_label">Nube</string>
+    <string name="wizard_bid_adjusted_label">Apuesta: %1$d (%2$s → %3$d)</string>
+    <string name="wizard_cards_bombed_plural">%1$d bazas (%2$d bomba)</string>
+
+    <string name="wizard_extreme_colored_seal">Color</string>
+    <string name="wizard_extreme_black_seal">Negro</string>
+    <string name="wizard_extreme_white_seal">Blanco</string>
+    <string name="wizard_extreme_black_magician">Mago Negro</string>
+    <string name="wizard_extreme_black_magician_active">Mago Negro · 4 − %1$d negros = %2$d</string>
+    <string name="wizard_extreme_clean_round">Ronda limpia (0 pts)</string>
+    <string name="wizard_extreme_penalty_points">+%1$d penaliz.</string>
+    <string name="wizard_extreme_summary_black_seals">Sellos negros: %1$d</string>
+    <string name="wizard_extreme_summary_magician">Mago Negro: %1$s</string>
+    <string name="wizard_extreme_clean_summary">%1$d/%2$d rondas limpias</string>
+    <string name="wizard_extreme_winner_subtitle">Menor penalización %1$d tras %2$d rondas.</string>
+    <string name="wizard_extreme_lowest_wins_badge">Gana el menor</string>
+    <string name="wizard_extreme_seal_legend">Color 2 · Negro 3 · Blanco 4</string>
 </resources>

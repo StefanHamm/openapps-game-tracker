@@ -1,13 +1,18 @@
 package com.scoredeck.template
 
+import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scoredeck.cast.CastDisplayController
+import com.scoredeck.cast.ScoreDeckCastVersion
+import com.scoredeck.cast.ui.CastOverlay
 import com.scoredeck.core.BaseScoreDeckActivity
 import com.scoredeck.core.R as CoreR
+import com.scoredeck.core.model.ActiveGroupPlayMatch
 import com.scoredeck.core.model.AppTab
 import com.scoredeck.core.model.CastScoreboardState
 import com.scoredeck.core.model.ComponentKind
@@ -29,17 +34,25 @@ class MainActivity : BaseScoreDeckActivity() {
 
     private val gameViewModel: TemplateGameViewModel by viewModels()
     private val statsViewModel: StatsViewModel by viewModels()
+    private val castController: CastDisplayController by lazy(LazyThreadSafetyMode.NONE) {
+        CastDisplayController(this)
+    }
 
+    override val supportsCast: Boolean = true
     override val hasStatsTab: Boolean = true
 
-    override val appTitle: String
-        get() = getString(R.string.app_name)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        lifecycle.addObserver(castController)
+    }
 
-    override val appSubtitle: String
-        get() = getString(R.string.app_tagline)
+    override val appTitleRes: Int = R.string.app_name
 
-    override val versionLabel: String
-        get() = getString(R.string.template_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+    override val brandIconRes: Int = R.drawable.ic_app_icon
+
+    override val appVersionName: String = BuildConfig.VERSION_NAME
+
+    override val appVersionCode: Int = BuildConfig.VERSION_CODE
 
     @Composable
     override fun rememberComponentVersions(): List<ComponentVersion> = listOf(
@@ -50,12 +63,41 @@ class MainActivity : BaseScoreDeckActivity() {
             kind = ComponentKind.MODULE
         ),
         ComponentVersion(
+            id = "cast",
+            displayName = stringResource(CoreR.string.settings_module_cast),
+            versionName = ScoreDeckCastVersion.VERSION_NAME,
+            kind = ComponentKind.MODULE
+        ),
+        ComponentVersion(
             id = "stats",
             displayName = stringResource(CoreR.string.settings_module_stats),
             versionName = ScoreDeckStatsVersion.VERSION_NAME,
             kind = ComponentKind.MODULE
         )
     )
+
+    @Composable
+    override fun isCastActive(): Boolean {
+        val castState by castController.uiState.collectAsStateWithLifecycle()
+        return castState.isCasting
+    }
+
+    override fun onOpenCast() {
+        castController.openSheet()
+    }
+
+    @Composable
+    override fun CastOverlay() {
+        val scoreboard = rememberCastScoreboard()
+        val waitingTitle = rememberAppTitle()
+        CastOverlay(
+            controller = castController,
+            scoreboard = scoreboard,
+            waitingTitle = waitingTitle
+        ) {
+            TvScreen()
+        }
+    }
 
     @Composable
     override fun TvScreen() {
@@ -78,7 +120,32 @@ class MainActivity : BaseScoreDeckActivity() {
         return match != null
     }
 
+    @Composable
+    override fun rememberActiveGroupPlayMatch(): ActiveGroupPlayMatch? {
+        val match by gameViewModel.match.collectAsStateWithLifecycle()
+        val active = match ?: return null
+        return ActiveGroupPlayMatch(
+            gameTitle = stringResource(R.string.template_game_name),
+            activeGroupName = active.groupName.takeIf { it.isNotBlank() },
+            canSaveProgress = active.hasAnyRecordedProgress()
+        )
+    }
+
     override fun onPlayWithGroup(group: PlayerGroup) {
+        if (gameViewModel.match.value != null) return
+        gameViewModel.startMatch(group = group, targetScore = 100)
+    }
+
+    override fun onReplaceGameWithGroup(group: PlayerGroup, savePrevious: Boolean) {
+        if (savePrevious) {
+            gameViewModel.match.value?.toMatchRecord(
+                gameTitle = getString(R.string.template_game_name),
+                completedAtEpochMs = System.currentTimeMillis(),
+                isLive = false
+            )?.let { record ->
+                statsViewModel.recordCompletedMatch(record, openSummaryAfterSave = false)
+            }
+        }
         gameViewModel.startMatch(group = group, targetScore = 100)
     }
 

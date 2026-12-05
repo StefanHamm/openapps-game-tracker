@@ -21,10 +21,7 @@
     <string name="stats_no_matching_players">Aucun joueur trouvé</string>
 
     <!-- Live Match Pulse Banner -->
-    <string name="stats_live_badge">DIRECT</string>
-    <string name="stats_live_banner_title">Stats en direct</string>
-    <string name="stats_live_banner_subtitle">%1$s • %2$s • Manche %3$d</string>
-    <string name="stats_live_inspect">Voir</string>
+    <string name="stats_live_badge">LIVE</string>
 
     <!-- Overview KPIs & Sections -->
     <string name="stats_kpi_games">Parties</string>

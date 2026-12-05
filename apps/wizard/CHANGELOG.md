@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:wizard`. Updated by `bumpVersion`.
 
+## [0.1.2] - 2026-12-05
+
+- Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), and custom max rounds; top bar shows the game name without a subtitle, removes the repeated title on setup and live cards, aligns localized app naming, and ships sharper in-app icons
+
 ## [0.1.1] - 2026-12-05
 
 - Show the Wizard icon without the dark launcher background

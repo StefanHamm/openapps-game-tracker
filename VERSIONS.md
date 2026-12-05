@@ -10,21 +10,22 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| `:apps:flipseven` | App | `0.1.2` | 3 | `flipseven/v0.1.2` |
-| `:apps:hub` | App | `0.2.0` | 3 | `hub/v0.2.0` |
-| `:apps:scrabble` | App | `0.1.1` | 2 | `scrabble/v0.1.1` |
-| `:apps:spynet` | App | `0.1.1` | 2 | `spynet/v0.1.1` |
-| `:apps:sushigo` | App | `0.1.1` | 2 | `sushigo/v0.1.1` |
-| `:apps:template` | App | `0.1.2` | 3 | `template/v0.1.2` |
-| `:apps:wizard` | App | `0.1.1` | 2 | `wizard/v0.1.1` |
-| `:games:flipseven` | Tracker | `0.1.2` | — | `games/flipseven/v0.1.2` |
-| `:games:scrabble` | Tracker | `0.1.1` | — | `games/scrabble/v0.1.1` |
-| `:games:spynet` | Tracker | `0.2.0` | — | `games/spynet/v0.2.0` |
-| `:games:sushigo` | Tracker | `0.1.1` | — | `games/sushigo/v0.1.1` |
-| `:games:wizard` | Tracker | `0.1.1` | — | `games/wizard/v0.1.1` |
-| `:core` | Platform | `0.1.2` | — | `core/v0.1.2` |
-| `:stats` | Platform | `0.1.1` | — | `stats/v0.1.1` |
-| `:sync` | Platform | `0.1.2` | — | `sync/v0.1.2` |
+| `:apps:flipseven` | App | `0.1.3` | 4 | `flipseven/v0.1.3` |
+| `:apps:hub` | App | `0.2.1` | 4 | `hub/v0.2.1` |
+| `:apps:scrabble` | App | `0.1.2` | 3 | `scrabble/v0.1.2` |
+| `:apps:spynet` | App | `0.1.2` | 3 | `spynet/v0.1.2` |
+| `:apps:sushigo` | App | `0.1.2` | 3 | `sushigo/v0.1.2` |
+| `:apps:template` | App | `0.1.3` | 4 | `template/v0.1.3` |
+| `:apps:wizard` | App | `0.1.2` | 3 | `wizard/v0.1.2` |
+| `:games:flipseven` | Tracker | `0.1.3` | — | `games/flipseven/v0.1.3` |
+| `:games:scrabble` | Tracker | `0.1.2` | — | `games/scrabble/v0.1.2` |
+| `:games:spynet` | Tracker | `0.2.1` | — | `games/spynet/v0.2.1` |
+| `:games:sushigo` | Tracker | `0.1.2` | — | `games/sushigo/v0.1.2` |
+| `:games:wizard` | Tracker | `0.2.0` | — | `games/wizard/v0.2.0` |
+| `:cast` | Platform | `0.1.0` | — | `cast/v0.1.0` |
+| `:core` | Platform | `0.1.3` | — | `core/v0.1.3` |
+| `:stats` | Platform | `0.1.2` | — | `stats/v0.1.2` |
+| `:sync` | Platform | `0.1.3` | — | `sync/v0.1.3` |
 <!-- VERSIONS_TABLE_END -->
 
 ## Managing Versions
@@ -95,68 +96,83 @@ Each installable app keeps a user-facing changelog next to its sources:
 
 New modules start at `0.1.0` (`versionCode=1` for apps). Add those keys by hand, then run `syncVersionsDoc`. After that, change versions only through `bumpVersion`.
 
-Agents working in this repo follow [`.cursor/rules/module-versioning.mdc`](.cursor/rules/module-versioning.mdc) and the `bump-module-version` skill: they run `versionImpact` after shipping changes and bump without waiting to be asked.
+Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/module-versioning.mdc`](.cursor/rules/module-versioning.mdc), [`.cursor/rules/auto-commit.mdc`](.cursor/rules/auto-commit.mdc), and the `bump-module-version` skill: they run `versionImpact` after shipping changes, bump without waiting to be asked, and automatically commit the code changes together with their version bumps and changelogs.
 
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-05** — `v0.2.1` (code `4`): Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), and custom max rounds. The top bar names the open game without repeating it on setup or live cards, with sharper in-app game icons and an aligned launcher background
 - **2026-12-05** — `v0.2.0` (code `3`): Ship SpyNet mission-star scoring. The game overview starts empty: add games from search, and hold one to remove it. The home screen is now Score Night, with a warmer game-night icon.
 - **2026-12-04** — `v0.1.1` (code `2`): Complete Material 3 Expressive UI upgrade across Hub and modules
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck All-in-One Hub app release with Game Picker, Flip 7 tracker, and local multiplayer sync.
 
 ### `:apps:flipseven`
+- **2026-12-05** — `v0.1.3` (code `4`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.2` (code `3`): Show the Flip 7 icon without the dark launcher background
 - **2026-12-04** — `v0.1.1` (code `2`): Ship Material 3 Expressive UI upgrade across Flip 7 and shared modules
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
 
 ### `:apps:wizard`
+- **2026-12-05** — `v0.1.2` (code `3`): Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), and custom max rounds; top bar shows the game name without a subtitle, removes the repeated title on setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Wizard icon without the dark launcher background
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Wizard Score app release built on `:core`, `:sync`, and `:games:wizard`.
 
 ### `:apps:scrabble`
+- **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Scrabble icon without the dark launcher background
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Scrabble Score app release built on `:core`, `:sync`, and `:games:scrabble`.
 
 ### `:apps:template`
+- **2026-12-05** — `v0.1.3` (code `4`): Align top bar, setup header, and live score card with the shared ScoreDeck template UI and sharper in-app icons
 - **2026-12-05** — `v0.1.2` (code `3`): Ship the shared icon display update
 - **2026-12-04** — `v0.1.1` (code `2`): Upgrade TemplateGameScreen and shared modules to Material 3 Expressive
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck starter template app release.
 
 ### `:games:flipseven`
+- **2026-12-05** — `v0.1.3`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.1.2`: Use the Flip 7 icon artwork without the launcher background
 - **2026-12-04** — `v0.1.1`: Upgrade Flip7Screen tiles, progress, and cards to Material 3 Expressive
 - **2026-12-04** — `v0.1.0`: Initial Flip 7 reusable game tracker (`Flip7Plugin`, card scoring rules, and sync codec).
 
 ### `:games:wizard`
+- **2026-12-05** — `v0.2.0`: Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), custom max rounds, and hide repeated game name on setup and live cards
 - **2026-12-05** — `v0.1.1`: Use the Wizard icon artwork without the launcher background
 - **2026-12-04** — `v0.1.0`: Initial Wizard reusable game tracker (`WizardPlugin`, trick-taking bidding/scoring rules, TV scoreboard, and sync codec).
 
 ### `:games:scrabble`
+- **2026-12-05** — `v0.1.2`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.1.1`: Use the Scrabble icon artwork without the launcher background
 - **2026-12-04** — `v0.1.0`: Initial Scrabble reusable game tracker (`ScrabblePlugin`, EN/DE/ES/FR tile sets, interactive Word Calculator, official end-game rack tally, TV scoreboard, and sync codec).
 
 ### `:core`
+- **2026-12-05** — `v0.1.3`: Draw in-app launcher artwork at full size so it stays sharp
 - **2026-12-05** — `v0.1.2`: Show the scoreboard on Cast TVs
 - **2026-12-04** — `v0.1.1`: Upgrade Cast, Groups, and Settings UI to Material 3 Expressive
 - **2026-12-04** — `v0.1.0`: Initial ScoreDeck Core module (Pill UI, themes, i18n, Groups, Settings, Cast, and `GameTrackerPlugin` contract).
 
 ### `:stats`
+- **2026-12-05** — `v0.1.2`: The live match button shows the group name and LIVE
 - **2026-12-04** — `v0.1.1`: Upgrade Stats screens, sheets, and charts to Material 3 Expressive
 - **2026-12-04** — `v0.1.0`: Initial cross-app Score Stats module (match history persistence, score progression line charts, wins distribution chart, player profiles, and auto-computed + game-specific match highlights).
 
 ### `:sync`
+- **2026-12-05** — `v0.1.3`: The live game button shows the group name
 - **2026-12-05** — `v0.1.2`: Show the selected game icon in the top bar without the launcher background
 - **2026-12-04** — `v0.1.1`: Upgrade LocalSyncSheet cards and typography to Material 3 Expressive
 - **2026-12-04** — `v0.1.0`: Initial Local Sync module (Google Nearby Connections Bluetooth/WLAN co-op protocol and UI sheet).
 
 ### `:games:spynet`
+- **2026-12-05** — `v0.2.1`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.2.0`: Score missions by stars, with team totals and a funding tiebreak
 
 ### `:apps:spynet`
+- **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Score SpyNet by mission stars, team totals, and a funding tiebreak
 
 ### `:apps:sushigo`
+- **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Sushi Go icon without the dark launcher background
 
 ### `:games:sushigo`
+- **2026-12-05** — `v0.1.2`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.1.1`: Use the Sushi Go icon artwork without the launcher background

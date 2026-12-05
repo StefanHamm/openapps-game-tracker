@@ -2,7 +2,6 @@
 <resources>
     <string name="sushigo_game_title">Sushi Go!</string>
     <string name="sushigo_tagline">Card-drafting score tracker</string>
-    <string name="sushigo_launcher_title">Sushi Go!</string>
     <string name="sushigo_launcher_subtitle">3-round sushi feast</string>
     <string name="sushigo_all_games">All Games</string>
     <string name="sushigo_rounds_badge">3 Rounds</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="scrabble_game_title">Scrabble</string>
     <string name="scrabble_tagline">Word score &amp; tile calculator</string>
-    <string name="scrabble_launcher_title">Scrabble</string>
     <string name="scrabble_launcher_subtitle">Words, bingos &amp; racks</string>
     <string name="scrabble_all_games">All Games</string>
     <string name="scrabble_player_count_note">Official Scrabble is 2–4 players. Playing with %1$d players works with turn rotation.</string>

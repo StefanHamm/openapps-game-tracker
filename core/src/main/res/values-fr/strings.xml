@@ -4,23 +4,17 @@
     <string name="nav_groups">Groupes</string>
     <string name="nav_game">Partie</string>
     <string name="nav_live_game">En cours</string>
+    <string name="nav_live_badge">LIVE</string>
     <string name="nav_stats">Stats</string>
     <string name="nav_settings">Paramètres</string>
 
-    <!-- Cast Top Bar & Sheet -->
+    <!-- Cast Top Bar & Shared TV Labels -->
     <string name="cast_button">Caster</string>
     <string name="cast_active">Diffusé</string>
-    <string name="cast_sheet_title">Diffuser sur un écran</string>
-    <string name="cast_external_displays">Écrans disponibles</string>
-    <string name="cast_no_displays">Recherche d\'écrans…</string>
-    <string name="cast_connect_display">Caster</string>
-    <string name="cast_disconnect">Arrêter</string>
-    <string name="cast_connecting">Connexion…</string>
-    <string name="cast_preview_tv">Aperçu TV</string>
-    <string name="cast_close_preview">Quitter l\'aperçu</string>
     <string name="cast_tv_waiting">Lancez une partie pour afficher les scores en direct</string>
     <string name="cast_tv_total">Total</string>
     <string name="cast_tv_round_short">M%1$d</string>
+    <string name="cast_tv_earlier_count">+%1$d préc.</string>
 
     <!-- Shared Game Labels -->
     <string name="game_choose_group">Choisir un groupe</string>
@@ -73,6 +67,17 @@
     <string name="groups_player_count">%1$d joueurs</string>
     <string name="groups_play_button">Jouer</string>
     <string name="groups_play_named">Jouer à %1$s</string>
+    <string name="groups_running_title">%1$s est déjà en cours</string>
+    <string name="groups_running_title_generic">Partie déjà en cours</string>
+    <string name="groups_running_body_same_group">Une partie avec %1$s est déjà en cours. Y retourner ou recommencer ?</string>
+    <string name="groups_running_body_other_group">Une partie avec %1$s est toujours en cours. Y retourner ou lancer une nouvelle partie avec %2$s ?</string>
+    <string name="groups_running_body_generic">Une partie est toujours en cours. Y retourner ou lancer une nouvelle partie avec %1$s ?</string>
+    <string name="groups_running_body_guest">Vous êtes synchronisé avec une partie en direct de %1$s. Lancer une nouvelle partie avec %2$s quittera cette session.</string>
+    <string name="groups_running_body_guest_generic">Vous êtes synchronisé avec une partie en direct. Lancer une nouvelle partie avec %1$s quittera cette session.</string>
+    <string name="groups_running_resume">Reprendre la partie</string>
+    <string name="groups_running_save_and_start">Sauver et relancer</string>
+    <string name="groups_running_discard_and_start">Ignorer et relancer</string>
+    <string name="groups_running_start_new">Lancer une nouvelle partie</string>
     <string name="groups_edit_button">Modifier</string>
     <string name="groups_delete_button">Supprimer</string>
     <string name="group_editor_create_title">Créer un groupe</string>
@@ -122,6 +127,7 @@
     <string name="settings_about_trackers">Compteurs</string>
     <string name="settings_about_modules">Modules</string>
     <string name="settings_module_core">ScoreDeck Core</string>
+    <string name="settings_module_cast">Diffusion TV</string>
     <string name="settings_module_stats">Statistiques</string>
     <string name="settings_module_sync">Synchro locale</string>
 

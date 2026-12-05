@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -95,7 +96,7 @@ fun SpyNetTvScreen(match: SpyNetMatch?) {
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = stringResource(R.plurals.spynet_funding_count, side.funding, side.funding),
+                                text = pluralStringResource(R.plurals.spynet_funding_count, side.funding, side.funding),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = TvMuted
                             )
@@ -135,7 +136,7 @@ fun SpyNetTvScreen(match: SpyNetMatch?) {
                                 color = if (leading) TvPositive else TvText
                             )
                             Text(
-                                text = stringResource(R.plurals.spynet_star_count, side.stars, side.stars),
+                                text = pluralStringResource(R.plurals.spynet_star_count, side.stars, side.stars),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = TvMuted
                             )

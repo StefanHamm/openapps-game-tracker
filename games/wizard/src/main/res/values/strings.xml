@@ -2,7 +2,6 @@
 <resources>
     <string name="wizard_game_title">Wizard</string>
     <string name="wizard_tagline">Trick-taking score tracker</string>
-    <string name="wizard_launcher_title">Wizard</string>
     <string name="wizard_launcher_subtitle">Bid &amp; win tricks</string>
     <string name="wizard_all_games">All Games</string>
     <string name="wizard_player_count_note">Official Wizard is 3–6 players. Playing with %1$d uses up to %2$d rounds.</string>
@@ -55,4 +54,38 @@
     <string name="wizard_winner_subtitle">Final score %1$d after %2$d rounds.</string>
     <string name="wizard_all_numbers">Grid</string>
     <string name="wizard_hide_numbers">Hide</string>
+
+    <string name="wizard_mode_section">Game Mode</string>
+    <string name="wizard_mode_standard">Standard</string>
+    <string name="wizard_mode_extended">Extended</string>
+    <string name="wizard_mode_extreme">Extreme</string>
+    <string name="wizard_mode_standard_desc">Classic 60-card Wizard: predict tricks and score exact bids.</string>
+    <string name="wizard_mode_extended_desc">Special cards (Anniversary): track Bomb destroyed tricks &amp; Cloud ±1 bid shifts.</string>
+    <string name="wizard_mode_extreme_desc">Wizard Extreme: track colored (2), black (3) &amp; white (4) seals plus Black Magician. Lowest penalty wins.</string>
+
+    <string name="wizard_rounds_custom_label">Custom max rounds</string>
+    <string name="wizard_rounds_custom_dialog_title">Custom Max Rounds</string>
+    <string name="wizard_rounds_custom_dialog_hint">Enter total rounds (%1$d–%2$d)</string>
+    <string name="wizard_rounds_hint_extreme">Plays %1$d rounds · lowest penalty score wins</string>
+    <string name="wizard_rounds_apply">Set</string>
+
+    <string name="wizard_bomb_label">Bomb</string>
+    <string name="wizard_bomb_count_badge">%1$d bombed</string>
+    <string name="wizard_cloud_label">Cloud</string>
+    <string name="wizard_bid_adjusted_label">Bid: %1$d (%2$s → %3$d)</string>
+    <string name="wizard_cards_bombed_plural">%1$d tricks (%2$d bombed)</string>
+
+    <string name="wizard_extreme_colored_seal">Color</string>
+    <string name="wizard_extreme_black_seal">Black</string>
+    <string name="wizard_extreme_white_seal">White</string>
+    <string name="wizard_extreme_black_magician">Black Magician</string>
+    <string name="wizard_extreme_black_magician_active">Black Magician · 4 − %1$d black = %2$d</string>
+    <string name="wizard_extreme_clean_round">Clean round (0 pts)</string>
+    <string name="wizard_extreme_penalty_points">+%1$d penalty</string>
+    <string name="wizard_extreme_summary_black_seals">Black seals: %1$d</string>
+    <string name="wizard_extreme_summary_magician">Black Magician: %1$s</string>
+    <string name="wizard_extreme_clean_summary">%1$d/%2$d clean rounds</string>
+    <string name="wizard_extreme_winner_subtitle">Lowest penalty %1$d after %2$d rounds.</string>
+    <string name="wizard_extreme_lowest_wins_badge">Lowest wins</string>
+    <string name="wizard_extreme_seal_legend">Color 2 · Black 3 · White 4</string>
 </resources>

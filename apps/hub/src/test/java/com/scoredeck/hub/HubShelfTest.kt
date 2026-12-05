@@ -54,6 +54,31 @@ class HubShelfTest {
     }
 
     @Test
+    fun move_relocatesItemAndIgnoresInvalidIndices() {
+        val current = listOf("flip7", "wizard", "scrabble")
+        assertEquals(listOf("wizard", "scrabble", "flip7"), HubShelf.move(current, 0, 2))
+        assertEquals(listOf("scrabble", "flip7", "wizard"), HubShelf.move(current, 2, 0))
+        assertEquals(current, HubShelf.move(current, 1, 1))
+        assertEquals(current, HubShelf.move(current, -1, 1))
+        assertEquals(current, HubShelf.move(current, 0, 5))
+    }
+
+    @Test
+    fun reorder_matchesOrderWhilePreservingCurrentMembership() {
+        val current = listOf("flip7", "wizard", "scrabble")
+        assertEquals(
+            listOf("scrabble", "flip7", "wizard"),
+            HubShelf.reorder(current, listOf("scrabble", "flip7", "wizard"))
+        )
+        // Unknown ids are ignored, duplicates collapsed, and missing current ids stay appended.
+        assertEquals(
+            listOf("scrabble", "flip7", "wizard"),
+            HubShelf.reorder(current, listOf("spynet", "scrabble", "scrabble", "flip7"))
+        )
+        assertEquals(current, HubShelf.reorder(current, current))
+    }
+
+    @Test
     fun acceptLastPlayed_keepsKnownIdsOnly() {
         assertEquals("wizard", HubShelf.acceptLastPlayed(" wizard ", catalog))
         assertNull(HubShelf.acceptLastPlayed(null, catalog))

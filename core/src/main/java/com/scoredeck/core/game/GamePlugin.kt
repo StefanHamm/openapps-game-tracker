@@ -35,9 +35,15 @@ data class GameDescriptor(
     /** Official maximum. Null when the game has no published cap. */
     val maxPlayers: Int? = null,
     val lowestScoreWins: Boolean = false,
-    /** Optional single-layer artwork used when [launcherForegroundRes] is not set. */
+    /**
+     * In-app mark, artwork only. Lives in the game module as `ic_<game>_icon`
+     * so the hub and the solo app show the same picture.
+     */
     @DrawableRes val iconDrawableRes: Int? = null,
-    /** Home-screen icon artwork, without the launcher background. */
+    /**
+     * Older 108dp launcher foreground. Prefer [iconDrawableRes].
+     * The home-screen icon itself lives in the app module.
+     */
     @DrawableRes val launcherForegroundRes: Int? = null
 )
 

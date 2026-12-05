@@ -29,7 +29,7 @@ object SushiGoPlugin : GameTrackerPlugin {
         minPlayers = SushiGoController.MIN_PLAYERS,
         maxPlayers = SushiGoController.MAX_PLAYERS,
         lowestScoreWins = false,
-        launcherForegroundRes = R.drawable.ic_sushigo_launcher_foreground
+        iconDrawableRes = R.drawable.ic_sushigo_icon
     )
 
     override fun createController(): GameController = SushiGoController()

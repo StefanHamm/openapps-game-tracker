@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ScoreDeck TV</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+</head>
+<body>
+  <main id="app" class="app app--waiting" aria-live="polite">
+    <section id="waitingView" class="waiting">
+      <div class="waiting__badge">ScoreDeck</div>
+      <h1 id="waitingTitle" class="waiting__title">ScoreDeck</h1>
+      <p id="waitingText" class="waiting__subtitle">Waiting for game…</p>
+    </section>
+
+    <section id="scoreboardView" class="scoreboard" hidden>
+      <header class="header">
+        <div class="header__titles">
+          <h1 id="gameTitle" class="header__title"></h1>
+          <p id="groupName" class="header__group"></p>
+        </div>
+        <div class="header__pills">
+          <span id="roundPill" class="pill pill--accent" hidden></span>
+          <span id="targetPill" class="pill" hidden></span>
+        </div>
+      </header>
+
+      <section id="playersGrid" class="players-grid" role="list"></section>
+
+      <footer class="footer">
+        <span id="brandText" class="footer__brand">ScoreDeck</span>
+      </footer>
+    </section>
+  </main>
+
+  <script src="receiver.js"></script>
+</body>
+</html>

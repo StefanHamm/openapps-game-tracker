@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:sushigo`. Updated by `bumpVersion`.
 
+## [0.1.2] - 2026-12-05
+
+- Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
+
 ## [0.1.1] - 2026-12-05
 
 - Show the Sushi Go icon without the dark launcher background

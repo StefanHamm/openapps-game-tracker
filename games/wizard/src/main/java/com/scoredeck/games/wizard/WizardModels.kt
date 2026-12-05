@@ -28,6 +28,27 @@ data class WizardPlayer(
 }
 
 @Serializable
+enum class WizardGameMode {
+    /** Classic 60-card Wizard: exact bids earn +20 + 10/trick, misses lose 10/off-trick. */
+    STANDARD,
+
+    /**
+     * Wizard Extended (Anniversary / Special Cards edition):
+     * adds Bomb (destroyed tricks reducing the round trick total) and
+     * Cloud (mid-round ±1/±2 bid adjustment) with larger deck defaults.
+     */
+    EXTENDED,
+
+    /**
+     * Wizard Extreme (AMIGO):
+     * remaining colored seals (2 pts), black penalty seals (3 pts), white joker seals (4 pts),
+     * and optional Black Magician role (max(0, 4 - other players' black seals)).
+     * Lowest penalty score wins.
+     */
+    EXTREME
+}
+
+@Serializable
 enum class WizardBidRule {
     /** Free bidding: total bids may equal the number of cards dealt in the round. */
     STANDARD,
@@ -54,25 +75,50 @@ enum class WizardRoundPhase {
 @Serializable
 data class WizardPlayerEntry(
     val bid: Int? = null,
-    val tricks: Int? = null
+    val tricks: Int? = null,
+    val cloudAdjustment: Int = 0,
+    val coloredSeals: Int = 0,
+    val blackSeals: Int = 0,
+    val whiteSeals: Int = 0,
+    val isBlackMagician: Boolean = false
 ) {
+    /** Effective bid after any Wizard Extended Cloud (+1 / -1) adjustment. */
+    val effectiveBid: Int?
+        get() = bid?.let { it + cloudAdjustment }
+
     val isEmpty: Boolean
-        get() = bid == null && tricks == null
+        get() = bid == null &&
+            tricks == null &&
+            cloudAdjustment == 0 &&
+            coloredSeals == 0 &&
+            blackSeals == 0 &&
+            whiteSeals == 0 &&
+            !isBlackMagician
 
     val isScored: Boolean
         get() = bid != null && tricks != null
 
     val isExactHit: Boolean
-        get() = bid != null && tricks != null && bid == tricks
+        get() {
+            val target = effectiveBid ?: return false
+            val t = tricks ?: return false
+            return target == t
+        }
+
+    val hasExtremeActivity: Boolean
+        get() = isBlackMagician || coloredSeals > 0 || blackSeals > 0 || whiteSeals > 0
+
+    val totalExtremeSeals: Int
+        get() = coloredSeals + blackSeals + whiteSeals
 
     /**
-     * Official Wizard scoring:
-     * - Exact bid (`bid == tricks`): +20 + (10 × tricks)
-     * - Missed bid (`bid != tricks`): -10 × |tricks - bid|
+     * Official Wizard scoring (Standard & Extended):
+     * - Exact bid (`effectiveBid == tricks`): +20 + (10 × tricks)
+     * - Missed bid (`effectiveBid != tricks`): -10 × |tricks - effectiveBid|
      * Returns null until both bid and tricks have been entered.
      */
     fun calculateScore(): Int? {
-        val b = bid ?: return null
+        val b = effectiveBid ?: return null
         val t = tricks ?: return null
         return if (b == t) {
             WizardController.EXACT_BID_BONUS + (WizardController.POINTS_PER_TRICK * t)
@@ -80,34 +126,63 @@ data class WizardPlayerEntry(
             -WizardController.PENALTY_PER_OFF_TRICK * abs(t - b)
         }
     }
+
+    /**
+     * Official Wizard Extreme penalty scoring:
+     * - Black Magician: max(0, 4 - black seals taken by all other players this round)
+     * - Apprentice: coloredSeals × 2 + blackSeals × 3 + whiteSeals × 4
+     */
+    fun calculateExtremePenalty(otherPlayersBlackSeals: Int): Int =
+        if (isBlackMagician) {
+            (WizardController.EXTREME_BLACK_MAGICIAN_BASE_PENALTY - otherPlayersBlackSeals)
+                .coerceAtLeast(0)
+        } else {
+            (coloredSeals * WizardController.EXTREME_COLORED_SEAL_PENALTY) +
+                (blackSeals * WizardController.EXTREME_BLACK_SEAL_PENALTY) +
+                (whiteSeals * WizardController.EXTREME_WHITE_SEAL_PENALTY)
+        }
 }
 
 @Serializable
 data class WizardRoundRecord(
     val roundNumber: Int,
     val dealerId: String? = null,
+    val bombedTricks: Int = 0,
     val entries: Map<String, WizardPlayerEntry>,
     val deltas: Map<String, Int>
 )
 
 data class WizardTvRoundRow(
     val roundNumber: Int,
-    val entries: Map<String, WizardPlayerEntry>
+    val entries: Map<String, WizardPlayerEntry>,
+    val deltas: Map<String, Int?> = emptyMap(),
+    val bombedTricks: Int = 0
 )
 
 @Serializable
 data class WizardMatch(
     val groupName: String,
     val totalRounds: Int,
+    val mode: WizardGameMode = WizardGameMode.STANDARD,
     val bidRule: WizardBidRule = WizardBidRule.STANDARD,
     val players: List<WizardPlayer>,
     val previousScores: Map<String, Int>,
     val currentEntries: Map<String, WizardPlayerEntry>,
     val round: Int = 1,
     val phase: WizardRoundPhase = WizardRoundPhase.BIDDING,
+    val bombedTricks: Int = 0,
     val isFinished: Boolean = false,
     val history: List<WizardRoundRecord> = emptyList()
 ) {
+    val isExtendedMode: Boolean
+        get() = mode == WizardGameMode.EXTENDED
+
+    val isExtremeMode: Boolean
+        get() = mode == WizardGameMode.EXTREME
+
+    val lowestScoreWins: Boolean
+        get() = mode == WizardGameMode.EXTREME
+
     val canGoToPreviousRound: Boolean
         get() = history.isNotEmpty()
 
@@ -129,14 +204,35 @@ data class WizardMatch(
     val firstBidderId: String?
         get() = players.getOrNull(firstBidderIndex)?.id
 
+    val blackMagicianId: String?
+        get() = if (isExtremeMode) players.firstOrNull { entryOf(it.id).isBlackMagician }?.id else null
+
+    val totalExtremeBlackSeals: Int
+        get() = if (isExtremeMode) players.sumOf { entryOf(it.id).blackSeals } else 0
+
     fun entryOf(playerId: String): WizardPlayerEntry =
         currentEntries[playerId] ?: WizardPlayerEntry()
 
     fun bidOf(playerId: String): Int? = entryOf(playerId).bid
 
+    fun effectiveBidOf(playerId: String): Int? = entryOf(playerId).effectiveBid
+
+    fun cloudAdjustmentOf(playerId: String): Int = entryOf(playerId).cloudAdjustment
+
     fun tricksOf(playerId: String): Int? = entryOf(playerId).tricks
 
-    fun roundScore(playerId: String): Int? = entryOf(playerId).calculateScore()
+    fun roundScore(playerId: String): Int? {
+        if (isFinished) return null
+        val entry = entryOf(playerId)
+        return if (isExtremeMode) {
+            val otherBlack = players
+                .filter { it.id != playerId }
+                .sumOf { entryOf(it.id).blackSeals }
+            entry.calculateExtremePenalty(otherBlack)
+        } else {
+            entry.calculateScore()
+        }
+    }
 
     fun totalScore(playerId: String): Int =
         (previousScores[playerId] ?: 0) + (roundScore(playerId) ?: 0)
@@ -150,8 +246,14 @@ data class WizardMatch(
     val totalBids: Int
         get() = players.sumOf { bidOf(it.id) ?: 0 }
 
+    val totalEffectiveBids: Int
+        get() = players.sumOf { effectiveBidOf(it.id) ?: 0 }
+
     val bidDifferenceFromRound: Int
         get() = totalBids - round
+
+    val effectiveRoundTricks: Int
+        get() = if (isExtendedMode) (round - bombedTricks).coerceAtLeast(0) else round
 
     val enteredTricksCount: Int
         get() = players.count { tricksOf(it.id) != null }
@@ -163,10 +265,10 @@ data class WizardMatch(
         get() = players.sumOf { tricksOf(it.id) ?: 0 }
 
     val remainingTricks: Int
-        get() = round - totalTricks
+        get() = effectiveRoundTricks - totalTricks
 
     val forbidsEvenBidsNow: Boolean
-        get() = !isFinished && bidRule.forbidsEvenBidsInRound(round)
+        get() = !isFinished && !isExtremeMode && bidRule.forbidsEvenBidsInRound(round)
 
     /**
      * When the Hook Rule (no even bids) applies to the current round and every non-dealer
@@ -183,74 +285,114 @@ data class WizardMatch(
         return forbidden.takeIf { it in 0..round }
     }
 
-    /** True if all bids are entered and their sum violates the active Hook Rule. */
+    /** True if all initial bids are entered and their sum violates the active Hook Rule. */
     val hasEvenBidViolation: Boolean
         get() = forbidsEvenBidsNow && allBidsEntered && totalBids == round
 
     val canProceedToTricks: Boolean
-        get() = !isFinished && allBidsEntered && !hasEvenBidViolation
+        get() = !isFinished && !isExtremeMode && allBidsEntered && !hasEvenBidViolation
 
     val canCommitRound: Boolean
-        get() = !isFinished &&
-            allBidsEntered &&
-            !hasEvenBidViolation &&
-            allTricksEntered &&
-            totalTricks == round
+        get() = when {
+            isFinished -> false
+            isExtremeMode -> players.isNotEmpty()
+            else -> allBidsEntered &&
+                !hasEvenBidViolation &&
+                allTricksEntered &&
+                totalTricks == effectiveRoundTricks
+        }
+
+    fun canAdjustCloud(playerId: String, delta: Int): Boolean {
+        if (isFinished || !isExtendedMode || delta == 0) return false
+        val entry = entryOf(playerId)
+        val baseBid = entry.bid ?: return false
+        val nextAdj = entry.cloudAdjustment + delta
+        if (nextAdj !in -WizardController.MAX_CLOUD_ADJUSTMENT..WizardController.MAX_CLOUD_ADJUSTMENT) {
+            return false
+        }
+        return (baseBid + nextAdj) in 0..round
+    }
 
     /**
      * When exactly one player is missing their tricks count and the remaining tricks
-     * fall within 0..round, returns (player, remainingTricks) for one-tap auto-fill.
+     * fall within 0..effectiveRoundTricks, returns (player, remainingTricks) for one-tap auto-fill.
      */
     fun soleRemainingTricksPlayer(): Pair<WizardPlayer, Int>? {
-        if (isFinished || phase != WizardRoundPhase.TRICKS) return null
+        if (isFinished || isExtremeMode || phase != WizardRoundPhase.TRICKS) return null
         val missing = players.filter { tricksOf(it.id) == null }
         if (missing.size != 1) return null
         val rem = remainingTricks
-        if (rem !in 0..round) return null
+        if (rem !in 0..effectiveRoundTricks) return null
         return missing.first() to rem
     }
 
     val hasInProgressEntries: Boolean
-        get() = currentEntries.values.any { !it.isEmpty }
+        get() = currentEntries.values.any { !it.isEmpty } || (isExtendedMode && bombedTricks > 0)
 
-    fun hasAnyScoredData(): Boolean =
+    fun hasAnyScoredData(): Boolean = if (isExtremeMode) {
+        history.isNotEmpty() || currentEntries.values.any { it.hasExtremeActivity }
+    } else {
         history.isNotEmpty() || currentEntries.values.any { it.isScored }
+    }
 
     fun hasAnyRecordedProgress(): Boolean = hasAnyScoredData()
 
     fun exactHitsCount(playerId: String): Int {
         val pastHits = history.count { it.entries[playerId]?.isExactHit == true }
-        val currentHit = if (entryOf(playerId).isExactHit) 1 else 0
+        val currentHit = if (!isFinished && entryOf(playerId).isExactHit) 1 else 0
         return pastHits + currentHit
     }
 
     fun scoredRoundsCount(playerId: String): Int {
         val pastCount = history.count { it.entries[playerId]?.isScored == true }
-        val currentCount = if (entryOf(playerId).isScored) 1 else 0
+        val currentCount = if (!isFinished && entryOf(playerId).isScored) 1 else 0
         return pastCount + currentCount
     }
 
-    fun rankedPlayers(): List<WizardPlayer> =
+    fun cleanExtremeRoundsCount(playerId: String): Int {
+        val pastClean = history.count { (it.deltas[playerId] ?: -1) == 0 }
+        return pastClean
+    }
+
+    fun rankedPlayers(): List<WizardPlayer> = if (lowestScoreWins) {
+        players.sortedWith(
+            compareBy<WizardPlayer> { totalScore(it.id) }
+                .thenBy { it.name.lowercase() }
+        )
+    } else {
         players.sortedWith(
             compareByDescending<WizardPlayer> { totalScore(it.id) }
                 .thenBy { it.name.lowercase() }
         )
+    }
 
     fun rankOf(playerId: String): Int {
         val myScore = totalScore(playerId)
-        return 1 + players.count { totalScore(it.id) > myScore }
+        return if (lowestScoreWins) {
+            1 + players.count { totalScore(it.id) < myScore }
+        } else {
+            1 + players.count { totalScore(it.id) > myScore }
+        }
     }
 
     fun leaderIds(): Set<String> {
         if (players.isEmpty() || !hasAnyScoredData()) return emptySet()
-        val maxScore = players.maxOf { totalScore(it.id) }
-        return players.filter { totalScore(it.id) == maxScore }.map { it.id }.toSet()
+        val bestScore = if (lowestScoreWins) {
+            players.minOf { totalScore(it.id) }
+        } else {
+            players.maxOf { totalScore(it.id) }
+        }
+        return players.filter { totalScore(it.id) == bestScore }.map { it.id }.toSet()
     }
 
     fun winners(): List<WizardPlayer> {
         if (!isFinished || players.isEmpty()) return emptyList()
-        val maxScore = players.maxOf { totalScore(it.id) }
-        return rankedPlayers().filter { totalScore(it.id) == maxScore }
+        val bestScore = if (lowestScoreWins) {
+            players.minOf { totalScore(it.id) }
+        } else {
+            players.maxOf { totalScore(it.id) }
+        }
+        return rankedPlayers().filter { totalScore(it.id) == bestScore }
     }
 
     fun toMatchRecord(
@@ -263,7 +405,11 @@ data class WizardMatch(
 
         val completedRounds = history.sortedBy { it.roundNumber }
         val includeCurrentRound = !isFinished && (
-            currentEntries.values.any { it.isScored } || completedRounds.isEmpty()
+            if (isExtremeMode) {
+                currentEntries.values.any { it.hasExtremeActivity } || completedRounds.isEmpty()
+            } else {
+                currentEntries.values.any { it.isScored } || completedRounds.isEmpty()
+            }
         )
 
         val allRecords = buildList {
@@ -273,6 +419,7 @@ data class WizardMatch(
                     WizardRoundRecord(
                         roundNumber = round,
                         dealerId = dealerId,
+                        bombedTricks = if (isExtendedMode) bombedTricks else 0,
                         entries = players.associate { it.id to entryOf(it.id) },
                         deltas = players.associate { it.id to (roundScore(it.id) ?: 0) }
                     )
@@ -282,8 +429,12 @@ data class WizardMatch(
 
         val finalScores = players.associate { it.id to totalScore(it.id) }
         val winnerIds = if (hasAnyScoredData()) {
-            val maxScore = finalScores.values.maxOrNull() ?: 0
-            players.filter { (finalScores[it.id] ?: 0) == maxScore }.map { it.id }
+            val bestScore = if (lowestScoreWins) {
+                finalScores.values.minOrNull() ?: 0
+            } else {
+                finalScores.values.maxOrNull() ?: 0
+            }
+            players.filter { (finalScores[it.id] ?: 0) == bestScore }.map { it.id }
         } else {
             emptyList()
         }
@@ -291,14 +442,19 @@ data class WizardMatch(
         val roundSnapshots = allRecords.map { rec ->
             val tags = players.associate { p ->
                 val entry = rec.entries[p.id]
+                val delta = rec.deltas[p.id] ?: 0
                 val list = buildList {
-                    if (entry != null && entry.isScored) {
+                    if (isExtremeMode) {
+                        if (entry?.isBlackMagician == true) add("black_magician")
+                        if (delta == 0) add("clean_round") else add("penalty")
+                    } else if (entry != null && entry.isScored) {
                         if (entry.isExactHit) {
                             add("exact")
-                            if (entry.bid == 0) add("zero_hit")
+                            if (entry.effectiveBid == 0) add("zero_hit")
                         } else {
                             add("miss")
                         }
+                        if (entry.cloudAdjustment != 0) add("cloud")
                     }
                 }
                 p.id to list
@@ -317,14 +473,72 @@ data class WizardMatch(
             groupName = groupName,
             completedAtEpochMs = completedAtEpochMs,
             targetScore = null,
-            lowestScoreWins = false,
+            lowestScoreWins = lowestScoreWins,
             players = players.map { it.toCorePlayer() },
             rounds = roundSnapshots,
             finalScores = finalScores,
             winnerIds = winnerIds,
-            extraHighlights = computeWizardHighlights(allRecords),
+            extraHighlights = if (isExtremeMode) {
+                computeExtremeHighlights(allRecords)
+            } else {
+                computeWizardHighlights(allRecords)
+            },
             isLive = isLive
         )
+    }
+
+    private fun computeExtremeHighlights(records: List<WizardRoundRecord>): List<GameStatHighlight> {
+        if (records.isEmpty()) return emptyList()
+        val highlights = mutableListOf<GameStatHighlight>()
+
+        // 1. Spotless — most 0-penalty rounds (>= 2)
+        val cleanCounts = players.associateWith { player ->
+            records.count { rec -> (rec.deltas[player.id] ?: -1) == 0 }
+        }
+        val topClean = cleanCounts.maxByOrNull { it.value }
+        if (topClean != null && topClean.value >= 2) {
+            highlights += GameStatHighlight(
+                id = "wizard_extreme_spotless",
+                title = "Spotless",
+                playerName = topClean.key.name,
+                detail = "${topClean.value} zero-penalty rounds",
+                tone = HighlightTone.SECONDARY
+            )
+        }
+
+        // 2. Shadow Master — most Black Magician rounds with 0 penalty (or best Black Magician round)
+        val shadowWins = players.associateWith { player ->
+            records.count { rec ->
+                rec.entries[player.id]?.isBlackMagician == true && (rec.deltas[player.id] ?: 4) == 0
+            }
+        }
+        val topShadow = shadowWins.maxByOrNull { it.value }
+        if (topShadow != null && topShadow.value >= 1) {
+            highlights += GameStatHighlight(
+                id = "wizard_extreme_shadow_master",
+                title = "Shadow Master",
+                playerName = topShadow.key.name,
+                detail = "${topShadow.value} flawless Black Magician ${if (topShadow.value == 1) "round" else "rounds"}",
+                tone = HighlightTone.PRIMARY
+            )
+        }
+
+        // 3. Seal Magnet — most black penalty seals collected (>= 3)
+        val blackSealCounts = players.associateWith { player ->
+            records.sumOf { rec -> rec.entries[player.id]?.blackSeals ?: 0 }
+        }
+        val topBlack = blackSealCounts.maxByOrNull { it.value }
+        if (topBlack != null && topBlack.value >= 3) {
+            highlights += GameStatHighlight(
+                id = "wizard_extreme_black_seals",
+                title = "Black Seal Magnet",
+                playerName = topBlack.key.name,
+                detail = "${topBlack.value} black penalty seals",
+                tone = HighlightTone.ERROR
+            )
+        }
+
+        return highlights
     }
 
     private fun computeWizardHighlights(records: List<WizardRoundRecord>): List<GameStatHighlight> {
@@ -399,7 +613,7 @@ data class WizardMatch(
             players.forEach { player ->
                 val entry = rec.entries[player.id]
                 if (entry != null && entry.isExactHit) {
-                    val b = entry.bid ?: 0
+                    val b = entry.effectiveBid ?: 0
                     if (b > boldBid) {
                         boldBid = b
                         boldPlayer = player
@@ -422,7 +636,7 @@ data class WizardMatch(
         val zeroHits = players.associateWith { player ->
             scoredRecords.count { rec ->
                 val e = rec.entries[player.id]
-                e != null && e.isExactHit && e.bid == 0
+                e != null && e.isExactHit && e.effectiveBid == 0
             }
         }
         val topZero = zeroHits.maxByOrNull { it.value }
@@ -461,14 +675,20 @@ data class WizardMatch(
         val completed = history.asReversed().map { record ->
             WizardTvRoundRow(
                 roundNumber = record.roundNumber,
-                entries = record.entries
+                entries = record.entries,
+                deltas = record.deltas.mapValues { (_, v) -> v },
+                bombedTricks = record.bombedTricks
             )
         }
-        val liveOpen = !isFinished && players.any { !entryOf(it.id).isEmpty }
+        val liveOpen = !isFinished && (
+            players.any { !entryOf(it.id).isEmpty } || (isExtendedMode && bombedTricks > 0)
+        )
         val rows = if (liveOpen) {
             completed + WizardTvRoundRow(
                 roundNumber = round,
-                entries = players.associate { it.id to entryOf(it.id) }
+                entries = players.associate { it.id to entryOf(it.id) },
+                deltas = players.associate { it.id to roundScore(it.id) },
+                bombedTricks = if (isExtendedMode) bombedTricks else 0
             )
         } else {
             completed
@@ -500,6 +720,10 @@ enum class WizardActionType {
     SET_BID,
     SET_TRICKS,
     SET_PHASE,
+    SET_BOMBED_TRICKS,
+    SET_CLOUD_ADJUSTMENT,
+    SET_EXTREME_SEALS,
+    TOGGLE_BLACK_MAGICIAN,
     NEXT_ROUND,
     PREVIOUS_ROUND,
     REMATCH
@@ -510,7 +734,10 @@ data class WizardRemoteAction(
     val type: WizardActionType,
     val playerId: String? = null,
     val value: Int? = null,
-    val phase: WizardRoundPhase? = null
+    val phase: WizardRoundPhase? = null,
+    val coloredSeals: Int? = null,
+    val blackSeals: Int? = null,
+    val whiteSeals: Int? = null
 )
 
 object WizardSyncCodec {

@@ -39,6 +39,14 @@ class HubShelfStore(context: Context) {
         }
     }
 
+    suspend fun reorder(orderedIds: List<String>) {
+        dataStore.edit { prefs ->
+            val current = HubShelf.decode(prefs[Keys.IDS])
+            val next = HubShelf.reorder(current, orderedIds)
+            prefs[Keys.IDS] = HubShelf.encode(next)
+        }
+    }
+
     suspend fun setLastPlayed(id: String) {
         dataStore.edit { prefs ->
             prefs[Keys.LAST_PLAYED] = id

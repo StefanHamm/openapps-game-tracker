@@ -49,14 +49,14 @@
         </aapt:attr>
     </path>
 
-    <!-- Gentle lower evening plane -->
-    <path android:pathData="M0,74 L108,52 L108,108 L0,108 Z">
+    <!-- Lower evening plane on the shared ScoreDeck diagonal -->
+    <path android:pathData="M0,71 L108,35 L108,108 L0,108 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:endX="108"
                 android:endY="108"
                 android:startX="0"
-                android:startY="62"
+                android:startY="54"
                 android:type="linear">
                 <item
                     android:color="#553B0764"
@@ -68,14 +68,14 @@
         </aapt:attr>
     </path>
 
-    <!-- Warm gold hairline, the ScoreDeck diagonal in a friendlier color -->
-    <path android:pathData="M0,72.4 L108,50.4 L108,52.8 L0,74.8 Z">
+    <!-- Warm gold hairline on the shared ScoreDeck diagonal -->
+    <path android:pathData="M0,70.2 L108,34.2 L108,36.6 L0,72.6 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:endX="108"
-                android:endY="51"
+                android:endY="35"
                 android:startX="0"
-                android:startY="73"
+                android:startY="71"
                 android:type="linear">
                 <item
                     android:color="#33FDE68A"

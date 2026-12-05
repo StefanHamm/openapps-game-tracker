@@ -11,16 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.scoredeck.core.game.GameDescriptor
 
 /**
- * Launcher foreground artwork only. The vector is drawn on the 108dp adaptive-icon
- * canvas, so it is scaled up to the 66dp safe zone and the slate background is left off.
+ * In-app mark. The drawable is the artwork only, already cropped to the area
+ * visible on the home-screen icon, so it fills the slot without the slate plate.
  */
 @Composable
 fun GameAppIcon(
@@ -31,13 +29,7 @@ fun GameAppIcon(
     Image(
         painter = painterResource(foregroundRes),
         contentDescription = contentDescription,
-        modifier = modifier
-            .clipToBounds()
-            .graphicsLayer {
-                val zoom = 108f / 66f
-                scaleX = zoom
-                scaleY = zoom
-            },
+        modifier = modifier,
         contentScale = ContentScale.Fit
     )
 }
@@ -48,18 +40,12 @@ fun GameMark(
     modifier: Modifier = Modifier,
     contentDescription: String? = null
 ) {
-    val launcherForegroundRes = descriptor.launcherForegroundRes
-    val iconDrawableRes = descriptor.iconDrawableRes
+    val iconDrawableRes = descriptor.iconDrawableRes ?: descriptor.launcherForegroundRes
     when {
-        launcherForegroundRes != null -> GameAppIcon(
-            foregroundRes = launcherForegroundRes,
+        iconDrawableRes != null -> GameAppIcon(
+            foregroundRes = iconDrawableRes,
             contentDescription = contentDescription,
             modifier = modifier
-        )
-        iconDrawableRes != null -> Image(
-            painter = painterResource(iconDrawableRes),
-            contentDescription = contentDescription,
-            modifier = modifier.clip(CircleShape)
         )
         else -> Box(
             modifier = modifier

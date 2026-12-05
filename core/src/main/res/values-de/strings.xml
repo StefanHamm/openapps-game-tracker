@@ -4,23 +4,17 @@
     <string name="nav_groups">Gruppen</string>
     <string name="nav_game">Spiel</string>
     <string name="nav_live_game">Live</string>
+    <string name="nav_live_badge">LIVE</string>
     <string name="nav_stats">Statistik</string>
     <string name="nav_settings">Einstellungen</string>
 
-    <!-- Cast Top Bar & Sheet -->
+    <!-- Cast Top Bar & Shared TV Labels -->
     <string name="cast_button">Casten</string>
     <string name="cast_active">Aktiv</string>
-    <string name="cast_sheet_title">Auf Bildschirm übertragen</string>
-    <string name="cast_external_displays">Verfügbare Bildschirme</string>
-    <string name="cast_no_displays">Suche nach Bildschirmen…</string>
-    <string name="cast_connect_display">Casten</string>
-    <string name="cast_disconnect">Stoppen</string>
-    <string name="cast_connecting">Verbinden…</string>
-    <string name="cast_preview_tv">TV-Vorschau</string>
-    <string name="cast_close_preview">Vorschau beenden</string>
     <string name="cast_tv_waiting">Starte ein Spiel, um Live-Punkte anzuzeigen</string>
     <string name="cast_tv_total">Gesamt</string>
     <string name="cast_tv_round_short">R%1$d</string>
+    <string name="cast_tv_earlier_count">+%1$d früher</string>
 
     <!-- Shared Game Labels -->
     <string name="game_choose_group">Gruppe wählen</string>
@@ -73,6 +67,17 @@
     <string name="groups_player_count">%1$d Spieler</string>
     <string name="groups_play_button">Spielen</string>
     <string name="groups_play_named">%1$s spielen</string>
+    <string name="groups_running_title">%1$s läuft bereits</string>
+    <string name="groups_running_title_generic">Spiel läuft bereits</string>
+    <string name="groups_running_body_same_group">Ein Spiel mit %1$s läuft bereits. Zurückkehren oder neu starten?</string>
+    <string name="groups_running_body_other_group">Ein Spiel mit %1$s läuft noch. Zurückkehren oder ein neues Spiel mit %2$s starten?</string>
+    <string name="groups_running_body_generic">Ein Spiel läuft noch. Zurückkehren oder ein neues Spiel mit %1$s starten?</string>
+    <string name="groups_running_body_guest">Du bist mit dem laufenden Spiel von %1$s synchronisiert. Ein neues Spiel mit %2$s beendet diese Sitzung.</string>
+    <string name="groups_running_body_guest_generic">Du bist mit einem laufenden Spiel synchronisiert. Ein neues Spiel mit %1$s beendet diese Sitzung.</string>
+    <string name="groups_running_resume">Aktuelles Spiel fortsetzen</string>
+    <string name="groups_running_save_and_start">Speichern &amp; neu starten</string>
+    <string name="groups_running_discard_and_start">Verwerfen &amp; neu starten</string>
+    <string name="groups_running_start_new">Neues Spiel starten</string>
     <string name="groups_edit_button">Bearbeiten</string>
     <string name="groups_delete_button">Löschen</string>
     <string name="group_editor_create_title">Gruppe erstellen</string>
@@ -122,6 +127,7 @@
     <string name="settings_about_trackers">Tracker</string>
     <string name="settings_about_modules">Module</string>
     <string name="settings_module_core">ScoreDeck Core</string>
+    <string name="settings_module_cast">Bildschirm-Cast</string>
     <string name="settings_module_stats">Spielstatistik</string>
     <string name="settings_module_sync">Lokal-Sync</string>
 

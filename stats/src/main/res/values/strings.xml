@@ -22,9 +22,6 @@
 
     <!-- Live Match Pulse Banner -->
     <string name="stats_live_badge">LIVE</string>
-    <string name="stats_live_banner_title">Live Match Stats</string>
-    <string name="stats_live_banner_subtitle">%1$s • %2$s • Round %3$d</string>
-    <string name="stats_live_inspect">Inspect</string>
 
     <!-- Overview KPIs & Sections -->
     <string name="stats_kpi_games">Games Played</string>

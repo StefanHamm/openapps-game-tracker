@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <group android:translateX="-18" android:translateY="-18">
+
+    <path
+        android:fillColor="#33000000"
+        android:pathData="M18,56 C26,42 39,34 54,34 C69,34 82,42 90,56 C82,70 69,78 54,78 C39,78 26,70 18,56 Z" />
+
+    <path android:pathData="M18,52 C26,38 39,30 54,30 C69,30 82,38 90,52 C82,66 69,74 54,74 C39,74 26,66 18,52 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="90"
+                android:endY="52"
+                android:startX="18"
+                android:startY="52"
+                android:type="linear">
+                <item android:color="#E0F2FE" android:offset="0.0" />
+                <item android:color="#BAE6FD" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path
+        android:fillColor="#38FFFFFF"
+        android:pathData="M32,49 C37,43 45,39 54,39 C63,39 71,43 76,49 C71,45 63,42 54,42 C45,42 37,45 32,49 Z" />
+
+    <path
+        android:fillColor="#0C4A6E"
+        android:pathData="M54,38 C61.73,38 68,44.27 68,52 C68,59.73 61.73,66 54,66 C46.27,66 40,59.73 40,52 C40,44.27 46.27,38 54,38 Z" />
+
+    <path android:pathData="M54,42 C59.52,42 64,46.48 64,52 C64,57.52 59.52,62 54,62 C48.48,62 44,57.52 44,52 C44,46.48 48.48,42 54,42 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="64"
+                android:endY="62"
+                android:startX="44"
+                android:startY="42"
+                android:type="linear">
+                <item android:color="#22D3EE" android:offset="0.0" />
+                <item android:color="#0EA5E9" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M54,46 C57.31,46 60,48.69 60,52 C60,55.31 57.31,58 54,58 C50.69,58 48,55.31 48,52 C48,48.69 50.69,46 54,46 Z" />
+    </group>
+</vector>

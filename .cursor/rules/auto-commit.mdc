@@ -1,0 +1,21 @@
+---
+description: Automatically commit completed changes together with version bumps and changelogs
+alwaysApply: true
+---
+
+# Auto-Commit Changes
+
+After finishing a task that modifies repository files — including code changes, version bumps (`versions.properties`, `VERSIONS.md`, `apps/*/CHANGELOG.md`), build configuration, tests, or documentation — automatically create a local git commit before finishing. Decide yourself. Do not ask first.
+
+Skip auto-committing only when:
+- The user explicitly asked not to commit.
+- Relevant verification (builds, unit tests, or `checkVersions`) failed and the change is not ready.
+
+## Workflow
+
+1. **Verify first**: Run the relevant builds/tests for the change.
+2. **Bump versions before committing**: For any shipping change, follow `.cursor/rules/module-versioning.mdc` (`versionImpact` -> `bumpVersion` for every `BUMP` module -> `checkVersions`) *before* committing, so the code changes, `versions.properties`, `VERSIONS.md`, and `apps/*/CHANGELOG.md` land in the same atomic commit.
+3. **Inspect `git status`**: Stage only the files belonging to the current task and its generated version/changelog updates. Do not sweep in unrelated pre-existing dirty files unless the user asked to commit them, and never stage secrets or local artifacts (`local.properties`, `pulled_apks/`, etc.).
+4. **Commit cleanly**: Write a concise commit message describing the change. When version bumps are included, list the bumped modules/versions in the commit body.
+5. **Stay local**: Do **not** run `git push`, create git tags, amend existing commits, or rewrite history unless explicitly asked.
+6. **Report in summary**: Include the commit hash, commit subject, and any module version bumps in your final response.

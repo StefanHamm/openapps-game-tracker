@@ -2,7 +2,6 @@
 <resources>
     <string name="flip7_game_title">Flip 7</string>
     <string name="flip7_tagline">Contador de cartas</string>
-    <string name="flip7_launcher_title">Flip 7</string>
     <string name="flip7_launcher_subtitle">Primero a 200 puntos</string>
     <string name="flip7_deck_section">Mazo y expansión</string>
     <string name="flip7_mode_classic">Clásico</string>

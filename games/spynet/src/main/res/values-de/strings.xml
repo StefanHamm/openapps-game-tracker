@@ -2,7 +2,6 @@
 <resources>
     <string name="spynet_game_title">SpyNet</string>
     <string name="spynet_tagline">Punktezähler für Operationen</string>
-    <string name="spynet_launcher_title">SpyNet</string>
     <string name="spynet_launcher_subtitle">Sterne am Spielende, Finanzierung nur bei Gleichstand</string>
     <string name="spynet_all_games">Alle Spiele</string>
     <string name="spynet_roster">2–4 Spieler</string>

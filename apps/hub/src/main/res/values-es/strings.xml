@@ -9,11 +9,12 @@
     <string name="hub_search_placeholder">Buscar juegos</string>
     <string name="hub_search_clear">Borrar búsqueda</string>
     <string name="hub_search_empty">Ningún juego coincide con la búsqueda</string>
+    <string name="hub_missing_game">¿Falta un juego?</string>
+    <string name="hub_missing_game_subject">Falta un juego: %1$s</string>
+    <string name="hub_missing_game_body">Busqué %1$s y no lo encontré.</string>
     <string name="hub_search_all_added">Todos los juegos ya están en tu lista</string>
     <string name="hub_search_already_added">Ese juego ya está en tu lista</string>
-    <string name="hub_hold_to_remove">Mantén pulsado un juego para quitarlo</string>
+    <string name="hub_done_editing">Listo</string>
     <string name="hub_remove_game">Quitar</string>
-    <string name="hub_remove_confirm_title">¿Quitar %1$s?</string>
-    <string name="hub_remove_confirm_body">Desaparece de tu lista. Puedes volver a añadirlo desde la búsqueda.</string>
-    <string name="hub_version">Score Night • v%1$s (%2$d)</string>
+    <string name="hub_reorder_game">Reordenar %1$s</string>
 </resources>

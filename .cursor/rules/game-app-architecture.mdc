@@ -7,11 +7,12 @@ alwaysApply: true
 
 Every game counter / score tracker in ScoreDeck **must** ship **both** as:
 
-1. **A reusable game library (`:games:<game>`)** implementing `GameTrackerPlugin` + `GameController` (including JSON sync snapshot/action codecs, a dedicated `TvContent` scoreboard for Cast/TV, localized strings in `en`/`de`/`es`/`fr`, and unit tests), **bundled into the All-in-One Hub (`:apps:hub`)** via `apps/hub/build.gradle.kts` and `apps/hub/src/main/java/com/scoredeck/hub/GameRegistry.kt`, **and**
-2. **A standalone solo Android app (`:apps:<game>`)** mounting only that game's plugin via `SyncedScoreDeckActivity`, with:
+1. **A reusable game library (`:games:<game>`)** implementing `GameTrackerPlugin` + `GameController` (including JSON sync snapshot/action codecs, a dedicated `TvContent` scoreboard for Cast/TV, localized strings in `en`/`de`/`es`/`fr`, and unit tests), **bundled into the All-in-One Hub (`:apps:hub`)** via `apps/hub/build.gradle.kts` and `apps/hub/src/main/java/com/scoredeck/hub/GameRegistry.kt`. Do not repeat the game name in launcher headers or live score cards — the shared top bar displays `descriptor.titleRes` in both the Hub and standalone apps. **And**
+2. **A standalone solo Android app (`:apps:<game>`)** mounting only that game's plugin via `SyncedScoreDeckActivity` (supplying only `gamePlugins`, `appVersionName`, and `appVersionCode` so top-bar title, empty subtitle, brand icon, and Settings About version formatting propagate automatically from `:core` and `:sync`), with:
    - its own unique `namespace` and `applicationId` (`com.scoredeck.<game>`),
-   - a unique adaptive launcher icon (`ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`) sharing the ScoreDeck obsidian-slate single-app background style,
-   - localized app strings (`values`, `values-de`, `values-es`, `values-fr`),
+   - a unique adaptive launcher icon in the app module only (`ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`) sharing the ScoreDeck obsidian-slate single-app background style,
+   - a separate in-app icon in the game module (`ic_<game>_icon.xml`), artwork only, set as `iconDrawableRes` so the hub and the solo app share it,
+   - `values/strings.xml` aliasing `<string name="app_name">@string/<game>_game_title</string>` so the home-screen label stays in sync with the game's localized `titleRes` (no per-locale `app_name` / `app_tagline` / version overrides in the app module),
    - `apps/<game>/CHANGELOG.md` initialized at `0.1.0`,
    - `settings.gradle.kts` entries for both `:games:<game>` and `:apps:<game>`,
    - `versions.properties` entries (`games.<game>.versionName=0.1.0`, `apps.<game>.versionName=0.1.0`, `apps.<game>.versionCode=1`), synced via `gradlew syncVersionsDoc`.

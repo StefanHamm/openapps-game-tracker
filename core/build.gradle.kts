@@ -34,8 +34,6 @@ android {
 dependencies {
     api(libs.androidx.core.ktx)
     api(libs.androidx.appcompat)
-    implementation(libs.androidx.mediarouter)
-    implementation(libs.play.services.cast.framework)
     api(libs.androidx.lifecycle.runtime.ktx)
     api(libs.androidx.lifecycle.runtime.compose)
     api(libs.androidx.lifecycle.viewmodel.compose)

@@ -1,5 +1,6 @@
 package com.scoredeck.core.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
@@ -57,9 +58,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -383,9 +387,10 @@ fun LiveStatsChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val description = stringResource(R.string.game_live_stats)
     Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.semantics { contentDescription = description },
         shape = CircleShape,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -398,13 +403,16 @@ fun LiveStatsChip(
             Icon(
                 imageVector = Icons.Rounded.BarChart,
                 contentDescription = null,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier
+                    .size(14.dp)
+                    .clearAndSetSemantics {}
             )
             Text(
-                text = stringResource(R.string.game_live_stats),
+                text = stringResource(R.string.nav_live_badge),
                 style = MaterialTheme.typography.labelMediumEmphasized,
                 maxLines = 1,
-                softWrap = false
+                softWrap = false,
+                modifier = Modifier.clearAndSetSemantics {}
             )
         }
     }
@@ -445,9 +453,11 @@ fun PlayerAvatarBadge(
 fun FloatingPillNavBar(
     selectedTab: AppTab,
     hasActiveGame: Boolean,
-    activeGameRound: Int?,
+    activeGroupName: String?,
     onSelectTab: (AppTab) -> Unit,
     modifier: Modifier = Modifier,
+    gameIcon: ImageVector = Icons.Rounded.Style,
+    @DrawableRes gameIconDrawableRes: Int? = null,
     showStatsTab: Boolean = false
 ) {
     Box(
@@ -482,7 +492,9 @@ fun FloatingPillNavBar(
                 CenterGamePill(
                     selected = selectedTab == AppTab.GAME,
                     hasActiveGame = hasActiveGame,
-                    activeGameRound = activeGameRound,
+                    activeGroupName = activeGroupName,
+                    gameIcon = gameIcon,
+                    gameIconDrawableRes = gameIconDrawableRes,
                     onClick = { onSelectTab(AppTab.GAME) },
                     modifier = Modifier.weight(if (showStatsTab) 1.2f else 1.25f)
                 )
@@ -592,7 +604,9 @@ private fun SideNavPill(
 private fun CenterGamePill(
     selected: Boolean,
     hasActiveGame: Boolean,
-    activeGameRound: Int?,
+    activeGroupName: String?,
+    gameIcon: ImageVector,
+    @DrawableRes gameIconDrawableRes: Int?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -643,15 +657,8 @@ private fun CenterGamePill(
         label = "liveDotAlpha"
     )
 
-    val label = if (hasActiveGame) {
-        if (activeGameRound != null) {
-            "${stringResource(R.string.nav_live_game)} • R$activeGameRound"
-        } else {
-            stringResource(R.string.nav_live_game)
-        }
-    } else {
-        stringResource(R.string.nav_game)
-    }
+    val liveBadge = stringResource(R.string.nav_live_badge)
+    val groupLabel = activeGroupName?.takeIf { it.isNotBlank() }
 
     Surface(
         onClick = onClick,
@@ -664,51 +671,69 @@ private fun CenterGamePill(
     ) {
         Column(
             modifier = Modifier
+                .fillMaxWidth()
                 .border(
                     width = if (selected) 0.dp else 1.dp,
                     color = if (selected) Color.Transparent else MaterialTheme.colorScheme.outlineVariant,
                     shape = pillShape
                 )
-                .padding(horizontal = 10.dp, vertical = 4.dp),
+                .padding(horizontal = 6.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                if (hasActiveGame) {
+            if (hasActiveGame) {
+                if (gameIconDrawableRes != null) {
+                    GameAppIcon(
+                        foregroundRes = gameIconDrawableRes,
+                        contentDescription = groupLabel,
+                        modifier = Modifier.size(22.dp)
+                    )
+                } else {
+                    Icon(
+                        imageVector = gameIcon,
+                        contentDescription = groupLabel,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.height(1.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
                     Box(
                         modifier = Modifier
-                            .size(7.dp)
+                            .size(6.dp)
                             .alpha(dotAlpha)
                             .clip(CircleShape)
                             .background(
                                 if (selected) contentColor else MaterialTheme.colorScheme.secondary
                             )
                     )
-                    Spacer(modifier = Modifier.width(5.dp))
-                    Icon(
-                        imageVector = Icons.Rounded.Style,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = liveBadge,
+                        style = MaterialTheme.typography.labelSmallEmphasized,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
+            } else {
+                Icon(
+                    imageVector = Icons.Rounded.PlayArrow,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.height(1.dp))
+                Text(
+                    text = stringResource(R.string.nav_game),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.labelSmallEmphasized,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            Spacer(modifier = Modifier.height(1.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmallEmphasized,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }

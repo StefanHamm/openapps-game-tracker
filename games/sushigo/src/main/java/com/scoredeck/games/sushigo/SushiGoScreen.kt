@@ -154,31 +154,18 @@ private fun SushiGoLauncherView(
         }
 
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.sushigo_launcher_title),
-                    style = MaterialTheme.typography.headlineMediumEmphasized,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    MetaPillBadge(
-                        text = stringResource(
-                            CoreR.string.game_player_range_badge,
-                            SushiGoController.MIN_PLAYERS,
-                            SushiGoController.MAX_PLAYERS
-                        )
+                MetaPillBadge(
+                    text = stringResource(
+                        CoreR.string.game_player_range_badge,
+                        SushiGoController.MIN_PLAYERS,
+                        SushiGoController.MAX_PLAYERS
                     )
-                    MetaPillBadge(text = stringResource(R.string.sushigo_rounds_badge))
-                }
+                )
+                MetaPillBadge(text = stringResource(R.string.sushigo_rounds_badge))
             }
         }
 
@@ -501,15 +488,8 @@ private fun SushiGoLiveView(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.sushigo_game_title),
-                                style = MaterialTheme.typography.titleLargeEmphasized,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
                                 text = match.groupName,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.titleLargeEmphasized,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )

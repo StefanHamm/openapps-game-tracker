@@ -2,7 +2,6 @@
 <resources>
     <string name="wizard_game_title">Wizard</string>
     <string name="wizard_tagline">Stichspiel-Punktezähler</string>
-    <string name="wizard_launcher_title">Wizard</string>
     <string name="wizard_launcher_subtitle">Stiche ansagen &amp; gewinnen</string>
     <string name="wizard_all_games">Alle Spiele</string>
     <string name="wizard_player_count_note">Offiziell für 3–6 Spieler. Mit %1$d Spielern sind bis zu %2$d Runden möglich.</string>
@@ -55,4 +54,38 @@
     <string name="wizard_winner_subtitle">Endstand %1$d nach %2$d Runden.</string>
     <string name="wizard_all_numbers">Alle</string>
     <string name="wizard_hide_numbers">Zu</string>
+
+    <string name="wizard_mode_section">Spielmodus</string>
+    <string name="wizard_mode_standard">Standard</string>
+    <string name="wizard_mode_extended">Erweitert</string>
+    <string name="wizard_mode_extreme">Extreme</string>
+    <string name="wizard_mode_standard_desc">Klassisches 60-Karten-Wizard: Stiche ansagen und exakt treffen.</string>
+    <string name="wizard_mode_extended_desc">Sonderkarten (Jubiläum): Bombe (zerstörte Stiche) &amp; Wolke (±1 Ansage) mitzählen.</string>
+    <string name="wizard_mode_extreme_desc">Wizard Extreme: Farbige (2), schwarze (3) &amp; weiße (4) Siegel sowie Schwarzmagier. Wenigste Strafpunkte gewinnen.</string>
+
+    <string name="wizard_rounds_custom_label">Eigene Rundenanzahl</string>
+    <string name="wizard_rounds_custom_dialog_title">Eigene Rundenanzahl</string>
+    <string name="wizard_rounds_custom_dialog_hint">Rundenanzahl eingeben (%1$d–%2$d)</string>
+    <string name="wizard_rounds_hint_extreme">%1$d Runden · wenigste Strafpunkte gewinnen</string>
+    <string name="wizard_rounds_apply">Übernehmen</string>
+
+    <string name="wizard_bomb_label">Bombe</string>
+    <string name="wizard_bomb_count_badge">%1$d Bombe</string>
+    <string name="wizard_cloud_label">Wolke</string>
+    <string name="wizard_bid_adjusted_label">Ansage: %1$d (%2$s → %3$d)</string>
+    <string name="wizard_cards_bombed_plural">%1$d Stiche (%2$d Bombe)</string>
+
+    <string name="wizard_extreme_colored_seal">Farbe</string>
+    <string name="wizard_extreme_black_seal">Schwarz</string>
+    <string name="wizard_extreme_white_seal">Weiß</string>
+    <string name="wizard_extreme_black_magician">Schwarzmagier</string>
+    <string name="wizard_extreme_black_magician_active">Schwarzmagier · 4 − %1$d Schwarz = %2$d</string>
+    <string name="wizard_extreme_clean_round">Fehlerfrei (0 Pkt.)</string>
+    <string name="wizard_extreme_penalty_points">+%1$d Strafe</string>
+    <string name="wizard_extreme_summary_black_seals">Schwarze Siegel: %1$d</string>
+    <string name="wizard_extreme_summary_magician">Schwarzmagier: %1$s</string>
+    <string name="wizard_extreme_clean_summary">%1$d/%2$d fehlerfreie Runden</string>
+    <string name="wizard_extreme_winner_subtitle">Wenigste Strafpunkte (%1$d) nach %2$d Runden.</string>
+    <string name="wizard_extreme_lowest_wins_badge">Niedrigster gewinnt</string>
+    <string name="wizard_extreme_seal_legend">Farbe 2 · Schwarz 3 · Weiß 4</string>
 </resources>

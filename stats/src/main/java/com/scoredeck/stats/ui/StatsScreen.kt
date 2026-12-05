@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -69,7 +68,6 @@ import com.scoredeck.core.ui.components.PillSegmentedControl
 import com.scoredeck.core.ui.components.PlayerAvatarBadge
 import com.scoredeck.core.ui.components.PrimaryPillButton
 import com.scoredeck.core.ui.components.SelectablePillChip
-import com.scoredeck.core.ui.components.TonalPillButton
 import com.scoredeck.stats.R
 import com.scoredeck.stats.analytics.PlayerSortOption
 import com.scoredeck.stats.analytics.PlayerStatsSummary
@@ -759,6 +757,8 @@ private fun LiveMatchPulseCard(
     liveMatch: CompletedMatchRecord,
     onInspect: () -> Unit
 ) {
+    val groupName = liveMatch.groupName.trim()
+    val gameTitle = liveMatch.gameTitle.trim()
     Surface(
         onClick = onInspect,
         modifier = Modifier.fillMaxWidth(),
@@ -769,71 +769,54 @@ private fun LiveMatchPulseCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.secondary),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.ShowChart,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondary,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+                if (groupName.isNotEmpty() && gameTitle.isNotEmpty()) {
                     Text(
-                        text = stringResource(R.string.stats_live_banner_title),
-                        style = MaterialTheme.typography.titleSmallEmphasized,
+                        text = groupName,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.secondary
-                    ) {
-                        Text(
-                            text = stringResource(R.string.stats_live_badge),
-                            style = MaterialTheme.typography.labelSmallEmphasized,
-                            color = MaterialTheme.colorScheme.onSecondary,
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                        )
-                    }
+                    Text(
+                        text = " - $gameTitle",
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                } else {
+                    Text(
+                        text = groupName.ifEmpty { gameTitle },
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
+            }
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.secondary
+            ) {
                 Text(
-                    text = stringResource(
-                        R.string.stats_live_banner_subtitle,
-                        liveMatch.gameTitle,
-                        liveMatch.groupName,
-                        liveMatch.roundCount.coerceAtLeast(1)
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
+                    text = stringResource(R.string.stats_live_badge),
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onSecondary,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    softWrap = false,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
-
-            TonalPillButton(
-                text = stringResource(R.string.stats_live_inspect),
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onSecondary,
-                onClick = onInspect,
-                height = 38.dp,
-                horizontalPadding = 12.dp
-            )
         }
     }
 }

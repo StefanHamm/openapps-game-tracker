@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <group android:translateX="-18" android:translateY="-18">
+
+    <!-- Pair of warm bamboo chopsticks behind the nigiri -->
+    <path
+        android:fillColor="#FDE68A"
+        android:pathData="M34,37.8 L74.5,31.2 C75.7,31.0 76.7,31.8 76.9,33.0 C77.1,34.1 76.3,35.2 75.2,35.4 L34.5,40.4 C33.7,40.5 33.1,39.9 33.0,39.2 C32.9,38.4 33.4,37.9 34,37.8 Z" />
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M35.5,42.8 L75.5,39.2 C76.6,39.1 77.6,39.9 77.7,41.0 C77.8,42.1 77.0,43.1 75.9,43.2 L35.8,45.2 C35.0,45.2 34.4,44.7 34.4,44.0 C34.4,43.3 34.9,42.8 35.5,42.8 Z" />
+
+    <!-- Soft drop shadow under rice -->
+    <path
+        android:fillColor="#40000000"
+        android:pathData="M36,63.5 C36,59.5 40,56.5 46,56.5 L62,56.5 C68,56.5 72,59.5 72,63.5 L72,68.5 C72,72.2 68.5,74.8 63,74.8 L45,74.8 C39.5,74.8 36,72.2 36,68.5 Z" />
+
+    <!-- Crisp white sushi rice pillow -->
+    <path
+        android:fillColor="#FFFDF9"
+        android:pathData="M35.5,60.5 C35.5,56.2 39.5,53.5 45.5,53.5 L62.5,53.5 C68.5,53.5 72.5,56.2 72.5,60.5 L72.5,65.5 C72.5,69.5 68.8,72.2 63,72.2 L45,72.2 C39.2,72.2 35.5,69.5 35.5,65.5 Z" />
+
+    <!-- Vibrant Salmon topping draped across the rice -->
+    <path android:pathData="M32.5,54.8 C32.5,47.8 40.5,44.2 54,44.2 C67.5,44.2 75.5,47.8 75.5,54.8 C75.5,58.6 72.8,61.0 68.5,60.8 C64.0,60.6 59.5,59.4 54,59.4 C48.5,59.4 44.0,60.6 39.5,60.8 C35.2,61.0 32.5,58.6 32.5,54.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="75.5"
+                android:endY="61"
+                android:startX="32.5"
+                android:startY="44"
+                android:type="linear">
+                <item
+                    android:color="#FF8A65"
+                    android:offset="0.0" />
+                <item
+                    android:color="#F43F5E"
+                    android:offset="0.6" />
+                <item
+                    android:color="#E11D48"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Delicate salmon marbling accent stripes -->
+    <path
+        android:fillColor="#55FFF1F2"
+        android:pathData="M39.2,48.6 L44.4,57.4 L42.2,57.9 L37.2,49.5 Z" />
+    <path
+        android:fillColor="#55FFF1F2"
+        android:pathData="M62.4,47.2 L68.0,57.4 L65.8,58.0 L60.4,48.2 Z" />
+
+    <!-- Signature dark nori seaweed wrap band -->
+    <path
+        android:fillColor="#14332B"
+        android:pathData="M49.2,44.2 L58.8,44.2 L58.8,72.2 L49.2,72.2 Z" />
+    <!-- Subtle nori emerald highlight -->
+    <path
+        android:fillColor="#1F5244"
+        android:pathData="M50.6,44.6 L53.0,44.6 L53.0,71.8 L50.6,71.8 Z" />
+    </group>
+</vector>

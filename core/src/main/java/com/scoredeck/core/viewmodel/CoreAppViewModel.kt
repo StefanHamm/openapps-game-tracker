@@ -9,7 +9,6 @@ import com.scoredeck.core.data.GroupLists
 import com.scoredeck.core.model.AppLanguage
 import com.scoredeck.core.model.AppTab
 import com.scoredeck.core.model.CoreSettings
-import com.scoredeck.core.model.ExternalDisplayInfo
 import com.scoredeck.core.model.PlayerGroup
 import com.scoredeck.core.model.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,14 +23,8 @@ data class CoreUiState(
     val settings: CoreSettings = CoreSettings(),
     val groups: List<PlayerGroup> = emptyList(),
     val deletedGroups: List<PlayerGroup> = emptyList(),
-    val isLoaded: Boolean = false,
-    val externalDisplays: List<ExternalDisplayInfo> = emptyList(),
-    val isCastingToDisplay: Boolean = false,
-    val isBigScreenPreviewOpen: Boolean = false
+    val isLoaded: Boolean = false
 ) {
-    val isCasting: Boolean
-        get() = isCastingToDisplay || isBigScreenPreviewOpen
-
     val canNavigateBackTab: Boolean
         get() = tabBackStack.isNotEmpty() || selectedTab != AppTab.GAME
 }
@@ -148,19 +141,5 @@ class CoreAppViewModel(application: Application) : AndroidViewModel(application)
         val updated = transform(_uiState.value.settings)
         _uiState.update { it.copy(settings = updated) }
         viewModelScope.launch { repository.saveSettings(updated) }
-    }
-
-    // --- Cast State ---
-
-    fun updateExternalDisplays(displays: List<ExternalDisplayInfo>) {
-        _uiState.update { it.copy(externalDisplays = displays) }
-    }
-
-    fun setCastingToDisplay(active: Boolean) {
-        _uiState.update { it.copy(isCastingToDisplay = active) }
-    }
-
-    fun setBigScreenPreview(open: Boolean) {
-        _uiState.update { it.copy(isBigScreenPreviewOpen = open) }
     }
 }

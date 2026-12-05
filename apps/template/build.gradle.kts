@@ -51,6 +51,7 @@ android {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":cast"))
     implementation(project(":stats"))
     testImplementation(libs.junit)
 }

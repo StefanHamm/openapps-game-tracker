@@ -2,7 +2,6 @@
 <resources>
     <string name="wizard_game_title">Wizard</string>
     <string name="wizard_tagline">Compteur de plis</string>
-    <string name="wizard_launcher_title">Wizard</string>
     <string name="wizard_launcher_subtitle">Annoncez &amp; gagnez vos plis</string>
     <string name="wizard_all_games">Jeux</string>
     <string name="wizard_player_count_note">Wizard officiel se joue de 3 à 6 joueurs. À %1$d, jusqu’à %2$d manches.</string>
@@ -55,4 +54,38 @@
     <string name="wizard_winner_subtitle">Score final %1$d après %2$d manches.</string>
     <string name="wizard_all_numbers">Grille</string>
     <string name="wizard_hide_numbers">Masquer</string>
+
+    <string name="wizard_mode_section">Mode de jeu</string>
+    <string name="wizard_mode_standard">Standard</string>
+    <string name="wizard_mode_extended">Étendu</string>
+    <string name="wizard_mode_extreme">Extrême</string>
+    <string name="wizard_mode_standard_desc">Wizard classique (60 cartes) : annoncez et réussissez vos plis.</string>
+    <string name="wizard_mode_extended_desc">Cartes spéciales (Anniversaire) : suivez la Bombe (plis détruits) et le Nuage (±1 annonce).</string>
+    <string name="wizard_mode_extreme_desc">Wizard Extrême : sceaux couleur (2), noirs (3), blancs (4) et Mage Noir. Le plus petit score gagne.</string>
+
+    <string name="wizard_rounds_custom_label">Manches personnalisées</string>
+    <string name="wizard_rounds_custom_dialog_title">Manches maximum</string>
+    <string name="wizard_rounds_custom_dialog_hint">Saisir le nombre de manches (%1$d–%2$d)</string>
+    <string name="wizard_rounds_hint_extreme">%1$d manches · le score le plus bas gagne</string>
+    <string name="wizard_rounds_apply">Valider</string>
+
+    <string name="wizard_bomb_label">Bombe</string>
+    <string name="wizard_bomb_count_badge">%1$d bombe</string>
+    <string name="wizard_cloud_label">Nuage</string>
+    <string name="wizard_bid_adjusted_label">Annonce : %1$d (%2$s → %3$d)</string>
+    <string name="wizard_cards_bombed_plural">%1$d plis (%2$d bombe)</string>
+
+    <string name="wizard_extreme_colored_seal">Couleur</string>
+    <string name="wizard_extreme_black_seal">Noir</string>
+    <string name="wizard_extreme_white_seal">Blanc</string>
+    <string name="wizard_extreme_black_magician">Mage Noir</string>
+    <string name="wizard_extreme_black_magician_active">Mage Noir · 4 − %1$d noirs = %2$d</string>
+    <string name="wizard_extreme_clean_round">Manche parfaite (0 pt)</string>
+    <string name="wizard_extreme_penalty_points">+%1$d pénalité</string>
+    <string name="wizard_extreme_summary_black_seals">Sceaux noirs : %1$d</string>
+    <string name="wizard_extreme_summary_magician">Mage Noir : %1$s</string>
+    <string name="wizard_extreme_clean_summary">%1$d/%2$d manches parfaites</string>
+    <string name="wizard_extreme_winner_subtitle">Plus basse pénalité %1$d après %2$d manches.</string>
+    <string name="wizard_extreme_lowest_wins_badge">Plus bas gagne</string>
+    <string name="wizard_extreme_seal_legend">Couleur 2 · Noir 3 · Blanc 4</string>
 </resources>

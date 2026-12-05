@@ -8,7 +8,8 @@ Modern Jetpack Compose + Material 3 Expressive Android monorepo powering both **
 .
 ├── gradle/
 │   └── libs.versions.toml         # Shared dependency & plugin versions
-├── core/                          # :core — Shared Pill UI, theme, i18n, Groups, Settings, Cast & GameTrackerPlugin contract
+├── core/                          # :core — Shared Pill UI, theme, i18n, Groups, Settings & GameTrackerPlugin contract
+├── cast/                          # :cast — Google Cast, wireless display Presentation, LAN snapshot mirror & TV preview UI
 ├── stats/                         # :stats — Cross-app game statistics, score progression charts, player profiles & match history
 ├── sync/                          # :sync — Google Nearby Connections (Bluetooth + Wi-Fi Direct/WLAN) local co-op engine & UI sheet
 ├── games/
@@ -89,7 +90,7 @@ Every game ships **both** as its own standalone app (`:apps:<game>`) and inside 
 
 ## Module & Tracker Versioning
 
-All app modules (`:apps:*`), game trackers (`:games:*`), and platform modules (`:core`, `:stats`, `:sync`) are versioned from a single source of truth in [`versions.properties`](versions.properties) and logged in [`VERSIONS.md`](VERSIONS.md). Versions are automatically injected into Android `versionName`/`versionCode`, module `BuildConfig`s, `GameDescriptor.version`, the Hub Game Picker, and Settings → About.
+All app modules (`:apps:*`), game trackers (`:games:*`), and platform modules (`:core`, `:cast`, `:stats`, `:sync`) are versioned from a single source of truth in [`versions.properties`](versions.properties) and logged in [`VERSIONS.md`](VERSIONS.md). Versions are automatically injected into Android `versionName`/`versionCode`, module `BuildConfig`s, `GameDescriptor.version`, the Hub Game Picker, and Settings → About.
 
 ```bash
 # List all app & tracker versions
@@ -114,4 +115,4 @@ Keep all modules on `main` and use scoped tags to trigger per-app or per-tracker
 
 - Apps: `hub/v0.1.0`, `flipseven/v0.1.0`, `wizard/v0.1.0`, `scrabble/v0.1.0`, `sushigo/v0.1.0`, `template/v0.1.0`
 - Trackers: `games/flipseven/v0.1.0`, `games/wizard/v0.1.0`, `games/scrabble/v0.1.0`, `games/sushigo/v0.1.0`
-- Platform: `core/v0.1.0`, `stats/v0.1.0`, `sync/v0.1.0`
+- Platform: `core/v0.1.0`, `cast/v0.1.0`, `stats/v0.1.0`, `sync/v0.1.0`

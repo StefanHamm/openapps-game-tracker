@@ -2,7 +2,6 @@
 <resources>
     <string name="sushigo_game_title">Sushi Go!</string>
     <string name="sushigo_tagline">Compteur de draft de cartes</string>
-    <string name="sushigo_launcher_title">Sushi Go!</string>
     <string name="sushigo_launcher_subtitle">Festin en 3 manches</string>
     <string name="sushigo_all_games">Tous les jeux</string>
     <string name="sushigo_rounds_badge">3 manches</string>

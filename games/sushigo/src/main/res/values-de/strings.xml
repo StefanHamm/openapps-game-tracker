@@ -2,7 +2,6 @@
 <resources>
     <string name="sushigo_game_title">Sushi Go!</string>
     <string name="sushigo_tagline">Karten-Draft-Punktezähler</string>
-    <string name="sushigo_launcher_title">Sushi Go!</string>
     <string name="sushigo_launcher_subtitle">3-Runden-Sushi-Fest</string>
     <string name="sushigo_all_games">Alle Spiele</string>
     <string name="sushigo_rounds_badge">3 Runden</string>

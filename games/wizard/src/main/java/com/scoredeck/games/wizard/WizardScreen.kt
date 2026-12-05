@@ -3,6 +3,7 @@ package com.scoredeck.games.wizard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
@@ -33,6 +35,8 @@ import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
@@ -45,6 +49,7 @@ import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -55,6 +60,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,8 +76,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -96,10 +104,14 @@ fun WizardScreen(
     match: WizardMatch?,
     groups: List<PlayerGroup>,
     syncState: LocalSyncUiState,
-    onStartMatch: (PlayerGroup, Int, WizardBidRule) -> Unit,
+    onStartMatch: (PlayerGroup, Int, WizardBidRule, WizardGameMode) -> Unit,
     onSetBid: (String, Int?) -> Unit,
     onSetTricks: (String, Int?) -> Unit,
     onSetPhase: (WizardRoundPhase) -> Unit,
+    onSetBombedTricks: (Int) -> Unit = {},
+    onSetCloudAdjustment: (String, Int) -> Unit = { _, _ -> },
+    onSetExtremeSeals: (String, Int, Int, Int) -> Unit = { _, _, _, _ -> },
+    onToggleBlackMagician: (String) -> Unit = {},
     onPreviousRound: () -> Unit,
     onNextRound: () -> Unit,
     onRematch: () -> Unit,
@@ -124,6 +136,10 @@ fun WizardScreen(
             onSetBid = onSetBid,
             onSetTricks = onSetTricks,
             onSetPhase = onSetPhase,
+            onSetBombedTricks = onSetBombedTricks,
+            onSetCloudAdjustment = onSetCloudAdjustment,
+            onSetExtremeSeals = onSetExtremeSeals,
+            onToggleBlackMagician = onToggleBlackMagician,
             onPreviousRound = onPreviousRound,
             onNextRound = onNextRound,
             onRematch = onRematch,
@@ -139,12 +155,14 @@ fun WizardScreen(
 @Composable
 private fun WizardLauncherView(
     groups: List<PlayerGroup>,
-    onStartMatch: (PlayerGroup, Int, WizardBidRule) -> Unit,
+    onStartMatch: (PlayerGroup, Int, WizardBidRule, WizardGameMode) -> Unit,
     onGoToGroups: () -> Unit,
     onSwitchGame: (() -> Unit)?
 ) {
     var selectedGroupId by remember(groups) { mutableStateOf(groups.firstOrNull()?.id) }
+    var gameMode by remember { mutableStateOf(WizardGameMode.STANDARD) }
     var bidRule by remember { mutableStateOf(WizardBidRule.STANDARD) }
+    var showCustomRoundsDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(groups) {
         if (groups.none { it.id == selectedGroupId }) {
@@ -154,9 +172,14 @@ private fun WizardLauncherView(
 
     val selectedGroup = groups.firstOrNull { it.id == selectedGroupId }
     val playerCount = selectedGroup?.players?.size ?: 4
-    val standardRounds = remember(playerCount) { WizardController.standardRoundCount(playerCount) }
-    val roundPresets = remember(playerCount) { WizardController.roundCountPresets(playerCount) }
-    var selectedRounds by remember(selectedGroupId, standardRounds) { mutableIntStateOf(standardRounds) }
+    val defaultRounds = remember(playerCount, gameMode) {
+        WizardController.defaultRoundCount(playerCount, gameMode)
+    }
+    val roundPresets = remember(playerCount, gameMode) {
+        WizardController.roundCountPresets(playerCount, gameMode)
+    }
+    var selectedRounds by remember(selectedGroupId, defaultRounds) { mutableIntStateOf(defaultRounds) }
+    val isCustomRoundCount = selectedRounds !in roundPresets
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -175,31 +198,18 @@ private fun WizardLauncherView(
         }
 
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.wizard_launcher_title),
-                    style = MaterialTheme.typography.headlineMediumEmphasized,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    MetaPillBadge(
-                        text = stringResource(
-                            CoreR.string.game_player_range_badge,
-                            WizardController.MIN_PLAYERS,
-                            WizardController.MAX_PLAYERS
-                        )
+                MetaPillBadge(
+                    text = stringResource(
+                        CoreR.string.game_player_range_badge,
+                        WizardController.MIN_PLAYERS,
+                        WizardController.MAX_PLAYERS
                     )
-                    MetaPillBadge(text = stringResource(R.string.wizard_launcher_subtitle))
-                }
+                )
+                MetaPillBadge(text = stringResource(R.string.wizard_launcher_subtitle))
             }
         }
 
@@ -289,7 +299,7 @@ private fun WizardLauncherView(
                                     text = stringResource(
                                         R.string.wizard_player_count_note,
                                         grp.players.size,
-                                        standardRounds
+                                        defaultRounds
                                     ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -301,7 +311,7 @@ private fun WizardLauncherView(
             }
         }
 
-        // Bidding Rule Card
+        // Game Mode Card (Standard / Extended / Extreme)
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -314,7 +324,7 @@ private fun WizardLauncherView(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = stringResource(R.string.wizard_bid_rule_section),
+                        text = stringResource(R.string.wizard_mode_section),
                         style = MaterialTheme.typography.titleMediumEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -322,19 +332,19 @@ private fun WizardLauncherView(
 
                     PillSegmentedControl(
                         options = listOf(
-                            WizardBidRule.STANDARD to stringResource(R.string.wizard_rule_standard),
-                            WizardBidRule.FORBID_EVEN to stringResource(R.string.wizard_rule_forbid_even),
-                            WizardBidRule.FORBID_EVEN_AFTER_ROUND_1 to stringResource(R.string.wizard_rule_forbid_even_r2)
+                            WizardGameMode.STANDARD to stringResource(R.string.wizard_mode_standard),
+                            WizardGameMode.EXTENDED to stringResource(R.string.wizard_mode_extended),
+                            WizardGameMode.EXTREME to stringResource(R.string.wizard_mode_extreme)
                         ),
-                        selected = bidRule,
-                        onSelect = { bidRule = it }
+                        selected = gameMode,
+                        onSelect = { gameMode = it }
                     )
 
                     Text(
-                        text = when (bidRule) {
-                            WizardBidRule.STANDARD -> stringResource(R.string.wizard_rule_standard_desc)
-                            WizardBidRule.FORBID_EVEN -> stringResource(R.string.wizard_rule_forbid_even_desc)
-                            WizardBidRule.FORBID_EVEN_AFTER_ROUND_1 -> stringResource(R.string.wizard_rule_forbid_even_r2_desc)
+                        text = when (gameMode) {
+                            WizardGameMode.STANDARD -> stringResource(R.string.wizard_mode_standard_desc)
+                            WizardGameMode.EXTENDED -> stringResource(R.string.wizard_mode_extended_desc)
+                            WizardGameMode.EXTREME -> stringResource(R.string.wizard_mode_extreme_desc)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -343,7 +353,51 @@ private fun WizardLauncherView(
             }
         }
 
-        // Match Length Card
+        // Bidding Rule Card (Standard & Extended only)
+        if (gameMode != WizardGameMode.EXTREME) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.largeIncreased,
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.wizard_bid_rule_section),
+                            style = MaterialTheme.typography.titleMediumEmphasized,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+
+                        PillSegmentedControl(
+                            options = listOf(
+                                WizardBidRule.STANDARD to stringResource(R.string.wizard_rule_standard),
+                                WizardBidRule.FORBID_EVEN to stringResource(R.string.wizard_rule_forbid_even),
+                                WizardBidRule.FORBID_EVEN_AFTER_ROUND_1 to stringResource(R.string.wizard_rule_forbid_even_r2)
+                            ),
+                            selected = bidRule,
+                            onSelect = { bidRule = it }
+                        )
+
+                        Text(
+                            text = when (bidRule) {
+                                WizardBidRule.STANDARD -> stringResource(R.string.wizard_rule_standard_desc)
+                                WizardBidRule.FORBID_EVEN -> stringResource(R.string.wizard_rule_forbid_even_desc)
+                                WizardBidRule.FORBID_EVEN_AFTER_ROUND_1 -> stringResource(R.string.wizard_rule_forbid_even_r2_desc)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
+        // Match Length Card (Presets + Custom Stepper / Numeric Input)
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -366,7 +420,7 @@ private fun WizardLauncherView(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         roundPresets.forEach { count ->
-                            val label = if (count == standardRounds) {
+                            val label = if (count == defaultRounds) {
                                 stringResource(R.string.wizard_rounds_full, count)
                             } else {
                                 stringResource(R.string.wizard_rounds_short, count)
@@ -378,8 +432,108 @@ private fun WizardLauncherView(
                             )
                         }
                     }
+
+                    // Custom Max Rounds Stepper + Direct Input Trigger
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.wizard_rounds_custom_label),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            FilledTonalIconButton(
+                                onClick = {
+                                    if (selectedRounds > WizardController.MIN_ROUNDS) {
+                                        selectedRounds -= 1
+                                    }
+                                },
+                                enabled = selectedRounds > WizardController.MIN_ROUNDS,
+                                modifier = Modifier.size(38.dp),
+                                shapes = IconButtonDefaults.shapes()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Remove,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                            Surface(
+                                onClick = { showCustomRoundsDialog = true },
+                                modifier = Modifier.height(38.dp),
+                                shape = CircleShape,
+                                color = if (isCustomRoundCount) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                                contentColor = if (isCustomRoundCount) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                border = BorderStroke(
+                                    width = if (isCustomRoundCount) 1.5.dp else 1.dp,
+                                    color = if (isCustomRoundCount) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.outlineVariant
+                                    }
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = selectedRounds.toString(),
+                                        style = MaterialTheme.typography.titleMediumEmphasized,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Rounded.Edit,
+                                        contentDescription = stringResource(R.string.wizard_rounds_custom_dialog_title),
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                            }
+                            FilledTonalIconButton(
+                                onClick = {
+                                    if (selectedRounds < WizardController.MAX_CUSTOM_ROUNDS) {
+                                        selectedRounds += 1
+                                    }
+                                },
+                                enabled = selectedRounds < WizardController.MAX_CUSTOM_ROUNDS,
+                                modifier = Modifier.size(38.dp),
+                                shapes = IconButtonDefaults.shapes()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+
                     Text(
-                        text = stringResource(R.string.wizard_rounds_hint, selectedRounds),
+                        text = if (gameMode == WizardGameMode.EXTREME) {
+                            stringResource(R.string.wizard_rounds_hint_extreme, selectedRounds)
+                        } else {
+                            stringResource(R.string.wizard_rounds_hint, selectedRounds)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -394,13 +548,84 @@ private fun WizardLauncherView(
                 enabled = selectedGroup != null,
                 onClick = {
                     selectedGroup?.let { grp ->
-                        onStartMatch(grp, selectedRounds, bidRule)
+                        onStartMatch(grp, selectedRounds, bidRule, gameMode)
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
             )
         }
     }
+
+    if (showCustomRoundsDialog) {
+        WizardCustomRoundsDialog(
+            initialRounds = selectedRounds,
+            onConfirm = { custom ->
+                selectedRounds = custom
+                showCustomRoundsDialog = false
+            },
+            onDismiss = { showCustomRoundsDialog = false }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun WizardCustomRoundsDialog(
+    initialRounds: Int,
+    onConfirm: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var inputText by remember(initialRounds) { mutableStateOf(initialRounds.toString()) }
+    val parsed = inputText.trim().toIntOrNull()
+    val isValid = parsed != null &&
+        parsed in WizardController.MIN_ROUNDS..WizardController.MAX_CUSTOM_ROUNDS
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.wizard_rounds_custom_dialog_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(
+                        R.string.wizard_rounds_custom_dialog_hint,
+                        WizardController.MIN_ROUNDS,
+                        WizardController.MAX_CUSTOM_ROUNDS
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = inputText,
+                    onValueChange = { raw ->
+                        val digitsOnly = raw.filter { it.isDigit() }.take(2)
+                        inputText = digitsOnly
+                    },
+                    singleLine = true,
+                    isError = inputText.isNotEmpty() && !isValid,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            PrimaryPillButton(
+                text = stringResource(R.string.wizard_rounds_apply),
+                enabled = isValid,
+                onClick = { parsed?.let(onConfirm) }
+            )
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                shapes = ButtonDefaults.shapes()
+            ) {
+                Text(
+                    text = stringResource(CoreR.string.action_cancel),
+                    style = MaterialTheme.typography.labelLargeEmphasized
+                )
+            }
+        }
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -411,6 +636,10 @@ private fun WizardLiveView(
     onSetBid: (String, Int?) -> Unit,
     onSetTricks: (String, Int?) -> Unit,
     onSetPhase: (WizardRoundPhase) -> Unit,
+    onSetBombedTricks: (Int) -> Unit,
+    onSetCloudAdjustment: (String, Int) -> Unit,
+    onSetExtremeSeals: (String, Int, Int, Int) -> Unit,
+    onToggleBlackMagician: (String) -> Unit,
     onPreviousRound: () -> Unit,
     onNextRound: () -> Unit,
     onRematch: () -> Unit,
@@ -425,19 +654,26 @@ private fun WizardLiveView(
     var expandedGridPlayerId by remember(match.round, match.phase) { mutableStateOf<String?>(null) }
 
     val canEdit = syncState.canEditScores
-    val leaders = remember(match.previousScores, match.currentEntries, match.history) {
+    val leaders = remember(match.mode, match.previousScores, match.currentEntries, match.history, match.isFinished) {
         match.leaderIds()
     }
-    val winners = remember(match.isFinished, match.previousScores, match.players) {
+    val winners = remember(match.mode, match.isFinished, match.previousScores, match.players) {
         match.winners()
     }
-    val displayPlayers = remember(match.isFinished, match.players, match.previousScores, match.currentEntries) {
+    val displayPlayers = remember(match.mode, match.isFinished, match.players, match.previousScores, match.currentEntries) {
         if (match.isFinished) match.rankedPlayers() else match.players
     }
-    val forbiddenDealerBid = remember(match.round, match.bidRule, match.currentEntries, match.isFinished) {
+    val forbiddenDealerBid = remember(match.mode, match.round, match.bidRule, match.currentEntries, match.isFinished) {
         match.forbiddenDealerBid()
     }
-    val autoFillCandidate = remember(match.round, match.phase, match.currentEntries, match.isFinished) {
+    val autoFillCandidate = remember(
+        match.mode,
+        match.round,
+        match.phase,
+        match.bombedTricks,
+        match.currentEntries,
+        match.isFinished
+    ) {
         match.soleRemainingTricksPlayer()
     }
 
@@ -536,15 +772,8 @@ private fun WizardLiveView(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.wizard_game_title),
-                                style = MaterialTheme.typography.titleLargeEmphasized,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
                                 text = match.groupName,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.titleLargeEmphasized,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -555,13 +784,24 @@ private fun WizardLiveView(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             if (!match.isFinished) {
-                                MetaPillBadge(
-                                    text = if (match.round == 1) {
-                                        stringResource(R.string.wizard_card_single)
-                                    } else {
-                                        stringResource(R.string.wizard_cards_plural, match.round)
-                                    }
-                                )
+                                if (match.isExtremeMode) {
+                                    MetaPillBadge(
+                                        text = stringResource(R.string.wizard_extreme_lowest_wins_badge)
+                                    )
+                                } else {
+                                    MetaPillBadge(
+                                        text = when {
+                                            match.isExtendedMode && match.bombedTricks > 0 -> stringResource(
+                                                R.string.wizard_cards_bombed_plural,
+                                                match.effectiveRoundTricks,
+                                                match.bombedTricks
+                                            )
+
+                                            match.round == 1 -> stringResource(R.string.wizard_card_single)
+                                            else -> stringResource(R.string.wizard_cards_plural, match.round)
+                                        }
+                                    )
+                                }
                             }
                             Surface(
                                 shape = CircleShape,
@@ -618,52 +858,80 @@ private fun WizardLiveView(
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     )
 
-                    // Active Rule Badge (if Hook Rule active)
-                    if (match.bidRule != WizardBidRule.STANDARD) {
+                    // Active Mode / Rule Badges
+                    if (match.mode != WizardGameMode.STANDARD || (!match.isExtremeMode && match.bidRule != WizardBidRule.STANDARD)) {
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.tertiaryContainer
-                            ) {
-                                Text(
-                                    text = when (match.bidRule) {
-                                        WizardBidRule.STANDARD -> stringResource(R.string.wizard_rule_standard)
-                                        WizardBidRule.FORBID_EVEN -> stringResource(R.string.wizard_rule_forbid_even)
-                                        WizardBidRule.FORBID_EVEN_AFTER_ROUND_1 -> stringResource(R.string.wizard_rule_forbid_even_r2)
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                )
+                            if (match.mode != WizardGameMode.STANDARD) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Text(
+                                        text = when (match.mode) {
+                                            WizardGameMode.STANDARD -> stringResource(R.string.wizard_mode_standard)
+                                            WizardGameMode.EXTENDED -> stringResource(R.string.wizard_mode_extended)
+                                            WizardGameMode.EXTREME -> stringResource(R.string.wizard_mode_extreme)
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                            if (!match.isExtremeMode && match.bidRule != WizardBidRule.STANDARD) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.tertiaryContainer
+                                ) {
+                                    Text(
+                                        text = when (match.bidRule) {
+                                            WizardBidRule.STANDARD -> stringResource(R.string.wizard_rule_standard)
+                                            WizardBidRule.FORBID_EVEN -> stringResource(R.string.wizard_rule_forbid_even)
+                                            WizardBidRule.FORBID_EVEN_AFTER_ROUND_1 -> stringResource(R.string.wizard_rule_forbid_even_r2)
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
                             }
                         }
                     }
 
                     // Phase Switcher + Live Validation Strip (during active round)
                     if (!match.isFinished) {
-                        if (canEdit) {
-                            PillSegmentedControl(
-                                options = listOf(
-                                    WizardRoundPhase.BIDDING to stringResource(R.string.wizard_phase_bids),
-                                    WizardRoundPhase.TRICKS to stringResource(R.string.wizard_phase_tricks)
-                                ),
-                                selected = match.phase,
-                                onSelect = { targetPhase -> onSetPhase(targetPhase) }
+                        if (match.isExtremeMode) {
+                            WizardExtremeSummaryStrip(match = match)
+                        } else {
+                            if (canEdit) {
+                                PillSegmentedControl(
+                                    options = listOf(
+                                        WizardRoundPhase.BIDDING to stringResource(R.string.wizard_phase_bids),
+                                        WizardRoundPhase.TRICKS to stringResource(R.string.wizard_phase_tricks)
+                                    ),
+                                    selected = match.phase,
+                                    onSelect = { targetPhase -> onSetPhase(targetPhase) }
+                                )
+                            }
+
+                            WizardRoundSummaryStrip(
+                                match = match,
+                                canEdit = canEdit,
+                                forbiddenDealerBid = forbiddenDealerBid,
+                                autoFillCandidate = if (canEdit) autoFillCandidate else null,
+                                onAutoFillRemaining = { playerId, value -> onSetTricks(playerId, value) },
+                                onSetBombedTricks = onSetBombedTricks
                             )
                         }
-
-                        WizardRoundSummaryStrip(
-                            match = match,
-                            forbiddenDealerBid = forbiddenDealerBid,
-                            autoFillCandidate = if (canEdit) autoFillCandidate else null,
-                            onAutoFillRemaining = { playerId, value -> onSetTricks(playerId, value) }
-                        )
                     }
 
                     // Round Navigation Buttons
@@ -688,36 +956,32 @@ private fun WizardLiveView(
                                 modifier = Modifier.weight(1f)
                             )
                             if (!match.isFinished) {
-                                when (match.phase) {
-                                    WizardRoundPhase.BIDDING -> {
-                                        PrimaryPillButton(
-                                            text = stringResource(R.string.wizard_enter_tricks),
-                                            icon = Icons.Rounded.FastForward,
-                                            enabled = match.canProceedToTricks,
-                                            onClick = { onSetPhase(WizardRoundPhase.TRICKS) },
-                                            horizontalPadding = 14.dp,
-                                            modifier = Modifier.weight(1.25f)
-                                        )
-                                    }
-
-                                    WizardRoundPhase.TRICKS -> {
-                                        PrimaryPillButton(
-                                            text = if (match.isFinalRound) {
-                                                stringResource(R.string.wizard_finish_game)
-                                            } else {
-                                                stringResource(CoreR.string.game_next_round)
-                                            },
-                                            icon = if (match.isFinalRound) {
-                                                Icons.Rounded.CheckCircle
-                                            } else {
-                                                Icons.Rounded.FastForward
-                                            },
-                                            enabled = match.canCommitRound,
-                                            onClick = onNextRound,
-                                            horizontalPadding = 14.dp,
-                                            modifier = Modifier.weight(1.25f)
-                                        )
-                                    }
+                                if (match.isExtremeMode || match.phase == WizardRoundPhase.TRICKS) {
+                                    PrimaryPillButton(
+                                        text = if (match.isFinalRound) {
+                                            stringResource(R.string.wizard_finish_game)
+                                        } else {
+                                            stringResource(CoreR.string.game_next_round)
+                                        },
+                                        icon = if (match.isFinalRound) {
+                                            Icons.Rounded.CheckCircle
+                                        } else {
+                                            Icons.Rounded.FastForward
+                                        },
+                                        enabled = match.canCommitRound,
+                                        onClick = onNextRound,
+                                        horizontalPadding = 14.dp,
+                                        modifier = Modifier.weight(1.25f)
+                                    )
+                                } else {
+                                    PrimaryPillButton(
+                                        text = stringResource(R.string.wizard_enter_tricks),
+                                        icon = Icons.Rounded.FastForward,
+                                        enabled = match.canProceedToTricks,
+                                        onClick = { onSetPhase(WizardRoundPhase.TRICKS) },
+                                        horizontalPadding = 14.dp,
+                                        modifier = Modifier.weight(1.25f)
+                                    )
                                 }
                             }
                         }
@@ -735,6 +999,11 @@ private fun WizardLiveView(
                     stringResource(R.string.wizard_winner_tie_title, winnerNames)
                 } else {
                     stringResource(CoreR.string.game_winner_title, winnerNames)
+                }
+                val subtitleText = if (match.isExtremeMode) {
+                    stringResource(R.string.wizard_extreme_winner_subtitle, winningScore, match.totalRounds)
+                } else {
+                    stringResource(R.string.wizard_winner_subtitle, winningScore, match.totalRounds)
                 }
 
                 Surface(
@@ -773,11 +1042,7 @@ private fun WizardLiveView(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = stringResource(
-                                    R.string.wizard_winner_subtitle,
-                                    winningScore,
-                                    match.totalRounds
-                                ),
+                                text = subtitleText,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 maxLines = 1,
@@ -808,7 +1073,7 @@ private fun WizardLiveView(
             }
         }
 
-        // Player Score & Bid/Tricks Cards
+        // Player Score & Input Cards
         items(displayPlayers, key = { player -> player.id }) { player ->
             val entry = match.entryOf(player.id)
             val totalScore = match.totalScore(player.id)
@@ -816,36 +1081,66 @@ private fun WizardLiveView(
             val rank = match.rankOf(player.id)
             val isLeader = player.id in leaders
             val isDealer = !match.isFinished && player.id == match.dealerId
-            val isFirstBidder = !match.isFinished &&
-                match.phase == WizardRoundPhase.BIDDING &&
-                player.id == match.firstBidderId &&
-                match.players.size > 1
-            val playerForbiddenBid = if (isDealer) forbiddenDealerBid else null
-            val isGridExpanded = expandedGridPlayerId == player.id
 
-            WizardPlayerCard(
-                rank = rank,
-                player = player,
-                round = match.round,
-                phase = match.phase,
-                isFinished = match.isFinished,
-                totalScore = totalScore,
-                roundScore = roundScore,
-                entry = entry,
-                exactHitsCount = match.exactHitsCount(player.id),
-                scoredRoundsCount = match.scoredRoundsCount(player.id),
-                isLeader = isLeader,
-                isDealer = isDealer,
-                isFirstBidder = isFirstBidder,
-                forbiddenBid = playerForbiddenBid,
-                isGridExpanded = isGridExpanded,
-                canEdit = canEdit,
-                onToggleGrid = {
-                    expandedGridPlayerId = if (isGridExpanded) null else player.id
-                },
-                onSetBid = { bid -> onSetBid(player.id, bid) },
-                onSetTricks = { tricks -> onSetTricks(player.id, tricks) }
-            )
+            if (match.isExtremeMode) {
+                val otherBlackSeals = match.players
+                    .filter { it.id != player.id }
+                    .sumOf { match.entryOf(it.id).blackSeals }
+                WizardExtremePlayerCard(
+                    rank = rank,
+                    player = player,
+                    isFinished = match.isFinished,
+                    totalScore = totalScore,
+                    roundPenalty = roundScore ?: 0,
+                    entry = entry,
+                    otherBlackSeals = otherBlackSeals,
+                    cleanRoundsCount = match.cleanExtremeRoundsCount(player.id),
+                    completedRoundsCount = match.completedRoundCount,
+                    isLeader = isLeader,
+                    isDealer = isDealer,
+                    canEdit = canEdit,
+                    onSetSeals = { c, b, w -> onSetExtremeSeals(player.id, c, b, w) },
+                    onToggleBlackMagician = { onToggleBlackMagician(player.id) }
+                )
+            } else {
+                val isFirstBidder = !match.isFinished &&
+                    match.phase == WizardRoundPhase.BIDDING &&
+                    player.id == match.firstBidderId &&
+                    match.players.size > 1
+                val playerForbiddenBid = if (isDealer) forbiddenDealerBid else null
+                val isGridExpanded = expandedGridPlayerId == player.id
+
+                WizardPlayerCard(
+                    rank = rank,
+                    player = player,
+                    round = match.round,
+                    maxTricks = match.effectiveRoundTricks,
+                    isExtendedMode = match.isExtendedMode,
+                    phase = match.phase,
+                    isFinished = match.isFinished,
+                    totalScore = totalScore,
+                    roundScore = roundScore,
+                    entry = entry,
+                    exactHitsCount = match.exactHitsCount(player.id),
+                    scoredRoundsCount = match.scoredRoundsCount(player.id),
+                    isLeader = isLeader,
+                    isDealer = isDealer,
+                    isFirstBidder = isFirstBidder,
+                    forbiddenBid = playerForbiddenBid,
+                    canCloudMinus = match.canAdjustCloud(player.id, -1),
+                    canCloudPlus = match.canAdjustCloud(player.id, +1),
+                    isGridExpanded = isGridExpanded,
+                    canEdit = canEdit,
+                    onToggleGrid = {
+                        expandedGridPlayerId = if (isGridExpanded) null else player.id
+                    },
+                    onSetBid = { bid -> onSetBid(player.id, bid) },
+                    onSetTricks = { tricks -> onSetTricks(player.id, tricks) },
+                    onAdjustCloud = { delta ->
+                        onSetCloudAdjustment(player.id, entry.cloudAdjustment + delta)
+                    }
+                )
+            }
         }
 
         // Round History Card
@@ -911,12 +1206,27 @@ private fun WizardLiveView(
                             } else {
                                 match.history.forEach { rec ->
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                                    Text(
-                                        text = stringResource(CoreR.string.game_round_label, rec.roundNumber),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(CoreR.string.game_round_label, rec.roundNumber),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            maxLines = 1
+                                        )
+                                        if (rec.bombedTricks > 0) {
+                                            CompactRolePill(
+                                                label = stringResource(
+                                                    R.string.wizard_bomb_count_badge,
+                                                    rec.bombedTricks
+                                                ),
+                                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                            )
+                                        }
+                                    }
                                     FlowRow(
                                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -924,32 +1234,60 @@ private fun WizardLiveView(
                                         match.players.forEach { p ->
                                             val e = rec.entries[p.id]
                                             val delta = rec.deltas[p.id] ?: 0
-                                            val isHit = e?.isExactHit == true
-                                            val btText = if (e?.bid != null && e.tricks != null) {
-                                                "${e.bid}/${e.tricks} "
-                                            } else {
-                                                ""
-                                            }
-                                            Surface(
-                                                shape = CircleShape,
-                                                color = if (isHit) {
-                                                    MaterialTheme.colorScheme.secondaryContainer
-                                                } else {
-                                                    MaterialTheme.colorScheme.errorContainer
-                                                }
-                                            ) {
-                                                Text(
-                                                    text = "${p.name}: $btText(${formatSignedPoints(delta)})",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = if (isHit) {
-                                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                            if (match.isExtremeMode) {
+                                                val isClean = delta == 0
+                                                val rolePrefix = if (e?.isBlackMagician == true) "★ " else ""
+                                                val penaltyLabel = if (delta == 0) "0" else "+$delta"
+                                                Surface(
+                                                    shape = CircleShape,
+                                                    color = if (isClean) {
+                                                        MaterialTheme.colorScheme.secondaryContainer
                                                     } else {
-                                                        MaterialTheme.colorScheme.onErrorContainer
-                                                    },
-                                                    maxLines = 1,
-                                                    softWrap = false,
-                                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
-                                                )
+                                                        MaterialTheme.colorScheme.errorContainer
+                                                    }
+                                                ) {
+                                                    Text(
+                                                        text = "${p.name}: $rolePrefix($penaltyLabel)",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = if (isClean) {
+                                                            MaterialTheme.colorScheme.onSecondaryContainer
+                                                        } else {
+                                                            MaterialTheme.colorScheme.onErrorContainer
+                                                        },
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                                    )
+                                                }
+                                            } else {
+                                                val isHit = e?.isExactHit == true
+                                                val btText = if (e?.effectiveBid != null && e.tricks != null) {
+                                                    val cloudMark = if (e.cloudAdjustment != 0) "*" else ""
+                                                    "${e.effectiveBid}$cloudMark/${e.tricks} "
+                                                } else {
+                                                    ""
+                                                }
+                                                Surface(
+                                                    shape = CircleShape,
+                                                    color = if (isHit) {
+                                                        MaterialTheme.colorScheme.secondaryContainer
+                                                    } else {
+                                                        MaterialTheme.colorScheme.errorContainer
+                                                    }
+                                                ) {
+                                                    Text(
+                                                        text = "${p.name}: $btText(${formatSignedPoints(delta)})",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = if (isHit) {
+                                                            MaterialTheme.colorScheme.onSecondaryContainer
+                                                        } else {
+                                                            MaterialTheme.colorScheme.onErrorContainer
+                                                        },
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -1062,11 +1400,67 @@ private fun WizardLiveView(
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
+private fun WizardExtremeSummaryStrip(
+    match: WizardMatch
+) {
+    val blackMagicianName = match.players.firstOrNull { it.id == match.blackMagicianId }?.name
+
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        MetaPillBadge(text = stringResource(R.string.wizard_extreme_seal_legend))
+        Surface(
+            shape = CircleShape,
+            color = if (match.totalExtremeBlackSeals > 0) {
+                MaterialTheme.colorScheme.errorContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            }
+        ) {
+            Text(
+                text = stringResource(
+                    R.string.wizard_extreme_summary_black_seals,
+                    match.totalExtremeBlackSeals
+                ),
+                style = MaterialTheme.typography.labelMediumEmphasized,
+                color = if (match.totalExtremeBlackSeals > 0) {
+                    MaterialTheme.colorScheme.onErrorContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            )
+        }
+        if (blackMagicianName != null) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.tertiaryContainer
+            ) {
+                Text(
+                    text = stringResource(R.string.wizard_extreme_summary_magician, blackMagicianName),
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
 private fun WizardRoundSummaryStrip(
     match: WizardMatch,
+    canEdit: Boolean,
     forbiddenDealerBid: Int?,
     autoFillCandidate: Pair<WizardPlayer, Int>?,
-    onAutoFillRemaining: (String, Int) -> Unit
+    onAutoFillRemaining: (String, Int) -> Unit,
+    onSetBombedTricks: (Int) -> Unit
 ) {
     val dealerName = match.players.firstOrNull { it.id == match.dealerId }?.name
 
@@ -1179,7 +1573,11 @@ private fun WizardRoundSummaryStrip(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     MetaPillBadge(
-                        text = stringResource(R.string.wizard_tricks_total, match.totalTricks, match.round)
+                        text = stringResource(
+                            R.string.wizard_tricks_total,
+                            match.totalTricks,
+                            match.effectiveRoundTricks
+                        )
                     )
                     Surface(shape = CircleShape, color = statusBg) {
                         Text(
@@ -1223,6 +1621,461 @@ private fun WizardRoundSummaryStrip(
                         }
                     }
                 }
+
+                // Wizard Extended: Bomb counter row (destroys trick(s) from the round total)
+                if (match.isExtendedMode && (canEdit || match.bombedTricks > 0)) {
+                    Surface(
+                        shape = CircleShape,
+                        color = if (match.bombedTricks > 0) {
+                            MaterialTheme.colorScheme.errorContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        },
+                        contentColor = if (match.bombedTricks > 0) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = if (match.bombedTricks > 0) {
+                                MaterialTheme.colorScheme.error.copy(alpha = 0.5f)
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            }
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Whatshot,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = if (match.bombedTricks > 0) {
+                                        stringResource(R.string.wizard_bomb_count_badge, match.bombedTricks)
+                                    } else {
+                                        stringResource(R.string.wizard_bomb_label)
+                                    },
+                                    style = MaterialTheme.typography.labelMediumEmphasized,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                            if (canEdit) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    FilledTonalIconButton(
+                                        onClick = { onSetBombedTricks(match.bombedTricks - 1) },
+                                        enabled = match.bombedTricks > 0,
+                                        modifier = Modifier.size(30.dp),
+                                        shapes = IconButtonDefaults.shapes()
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Remove,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = match.bombedTricks.toString(),
+                                        style = MaterialTheme.typography.labelLargeEmphasized,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                    FilledTonalIconButton(
+                                        onClick = { onSetBombedTricks(match.bombedTricks + 1) },
+                                        enabled = match.bombedTricks < match.round,
+                                        modifier = Modifier.size(30.dp),
+                                        shapes = IconButtonDefaults.shapes()
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Add,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun WizardExtremePlayerCard(
+    rank: Int,
+    player: WizardPlayer,
+    isFinished: Boolean,
+    totalScore: Int,
+    roundPenalty: Int,
+    entry: WizardPlayerEntry,
+    otherBlackSeals: Int,
+    cleanRoundsCount: Int,
+    completedRoundsCount: Int,
+    isLeader: Boolean,
+    isDealer: Boolean,
+    canEdit: Boolean,
+    onSetSeals: (Int, Int, Int) -> Unit,
+    onToggleBlackMagician: () -> Unit
+) {
+    val isCleanNow = !isFinished && roundPenalty == 0
+    val hasPenaltyNow = !isFinished && roundPenalty > 0
+    val borderColor = when {
+        entry.isBlackMagician && !isFinished -> MaterialTheme.colorScheme.tertiary
+        hasPenaltyNow -> MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
+        isLeader -> MaterialTheme.colorScheme.secondary
+        else -> MaterialTheme.colorScheme.outlineVariant
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.largeIncreased,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            width = if (entry.isBlackMagician || hasPenaltyNow || isLeader) 1.5.dp else 1.dp,
+            color = borderColor
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Player Header Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (isLeader) {
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                    modifier = Modifier.size(28.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "#$rank",
+                            style = MaterialTheme.typography.labelSmallEmphasized,
+                            maxLines = 1,
+                            softWrap = false,
+                            color = if (isLeader) {
+                                MaterialTheme.colorScheme.onTertiaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                PlayerAvatarBadge(name = player.name, colorHex = player.colorHex, size = 34.dp)
+                Spacer(modifier = Modifier.width(10.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text(
+                            text = player.name,
+                            style = MaterialTheme.typography.titleMediumEmphasized,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (isLeader) {
+                            Icon(
+                                imageVector = Icons.Rounded.EmojiEvents,
+                                contentDescription = stringResource(CoreR.string.game_leader_badge),
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        if (isDealer) {
+                            CompactRolePill(
+                                label = stringResource(R.string.wizard_dealer_badge),
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                        if (!isFinished && entry.isBlackMagician) {
+                            CompactRolePill(
+                                label = stringResource(R.string.wizard_extreme_black_magician),
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                        }
+                    }
+
+                    val statusText: String
+                    val statusColor: Color
+                    when {
+                        isFinished -> {
+                            statusText = stringResource(
+                                R.string.wizard_extreme_clean_summary,
+                                cleanRoundsCount,
+                                completedRoundsCount
+                            )
+                            statusColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+
+                        entry.isBlackMagician -> {
+                            statusText = stringResource(
+                                R.string.wizard_extreme_black_magician_active,
+                                otherBlackSeals,
+                                roundPenalty
+                            )
+                            statusColor = if (roundPenalty == 0) {
+                                MaterialTheme.colorScheme.secondary
+                            } else {
+                                MaterialTheme.colorScheme.tertiary
+                            }
+                        }
+
+                        isCleanNow -> {
+                            statusText = stringResource(R.string.wizard_extreme_clean_round)
+                            statusColor = MaterialTheme.colorScheme.secondary
+                        }
+
+                        else -> {
+                            statusText = stringResource(R.string.wizard_extreme_penalty_points, roundPenalty)
+                            statusColor = MaterialTheme.colorScheme.error
+                        }
+                    }
+
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = statusColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = totalScore.toString(),
+                    style = MaterialTheme.typography.headlineMediumEmphasized,
+                    color = when {
+                        isFinished && isLeader -> MaterialTheme.colorScheme.secondary
+                        totalScore == 0 -> MaterialTheme.colorScheme.secondary
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+
+            // Extreme Input Controls
+            if (!isFinished && canEdit) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (!entry.isBlackMagician) {
+                        WizardExtremeSealTile(
+                            label = stringResource(R.string.wizard_extreme_colored_seal),
+                            pointsLabel = "×${WizardController.EXTREME_COLORED_SEAL_PENALTY}",
+                            count = entry.coloredSeals,
+                            dotColor = MaterialTheme.colorScheme.primary,
+                            onDecrement = {
+                                onSetSeals(entry.coloredSeals - 1, entry.blackSeals, entry.whiteSeals)
+                            },
+                            onIncrement = {
+                                onSetSeals(entry.coloredSeals + 1, entry.blackSeals, entry.whiteSeals)
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        WizardExtremeSealTile(
+                            label = stringResource(R.string.wizard_extreme_black_seal),
+                            pointsLabel = "×${WizardController.EXTREME_BLACK_SEAL_PENALTY}",
+                            count = entry.blackSeals,
+                            dotColor = MaterialTheme.colorScheme.onSurface,
+                            onDecrement = {
+                                onSetSeals(entry.coloredSeals, entry.blackSeals - 1, entry.whiteSeals)
+                            },
+                            onIncrement = {
+                                onSetSeals(entry.coloredSeals, entry.blackSeals + 1, entry.whiteSeals)
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        WizardExtremeSealTile(
+                            label = stringResource(R.string.wizard_extreme_white_seal),
+                            pointsLabel = "×${WizardController.EXTREME_WHITE_SEAL_PENALTY}",
+                            count = entry.whiteSeals,
+                            dotColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            dotBorderColor = MaterialTheme.colorScheme.outline,
+                            onDecrement = {
+                                onSetSeals(entry.coloredSeals, entry.blackSeals, entry.whiteSeals - 1)
+                            },
+                            onIncrement = {
+                                onSetSeals(entry.coloredSeals, entry.blackSeals, entry.whiteSeals + 1)
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                // Black Magician role toggle chip
+                Surface(
+                    onClick = onToggleBlackMagician,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = CircleShape,
+                    color = if (entry.isBlackMagician) {
+                        MaterialTheme.colorScheme.tertiary
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                    contentColor = if (entry.isBlackMagician) {
+                        MaterialTheme.colorScheme.onTertiary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = if (entry.isBlackMagician) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        }
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoFixHigh,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.wizard_extreme_black_magician),
+                            style = MaterialTheme.typography.labelMediumEmphasized,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun WizardExtremeSealTile(
+    label: String,
+    pointsLabel: String,
+    count: Int,
+    dotColor: Color,
+    dotBorderColor: Color? = null,
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isActive = count > 0
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = if (isActive) {
+            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        border = BorderStroke(
+            width = if (isActive) 1.5.dp else 1.dp,
+            color = if (isActive) {
+                MaterialTheme.colorScheme.error.copy(alpha = 0.65f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            }
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = dotColor,
+                    border = dotBorderColor?.let { BorderStroke(1.dp, it) },
+                    modifier = Modifier.size(10.dp)
+                ) {}
+                Text(
+                    text = "$label $pointsLabel",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                FilledTonalIconButton(
+                    onClick = onDecrement,
+                    enabled = count > 0,
+                    modifier = Modifier.size(28.dp),
+                    shapes = IconButtonDefaults.shapes()
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Remove,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+                Text(
+                    text = count.toString(),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    color = if (isActive) {
+                        MaterialTheme.colorScheme.onErrorContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    maxLines = 1,
+                    softWrap = false
+                )
+                FilledTonalIconButton(
+                    onClick = onIncrement,
+                    enabled = count < WizardController.MAX_EXTREME_SEALS_PER_TYPE,
+                    modifier = Modifier.size(28.dp),
+                    shapes = IconButtonDefaults.shapes()
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
             }
         }
     }
@@ -1234,6 +2087,8 @@ private fun WizardPlayerCard(
     rank: Int,
     player: WizardPlayer,
     round: Int,
+    maxTricks: Int,
+    isExtendedMode: Boolean,
     phase: WizardRoundPhase,
     isFinished: Boolean,
     totalScore: Int,
@@ -1245,11 +2100,14 @@ private fun WizardPlayerCard(
     isDealer: Boolean,
     isFirstBidder: Boolean,
     forbiddenBid: Int?,
+    canCloudMinus: Boolean,
+    canCloudPlus: Boolean,
     isGridExpanded: Boolean,
     canEdit: Boolean,
     onToggleGrid: () -> Unit,
     onSetBid: (Int?) -> Unit,
-    onSetTricks: (Int?) -> Unit
+    onSetTricks: (Int?) -> Unit,
+    onAdjustCloud: (Int) -> Unit
 ) {
     val isTricksPhase = phase == WizardRoundPhase.TRICKS
     val isExactHit = !isFinished && entry.isExactHit
@@ -1261,6 +2119,17 @@ private fun WizardPlayerCard(
         isLeader -> MaterialTheme.colorScheme.tertiary
         isDealer && phase == WizardRoundPhase.BIDDING -> MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
         else -> MaterialTheme.colorScheme.outlineVariant
+    }
+
+    val bidDisplayLabel = if (entry.bid != null && entry.cloudAdjustment != 0) {
+        stringResource(
+            R.string.wizard_bid_adjusted_label,
+            entry.bid,
+            formatSignedPoints(entry.cloudAdjustment),
+            entry.effectiveBid ?: entry.bid
+        )
+    } else {
+        stringResource(R.string.wizard_bid_label, entry.bid ?: 0)
     }
 
     Surface(
@@ -1357,7 +2226,7 @@ private fun WizardPlayerCard(
                         }
 
                         isTricksPhase && roundScore != null -> {
-                            statusText = "${stringResource(R.string.wizard_bid_label, entry.bid ?: 0)} • " +
+                            statusText = "$bidDisplayLabel • " +
                                 "${stringResource(R.string.wizard_tricks_label, entry.tricks ?: 0)} • " +
                                 formatSignedPoints(roundScore)
                             statusColor = if (isExactHit) {
@@ -1368,13 +2237,13 @@ private fun WizardPlayerCard(
                         }
 
                         isTricksPhase -> {
-                            statusText = "${stringResource(R.string.wizard_bid_label, entry.bid ?: 0)} • " +
+                            statusText = "$bidDisplayLabel • " +
                                 stringResource(R.string.wizard_pick_tricks)
                             statusColor = MaterialTheme.colorScheme.onSurfaceVariant
                         }
 
                         entry.bid != null -> {
-                            statusText = stringResource(R.string.wizard_bid_label, entry.bid)
+                            statusText = bidDisplayLabel
                             statusColor = MaterialTheme.colorScheme.primary
                         }
 
@@ -1413,19 +2282,101 @@ private fun WizardPlayerCard(
                 )
             }
 
+            // Wizard Extended (Cloud): inline ±1 bid adjustment during Tricks phase
+            if (!isFinished && canEdit && isExtendedMode && isTricksPhase && entry.bid != null) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (entry.cloudAdjustment != 0) {
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                    contentColor = if (entry.cloudAdjustment != 0) {
+                        MaterialTheme.colorScheme.onTertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Cloud,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.wizard_cloud_label),
+                                style = MaterialTheme.typography.labelMediumEmphasized,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            FilledTonalIconButton(
+                                onClick = { onAdjustCloud(-1) },
+                                enabled = canCloudMinus,
+                                modifier = Modifier.size(28.dp),
+                                shapes = IconButtonDefaults.shapes()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Remove,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                            Text(
+                                text = if (entry.cloudAdjustment == 0) {
+                                    "0"
+                                } else {
+                                    formatSignedPoints(entry.cloudAdjustment)
+                                },
+                                style = MaterialTheme.typography.labelLargeEmphasized,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                            FilledTonalIconButton(
+                                onClick = { onAdjustCloud(+1) },
+                                enabled = canCloudPlus,
+                                modifier = Modifier.size(28.dp),
+                                shapes = IconButtonDefaults.shapes()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             // Input Controls (Active Round + Editable)
             if (!isFinished && canEdit) {
                 val activeValue = if (isTricksPhase) entry.tricks else entry.bid
                 val activeForbidden = if (isTricksPhase) null else forbiddenBid
-                val targetBidHint = if (isTricksPhase) entry.bid else null
+                val targetBidHint = if (isTricksPhase) entry.effectiveBid else null
+                val maxSelectable = if (isTricksPhase) maxTricks else round
                 val onValueSelected: (Int?) -> Unit = if (isTricksPhase) onSetTricks else onSetBid
 
-                if (round <= INLINE_TILE_MAX_ROUND) {
+                if (maxSelectable <= INLINE_TILE_MAX_ROUND) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        (0..round).forEach { value ->
+                        (0..maxSelectable).forEach { value ->
                             val isSelected = activeValue == value
                             val isForbidden = activeForbidden == value
                             val isBidMatch = targetBidHint == value
@@ -1448,7 +2399,7 @@ private fun WizardPlayerCard(
                 } else {
                     // Round 7+: Compact Stepper + Quick Shortcuts + Optional Full Grid
                     WizardStepperRow(
-                        round = round,
+                        round = maxSelectable,
                         value = activeValue,
                         forbiddenValue = activeForbidden,
                         targetBid = targetBidHint,
@@ -1460,7 +2411,7 @@ private fun WizardPlayerCard(
                     )
 
                     AnimatedVisibility(visible = isGridExpanded) {
-                        val rows = (0..round).toList().chunked(GRID_COLUMNS)
+                        val rows = (0..maxSelectable).toList().chunked(GRID_COLUMNS)
                         Column(
                             modifier = Modifier.padding(top = 4.dp),
                             verticalArrangement = Arrangement.spacedBy(5.dp)
@@ -1502,6 +2453,53 @@ private fun WizardPlayerCard(
     }
 }
 
+internal fun wizardStepperNextUp(
+    round: Int,
+    value: Int?,
+    forbiddenValue: Int?,
+    targetBid: Int?,
+    isTricksPhase: Boolean
+): Int? {
+    val start = if (isTricksPhase && targetBid != null) {
+        (value ?: targetBid) + 1
+    } else {
+        (value ?: 0) + 1
+    }
+    return (start..round).firstOrNull { it != forbiddenValue }
+}
+
+internal fun wizardStepperNextDown(
+    value: Int?,
+    forbiddenValue: Int?,
+    targetBid: Int?,
+    isTricksPhase: Boolean,
+    maxValue: Int = Int.MAX_VALUE
+): Int? {
+    val start = if (isTricksPhase && targetBid != null) {
+        ((value ?: targetBid) - 1).coerceAtMost(maxValue)
+    } else {
+        ((value ?: 0) - 1).coerceAtMost(maxValue)
+    }
+    return (start downTo 0).firstOrNull { it != forbiddenValue }
+}
+
+internal fun wizardStepperPillText(
+    value: Int?,
+    forbiddenValue: Int?,
+    targetBid: Int?,
+    isTricksPhase: Boolean
+): String {
+    if (isTricksPhase && targetBid != null) {
+        if (value == null) return "0"
+        val diff = value - targetBid
+        return if (diff >= 0) "+$diff" else diff.toString()
+    }
+    if (value == null) {
+        return if (forbiddenValue == 0) "—" else "0"
+    }
+    return value.toString()
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun WizardStepperRow(
@@ -1515,105 +2513,136 @@ private fun WizardStepperRow(
     onSetValue: (Int?) -> Unit,
     onToggleGrid: () -> Unit
 ) {
-    fun nextValidUp(): Int? {
-        val start = if (value == null) 0 else value + 1
-        return (start..round).firstOrNull { it != forbiddenValue }
+    val isRelativeTricks = isTricksPhase && targetBid != null
+    val lockInTarget = if (isRelativeTricks) targetBid else 0
+    val lockInEnabled = if (isRelativeTricks) {
+        lockInTarget in 0..round
+    } else {
+        forbiddenValue != 0
     }
+    val isLockedInToTarget = value == lockInTarget && lockInEnabled
 
-    fun nextValidDown(): Int? {
-        val start = if (value == null) 0 else value - 1
-        return (start downTo 0).firstOrNull { it != forbiddenValue }
-    }
+    val upTarget = wizardStepperNextUp(
+        round = round,
+        value = value,
+        forbiddenValue = forbiddenValue,
+        targetBid = targetBid,
+        isTricksPhase = isTricksPhase
+    )
+    val downTarget = wizardStepperNextDown(
+        value = value,
+        forbiddenValue = forbiddenValue,
+        targetBid = targetBid,
+        isTricksPhase = isTricksPhase,
+        maxValue = round
+    )
 
-    val upTarget = nextValidUp()
-    val downTarget = nextValidDown()
+    val pillText = wizardStepperPillText(
+        value = value,
+        forbiddenValue = forbiddenValue,
+        targetBid = targetBid,
+        isTricksPhase = isTricksPhase
+    )
+
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val pillBg by animateColorAsState(
+        targetValue = when {
+            value == null -> MaterialTheme.colorScheme.surfaceContainerHigh
+            isTricksPhase && isExactHit -> MaterialTheme.colorScheme.secondaryContainer
+            isTricksPhase -> MaterialTheme.colorScheme.errorContainer
+            else -> MaterialTheme.colorScheme.primaryContainer
+        },
+        animationSpec = effectsSpec,
+        label = "wizStepperPillBg"
+    )
+    val pillBorder by animateColorAsState(
+        targetValue = when {
+            value == null -> MaterialTheme.colorScheme.outlineVariant
+            isTricksPhase && isExactHit -> MaterialTheme.colorScheme.secondary
+            isTricksPhase -> MaterialTheme.colorScheme.error
+            else -> MaterialTheme.colorScheme.primary
+        },
+        animationSpec = effectsSpec,
+        label = "wizStepperPillBorder"
+    )
+    val pillFg by animateColorAsState(
+        targetValue = when {
+            value == null -> MaterialTheme.colorScheme.onSurfaceVariant
+            isTricksPhase && isExactHit -> MaterialTheme.colorScheme.onSecondaryContainer
+            isTricksPhase -> MaterialTheme.colorScheme.onErrorContainer
+            else -> MaterialTheme.colorScheme.onPrimaryContainer
+        },
+        animationSpec = effectsSpec,
+        label = "wizStepperPillFg"
+    )
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (isGridExpanded) 180f else 0f,
+        label = "wizGridArrowRotation"
+    )
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        // Quick 0-bid / 0-tricks shortcut (when not forbidden)
-        val zeroSelected = value == 0
-        val zeroForbidden = forbiddenValue == 0
+        // Lock-in button: locks in the called bid in Tricks phase, or 0 in Bidding phase
         Surface(
             onClick = {
-                if (!zeroForbidden) {
-                    onSetValue(if (zeroSelected) null else 0)
+                if (lockInEnabled) {
+                    onSetValue(if (isLockedInToTarget) null else lockInTarget)
                 }
             },
-            enabled = !zeroForbidden,
+            enabled = lockInEnabled,
             modifier = Modifier
                 .height(40.dp)
-                .alpha(if (zeroForbidden) 0.35f else 1f),
-            shape = RoundedCornerShape(12.dp),
+                .alpha(if (lockInEnabled) 1f else 0.35f),
+            shape = CircleShape,
             color = when {
-                zeroSelected && isExactHit -> MaterialTheme.colorScheme.secondary
-                zeroSelected -> MaterialTheme.colorScheme.primary
+                isLockedInToTarget && isRelativeTricks -> MaterialTheme.colorScheme.secondary
+                isLockedInToTarget -> MaterialTheme.colorScheme.primary
+                isRelativeTricks -> MaterialTheme.colorScheme.secondaryContainer
                 else -> MaterialTheme.colorScheme.surfaceContainerHigh
             },
             contentColor = when {
-                zeroSelected && isExactHit -> MaterialTheme.colorScheme.onSecondary
-                zeroSelected -> MaterialTheme.colorScheme.onPrimary
+                isLockedInToTarget && isRelativeTricks -> MaterialTheme.colorScheme.onSecondary
+                isLockedInToTarget -> MaterialTheme.colorScheme.onPrimary
+                isRelativeTricks -> MaterialTheme.colorScheme.onSecondaryContainer
                 else -> MaterialTheme.colorScheme.onSurface
             },
             border = BorderStroke(
-                1.dp,
-                if (zeroSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                width = 1.dp,
+                color = when {
+                    isLockedInToTarget && isRelativeTricks -> MaterialTheme.colorScheme.secondary
+                    isLockedInToTarget -> MaterialTheme.colorScheme.primary
+                    isRelativeTricks -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
+                    else -> MaterialTheme.colorScheme.outlineVariant
+                }
             )
         ) {
-            Box(
-                modifier = Modifier.padding(horizontal = 12.dp),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.padding(horizontal = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                Icon(
+                    imageVector = if (lockInEnabled) Icons.Rounded.Check else Icons.Rounded.Block,
+                    contentDescription = if (isRelativeTricks) {
+                        stringResource(R.string.wizard_hit_bid_chip, lockInTarget)
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.size(15.dp)
+                )
                 Text(
-                    text = "0",
-                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    text = lockInTarget.toString(),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
                     maxLines = 1,
                     softWrap = false
                 )
             }
         }
 
-        // In Tricks phase, quick "= Bid" one-tap hit button (if bid > 0)
-        if (isTricksPhase && targetBid != null && targetBid > 0) {
-            val hitSelected = value == targetBid
-            Surface(
-                onClick = { onSetValue(if (hitSelected) null else targetBid) },
-                modifier = Modifier.height(40.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = if (hitSelected) {
-                    MaterialTheme.colorScheme.secondary
-                } else {
-                    MaterialTheme.colorScheme.secondaryContainer
-                },
-                contentColor = if (hitSelected) {
-                    MaterialTheme.colorScheme.onSecondary
-                } else {
-                    MaterialTheme.colorScheme.onSecondaryContainer
-                }
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = null,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.wizard_hit_bid_chip, targetBid),
-                        style = MaterialTheme.typography.labelLargeEmphasized,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-        }
-
-        // Tactile - / Value / + Stepper
+        // Tactile - / Center Pill (0 / ±offset) / + Stepper
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
@@ -1633,36 +2662,31 @@ private fun WizardStepperRow(
             }
 
             Surface(
+                onClick = {
+                    if (value == null && lockInEnabled) {
+                        onSetValue(lockInTarget)
+                    }
+                },
+                enabled = value == null && lockInEnabled,
                 modifier = Modifier
                     .weight(1f)
                     .height(40.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = when {
-                    value == null -> MaterialTheme.colorScheme.surfaceContainerHigh
-                    isTricksPhase && isExactHit -> MaterialTheme.colorScheme.secondaryContainer
-                    isTricksPhase -> MaterialTheme.colorScheme.errorContainer
-                    else -> MaterialTheme.colorScheme.primaryContainer
-                },
+                shape = CircleShape,
+                color = pillBg,
                 border = BorderStroke(
                     width = if (value != null) 1.5.dp else 1.dp,
-                    color = when {
-                        value == null -> MaterialTheme.colorScheme.outlineVariant
-                        isTricksPhase && isExactHit -> MaterialTheme.colorScheme.secondary
-                        isTricksPhase -> MaterialTheme.colorScheme.error
-                        else -> MaterialTheme.colorScheme.primary
-                    }
+                    color = pillBorder
                 )
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = value?.toString() ?: "—",
-                        style = MaterialTheme.typography.titleMediumEmphasized,
-                        color = when {
-                            value == null -> MaterialTheme.colorScheme.onSurfaceVariant
-                            isTricksPhase && isExactHit -> MaterialTheme.colorScheme.onSecondaryContainer
-                            isTricksPhase -> MaterialTheme.colorScheme.onErrorContainer
-                            else -> MaterialTheme.colorScheme.onPrimaryContainer
+                        text = pillText,
+                        style = if (value != null) {
+                            MaterialTheme.typography.titleMediumEmphasized
+                        } else {
+                            MaterialTheme.typography.titleMedium
                         },
+                        color = pillFg,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -1683,20 +2707,42 @@ private fun WizardStepperRow(
             }
         }
 
-        // Toggle Full Number Grid
-        OutlinedPillButton(
-            text = stringResource(
-                if (isGridExpanded) R.string.wizard_hide_numbers else R.string.wizard_all_numbers
-            ),
-            icon = if (isGridExpanded) {
-                Icons.Rounded.KeyboardArrowUp
-            } else {
-                Icons.Rounded.KeyboardArrowDown
-            },
+        // Icon-only down-arrow collapse button for the full number card grid
+        Surface(
             onClick = onToggleGrid,
-            height = 40.dp,
-            horizontalPadding = 10.dp
-        )
+            modifier = Modifier.size(40.dp),
+            shape = CircleShape,
+            color = if (isGridExpanded) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+            contentColor = if (isGridExpanded) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            border = BorderStroke(
+                width = 1.dp,
+                color = if (isGridExpanded) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                }
+            )
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = stringResource(
+                        if (isGridExpanded) R.string.wizard_hide_numbers else R.string.wizard_all_numbers
+                    ),
+                    modifier = Modifier
+                        .size(20.dp)
+                        .graphicsLayer { rotationZ = arrowRotation }
+                )
+            }
+        }
     }
 }
 

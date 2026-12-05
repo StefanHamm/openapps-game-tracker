@@ -34,6 +34,7 @@ android {
 
 dependencies {
     api(project(":core"))
+    api(project(":cast"))
     api(project(":stats"))
     implementation(libs.play.services.nearby)
     implementation(libs.kotlinx.serialization.json)

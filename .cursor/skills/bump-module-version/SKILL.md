@@ -19,9 +19,10 @@ On Windows run `.\gradlew.bat`. Elsewhere run `./gradlew`. Examples below use `g
 2. Run `gradlew versionImpact`.
 3. Bump every module whose action is `BUMP`. Skip `REVIEW`, `COMMIT`, `NEW`, and `CLEAN`.
 4. Run `gradlew checkVersions`.
-5. Tell the user which modules moved, from which version, to which version, and why.
+5. Stage and commit the code changes together with `versions.properties`, `VERSIONS.md`, and any updated `apps/*/CHANGELOG.md` files (unless the user asked not to commit). Do not push or create git tags unless asked.
+6. Tell the user the commit hash/message and which modules moved, from which version, to which version, and why.
 
-Do this without asking. If the user said not to bump, stop after reporting what `versionImpact` would have bumped.
+Do this without asking. If the user said not to bump, stop after reporting what `versionImpact` would have bumped. If the user said not to commit, leave the changes and bumps uncommitted.
 
 ## What each row means
 
@@ -30,13 +31,13 @@ Do this without asking. If the user said not to bump, stop after reporting what 
 | `CHANGED` | `BUMP` | That module's own shipping files changed. Choose a SemVer part from the rubric. |
 | `DEPENDENCY` | `BUMP` (apps) or `REVIEW` (libraries, trackers) | An app must get a `patch` bump so `versionCode` increases. A library or tracker was not edited; leave it. |
 | `BUILD_CONFIG` | `BUMP` (apps) or `REVIEW` (libraries, trackers) | Same as `DEPENDENCY`. Shared files: `gradle/libs.versions.toml`, root `build.gradle.kts`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`. |
-| `BUMPED` | `COMMIT` | Already bumped and not committed. Leave it. Commit it with the code only if the user asked for a commit. |
+| `BUMPED` | `COMMIT` | Already bumped and not committed. Leave the version as-is and commit it together with the code changes (unless the user asked not to commit). |
 | `NEW` | `NONE` | No committed baseline. The number in `versions.properties` is the initial version. |
 | `CLEAN` | `NONE` | No shipping change since the last bump. |
 
 `src/test`, `src/androidTest`, and `*.md` never count as shipping changes.
 
-Bump order: `:core`, `:stats`, `:sync`, `:games:*`, then `:apps:*`. One bump per module. The second `bumpVersion` for the same module replaces the pending bump (version, app `versionCode`, and the history line) instead of stacking. Never pass `-Pstack=true` unless the user explicitly wants two releases in one change set.
+Bump order: `:core`, `:cast`, `:stats`, `:sync`, `:games:*`, then `:apps:*`. One bump per module. The second `bumpVersion` for the same module replaces the pending bump (version, app `versionCode`, and the history line) instead of stacking. Never pass `-Pstack=true` unless the user explicitly wants two releases in one change set.
 
 ## SemVer part
 

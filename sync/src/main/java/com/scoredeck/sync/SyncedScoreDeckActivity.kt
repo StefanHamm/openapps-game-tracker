@@ -9,17 +9,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.scoredeck.cast.CastDisplayController
+import com.scoredeck.cast.ScoreDeckCastVersion
+import com.scoredeck.cast.ui.CastOverlay
 import com.scoredeck.core.BaseScoreDeckActivity
 import com.scoredeck.core.R as CoreR
 import com.scoredeck.core.game.GameController
 import com.scoredeck.core.game.GameDescriptor
 import com.scoredeck.core.game.GameTrackerPlugin
+import com.scoredeck.core.model.ActiveGroupPlayMatch
 import com.scoredeck.core.model.AppTab
 import com.scoredeck.core.model.CastScoreboardState
 import com.scoredeck.core.model.ComponentKind
@@ -160,6 +165,9 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
 
     protected val sessionViewModel: SyncedGameSessionViewModel by viewModels()
     protected val statsViewModel: StatsViewModel by viewModels()
+    protected val castController: CastDisplayController by lazy(LazyThreadSafetyMode.NONE) {
+        CastDisplayController(this)
+    }
 
     /** Game plugins bundled in this app (1 for a standalone app, N for the All-in-One Hub). */
     abstract val gamePlugins: List<GameTrackerPlugin>
@@ -167,6 +175,10 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
     /** When true (All-in-One Hub), shows the game selector when no game is selected. */
     open val showHubGamePicker: Boolean = false
 
+    override val appTitleRes: Int?
+        get() = gamePlugins.singleOrNull()?.descriptor?.titleRes
+
+    override val supportsCast: Boolean = true
     override val supportsLocalSync: Boolean = true
     override val hasStatsTab: Boolean = true
 
@@ -178,15 +190,15 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
             autoSelectSingle = !showHubGamePicker
         )
         super.onCreate(savedInstanceState)
+        lifecycle.addObserver(castController)
     }
 
-    protected fun currentPlugin(selectedGameId: String?): GameTrackerPlugin? {
-        return when {
-            selectedGameId != null -> gamePlugins.firstOrNull { it.descriptor.id == selectedGameId }
-            !showHubGamePicker -> gamePlugins.firstOrNull()
-            else -> null
-        }
-    }
+    protected fun currentPlugin(selectedGameId: String?): GameTrackerPlugin? =
+        SyncedAppChrome.resolveCurrentPlugin(
+            plugins = gamePlugins,
+            selectedGameId = selectedGameId,
+            showHubGamePicker = showHubGamePicker
+        )
 
     /** Last game this app should offer from Groups when none is open. Hub overrides this. */
     protected open fun lastPlayedGameId(): String? = null
@@ -194,16 +206,78 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
     @Composable
     protected open fun rememberLastPlayedGameId(): String? = null
 
+    private fun resolveGroupPlayGameId(): String? = GroupPlayTarget.resolve(
+        selectedGameId = sessionViewModel.selectedGameId.value,
+        lastPlayedGameId = lastPlayedGameId(),
+        pluginIds = gamePlugins.map { it.descriptor.id }
+    )
+
     @Composable
-    override fun rememberGroupPlayGame(): GameDescriptor? {
+    private fun rememberGroupPlayGameId(): String? {
         val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
         val lastPlayedId = rememberLastPlayedGameId()
-        val gameId = GroupPlayTarget.resolve(
+        return GroupPlayTarget.resolve(
             selectedGameId = selectedId,
             lastPlayedGameId = lastPlayedId,
             pluginIds = gamePlugins.map { it.descriptor.id }
         )
+    }
+
+    @Composable
+    override fun rememberGroupPlayGame(): GameDescriptor? {
+        val gameId = rememberGroupPlayGameId()
         return gamePlugins.firstOrNull { it.descriptor.id == gameId }?.descriptor
+    }
+
+    @Composable
+    override fun rememberActiveGroupPlayMatch(): ActiveGroupPlayMatch? {
+        val gameId = rememberGroupPlayGameId() ?: return null
+        val plugin = gamePlugins.firstOrNull { it.descriptor.id == gameId } ?: return null
+        val controller = sessionViewModel.controllerFor(gameId) ?: return null
+        val running by controller.hasActiveMatch.collectAsStateWithLifecycle()
+        if (!running) return null
+
+        val activeGroup by controller.activeGroupName.collectAsStateWithLifecycle()
+        val stateVersion by controller.stateVersion.collectAsStateWithLifecycle()
+        val syncState by sessionViewModel.syncState.collectAsStateWithLifecycle()
+        val isSyncedGuest = syncState.isGuest && syncState.activeGameId == gameId
+        val canSaveProgress = remember(controller, stateVersion, isSyncedGuest) {
+            !isSyncedGuest && controller.buildCompletedMatchRecord() != null
+        }
+        return ActiveGroupPlayMatch(
+            gameTitle = stringResource(plugin.descriptor.titleRes),
+            activeGroupName = activeGroup?.takeIf { it.isNotBlank() },
+            canSaveProgress = canSaveProgress,
+            isSyncedGuest = isSyncedGuest
+        )
+    }
+
+    @Composable
+    override fun rememberAppTitle(): String {
+        val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
+        val chrome = SyncedAppChrome.resolve(
+            activePlugin = currentPlugin(selectedId),
+            fallbackTitleRes = appTitleRes,
+            fallbackSubtitleRes = appSubtitleRes,
+            fallbackBrandIconRes = brandIconRes
+        )
+        return chrome.titleRes?.let { stringResource(it) } ?: super.rememberAppTitle()
+    }
+
+    @Composable
+    override fun rememberAppSubtitle(): String {
+        val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
+        val chrome = SyncedAppChrome.resolve(
+            activePlugin = currentPlugin(selectedId),
+            fallbackTitleRes = appTitleRes,
+            fallbackSubtitleRes = appSubtitleRes,
+            fallbackBrandIconRes = brandIconRes
+        )
+        return if (chrome.hasActivePlugin) {
+            ""
+        } else {
+            chrome.subtitleRes?.let { stringResource(it) } ?: super.rememberAppSubtitle()
+        }
     }
 
     @Composable
@@ -215,7 +289,12 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
     @Composable
     override fun rememberBrandLauncherForegroundRes(): Int? {
         val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
-        return currentPlugin(selectedId)?.descriptor?.launcherForegroundRes
+        return SyncedAppChrome.resolve(
+            activePlugin = currentPlugin(selectedId),
+            fallbackTitleRes = appTitleRes,
+            fallbackSubtitleRes = appSubtitleRes,
+            fallbackBrandIconRes = brandIconRes
+        ).iconDrawableRes
     }
 
     @Composable
@@ -248,6 +327,12 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
                 kind = ComponentKind.MODULE
             ),
             ComponentVersion(
+                id = "cast",
+                displayName = stringResource(CoreR.string.settings_module_cast),
+                versionName = ScoreDeckCastVersion.VERSION_NAME,
+                kind = ComponentKind.MODULE
+            ),
+            ComponentVersion(
                 id = "stats",
                 displayName = stringResource(CoreR.string.settings_module_stats),
                 versionName = ScoreDeckStatsVersion.VERSION_NAME,
@@ -271,7 +356,7 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
         if (plugin != null && controller != null) {
             plugin.TvContent(controller)
         } else {
-            CastTvWaiting(title = appTitle)
+            CastTvWaiting(title = rememberAppTitle())
         }
     }
 
@@ -303,6 +388,38 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
     }
 
     @Composable
+    override fun currentGameGroupName(): String? {
+        val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
+        val plugin = currentPlugin(selectedId) ?: return null
+        val controller = sessionViewModel.controllerFor(plugin.descriptor.id) ?: return null
+        val name by controller.activeGroupName.collectAsStateWithLifecycle()
+        return name?.takeIf { it.isNotBlank() }
+    }
+
+    @Composable
+    override fun isCastActive(): Boolean {
+        val castState by castController.uiState.collectAsStateWithLifecycle()
+        return castState.isCasting
+    }
+
+    override fun onOpenCast() {
+        castController.openSheet()
+    }
+
+    @Composable
+    override fun CastOverlay() {
+        val scoreboard = rememberCastScoreboard()
+        val waitingTitle = rememberAppTitle()
+        CastOverlay(
+            controller = castController,
+            scoreboard = scoreboard,
+            waitingTitle = waitingTitle
+        ) {
+            TvScreen()
+        }
+    }
+
+    @Composable
     override fun isLocalSyncActive(): Boolean {
         val syncState by sessionViewModel.syncState.collectAsStateWithLifecycle()
         return syncState.isActive
@@ -319,13 +436,40 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
     }
 
     override fun onPlayWithGroup(group: PlayerGroup) {
-        val gameId = GroupPlayTarget.resolve(
-            selectedGameId = sessionViewModel.selectedGameId.value,
-            lastPlayedGameId = lastPlayedGameId(),
-            pluginIds = gamePlugins.map { it.descriptor.id }
-        ) ?: return
+        val gameId = resolveGroupPlayGameId() ?: return
+        val controller = sessionViewModel.controllerFor(gameId) ?: return
+        val syncState = sessionViewModel.syncState.value
+        val isSyncedGuest = syncState.isGuest && syncState.activeGameId == gameId
         sessionViewModel.selectGame(gameId)
-        sessionViewModel.controllerFor(gameId)?.startMatch(group)
+        GroupPlayTarget.startIfIdle(
+            controller = controller,
+            group = group,
+            isSyncedGuest = isSyncedGuest,
+            onDisconnectSync = sessionViewModel::disconnectSync
+        )
+    }
+
+    override fun onReplaceGameWithGroup(group: PlayerGroup, savePrevious: Boolean) {
+        val gameId = resolveGroupPlayGameId() ?: return
+        val controller = sessionViewModel.controllerFor(gameId) ?: return
+        val syncState = sessionViewModel.syncState.value
+        val isSyncedGuest = syncState.isGuest && syncState.activeGameId == gameId
+        sessionViewModel.selectGame(gameId)
+        GroupPlayTarget.replaceMatch(
+            controller = controller,
+            group = group,
+            savePrevious = savePrevious,
+            isSyncedGuest = isSyncedGuest,
+            onArchiveMatch = { record ->
+                statsViewModel.recordCompletedMatch(record, openSummaryAfterSave = false)
+            },
+            onDisconnectSync = sessionViewModel::disconnectSync
+        )
+    }
+
+    override fun onResumeGroupPlayGame() {
+        val gameId = resolveGroupPlayGameId() ?: return
+        sessionViewModel.selectGame(gameId)
     }
 
     /**
@@ -463,7 +607,7 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
         val plugin = currentPlugin(selectedId)
         val controller = plugin?.let { sessionViewModel.controllerFor(it.descriptor.id) }
         val hasActiveMatch = controller?.hasActiveMatch?.collectAsStateWithLifecycle()?.value ?: false
-        val currentGameTitle = plugin?.let { getString(it.descriptor.titleRes) }
+        val currentGameTitle = plugin?.let { stringResource(it.descriptor.titleRes) }
         val supportedIds = gamePlugins.map { it.descriptor.id }.toSet()
         val filterGameId = if (gamePlugins.size == 1) gamePlugins.first().descriptor.id else null
 

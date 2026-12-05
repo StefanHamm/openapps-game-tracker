@@ -26,7 +26,7 @@ object SpyNetPlugin : GameTrackerPlugin {
         minPlayers = SpyNetController.MIN_PLAYERS,
         maxPlayers = SpyNetController.MAX_PLAYERS,
         lowestScoreWins = false,
-        launcherForegroundRes = R.drawable.ic_spynet_launcher_foreground
+        iconDrawableRes = R.drawable.ic_spynet_icon
     )
 
     override fun createController(): GameController = SpyNetController()

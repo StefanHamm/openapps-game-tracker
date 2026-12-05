@@ -13,6 +13,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.scoredeck.core.model.ThemeMode
@@ -104,18 +105,25 @@ fun ScoreDeckTheme(
         ThemeMode.DARK -> true
     }
 
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val context = LocalContext.current
+    val useDynamicColor = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    // Wallpaper color extraction and a fresh motion scheme both run on the UI thread.
+    // Remember them so a settings change, including language, does not rebuild the theme
+    // and recompose every Material component.
+    val colorScheme = remember(useDynamicColor, darkTheme, lightColorScheme, darkColorScheme, context) {
+        when {
+            useDynamicColor -> {
+                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }
+            darkTheme -> darkColorScheme
+            else -> lightColorScheme
         }
-        darkTheme -> darkColorScheme
-        else -> lightColorScheme
     }
+    val motionScheme = remember { MotionScheme.expressive() }
 
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
-        motionScheme = MotionScheme.expressive(),
+        motionScheme = motionScheme,
         shapes = ScoreDeckShapes,
         typography = ScoreDeckTypography,
         content = content

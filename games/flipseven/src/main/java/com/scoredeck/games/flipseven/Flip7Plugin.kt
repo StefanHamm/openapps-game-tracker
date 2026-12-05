@@ -29,7 +29,7 @@ object Flip7Plugin : GameTrackerPlugin {
         minPlayers = Flip7Controller.MIN_PLAYERS,
         maxPlayers = Flip7Controller.MAX_PLAYERS,
         lowestScoreWins = false,
-        launcherForegroundRes = R.drawable.ic_flip7_launcher_foreground
+        iconDrawableRes = R.drawable.ic_flip7_icon
     )
 
     override fun createController(): GameController = Flip7Controller()

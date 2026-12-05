@@ -23,6 +23,7 @@ dependencyResolutionManagement {
 rootProject.name = "ScoreDeck"
 
 include(":core")
+include(":cast")
 include(":stats")
 include(":sync")
 include(":games:flipseven")

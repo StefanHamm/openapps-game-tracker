@@ -29,7 +29,7 @@ object ScrabblePlugin : GameTrackerPlugin {
         minPlayers = ScrabbleController.MIN_PLAYERS,
         maxPlayers = ScrabbleController.MAX_PLAYERS,
         lowestScoreWins = false,
-        launcherForegroundRes = R.drawable.ic_scrabble_launcher_foreground
+        iconDrawableRes = R.drawable.ic_scrabble_icon
     )
 
     override fun createController(): GameController = ScrabbleController()

@@ -21,10 +21,7 @@
     <string name="stats_no_matching_players">Ningún jugador coincide</string>
 
     <!-- Live Match Pulse Banner -->
-    <string name="stats_live_badge">EN VIVO</string>
-    <string name="stats_live_banner_title">Estadísticas en vivo</string>
-    <string name="stats_live_banner_subtitle">%1$s • %2$s • Ronda %3$d</string>
-    <string name="stats_live_inspect">Ver</string>
+    <string name="stats_live_badge">LIVE</string>
 
     <!-- Overview KPIs & Sections -->
     <string name="stats_kpi_games">Partidas</string>

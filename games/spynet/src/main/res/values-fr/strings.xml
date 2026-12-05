@@ -2,7 +2,6 @@
 <resources>
     <string name="spynet_game_title">SpyNet</string>
     <string name="spynet_tagline">Compteur d\'étoiles de mission</string>
-    <string name="spynet_launcher_title">SpyNet</string>
     <string name="spynet_launcher_subtitle">Étoiles en fin de partie, financement en cas d\'égalité</string>
     <string name="spynet_all_games">Jeux</string>
     <string name="spynet_roster">2 à 4 joueurs</string>

@@ -4,23 +4,17 @@
     <string name="nav_groups">Grupos</string>
     <string name="nav_game">Partida</string>
     <string name="nav_live_game">En vivo</string>
+    <string name="nav_live_badge">LIVE</string>
     <string name="nav_stats">Estadísticas</string>
     <string name="nav_settings">Ajustes</string>
 
-    <!-- Cast Top Bar & Sheet -->
+    <!-- Cast Top Bar & Shared TV Labels -->
     <string name="cast_button">Enviar</string>
     <string name="cast_active">Transmitiendo</string>
-    <string name="cast_sheet_title">Transmitir a pantalla</string>
-    <string name="cast_external_displays">Pantallas disponibles</string>
-    <string name="cast_no_displays">Buscando pantallas…</string>
-    <string name="cast_connect_display">Enviar</string>
-    <string name="cast_disconnect">Detener</string>
-    <string name="cast_connecting">Conectando…</string>
-    <string name="cast_preview_tv">Vista previa</string>
-    <string name="cast_close_preview">Salir de la vista previa</string>
     <string name="cast_tv_waiting">Inicia una partida para ver los puntajes en vivo</string>
     <string name="cast_tv_total">Total</string>
     <string name="cast_tv_round_short">R%1$d</string>
+    <string name="cast_tv_earlier_count">+%1$d ant.</string>
 
     <!-- Shared Game Labels -->
     <string name="game_choose_group">Elegir grupo</string>
@@ -73,6 +67,17 @@
     <string name="groups_player_count">%1$d jugadores</string>
     <string name="groups_play_button">Jugar</string>
     <string name="groups_play_named">Jugar a %1$s</string>
+    <string name="groups_running_title">%1$s ya está en curso</string>
+    <string name="groups_running_title_generic">Partida en curso</string>
+    <string name="groups_running_body_same_group">Ya hay una partida en curso con %1$s. ¿Volver a ella o empezar de nuevo?</string>
+    <string name="groups_running_body_other_group">Aún hay una partida en curso con %1$s. ¿Volver a ella o iniciar una nueva con %2$s?</string>
+    <string name="groups_running_body_generic">Aún hay una partida en curso. ¿Volver a ella o iniciar una nueva con %1$s?</string>
+    <string name="groups_running_body_guest">Estás sincronizado con una partida en vivo de %1$s. Iniciar una nueva partida con %2$s saldrá de esa sesión.</string>
+    <string name="groups_running_body_guest_generic">Estás sincronizado con una partida en vivo. Iniciar una nueva partida con %1$s saldrá de esa sesión.</string>
+    <string name="groups_running_resume">Continuar partida actual</string>
+    <string name="groups_running_save_and_start">Guardar e iniciar nueva</string>
+    <string name="groups_running_discard_and_start">Descartar e iniciar nueva</string>
+    <string name="groups_running_start_new">Iniciar nueva partida</string>
     <string name="groups_edit_button">Editar</string>
     <string name="groups_delete_button">Eliminar</string>
     <string name="group_editor_create_title">Crear grupo</string>
@@ -122,6 +127,7 @@
     <string name="settings_about_trackers">Rastreadores</string>
     <string name="settings_about_modules">Módulos</string>
     <string name="settings_module_core">ScoreDeck Core</string>
+    <string name="settings_module_cast">Cast de pantalla</string>
     <string name="settings_module_stats">Estadísticas</string>
     <string name="settings_module_sync">Sync local</string>
 

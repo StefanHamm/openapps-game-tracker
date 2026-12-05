@@ -5,24 +5,48 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <path
-        android:fillColor="#000000"
-        android:pathData="M39.5,31 L70,31 C73.04,31 75.5,33.46 75.5,36.5 L75.5,70.5 C75.5,73.54 73.04,76 70,76 L45,76 C41.96,76 39.5,73.54 39.5,70.5 L39.5,36.5 C39.5,33.46 41.96,31 45,31 Z" />
-
-    <path
-        android:fillColor="#000000"
-        android:fillType="evenOdd"
-        android:pathData="M57.5,41.3 L61.3,49.0 L69.9,50.2 L63.7,56.2 L65.2,64.6 L57.5,60.5 L49.8,64.6 L51.3,56.2 L45.1,50.2 L53.7,49.0 Z" />
-
+    <!-- Back arcane card edge -->
     <group
-        android:pivotX="72"
-        android:pivotY="70"
-        android:rotation="32">
+        android:pivotX="50"
+        android:pivotY="66"
+        android:rotation="-12">
         <path
             android:fillColor="#000000"
-            android:pathData="M69.8,57.8 L73.1,57.8 L73.1,78.2 L69.8,78.2 Z" />
+            android:pathData="M38,34 L42,34 L42,38 L38,38 C37.17,38 36.5,38.67 36.5,39.5 L36.5,67.5 C36.5,68.33 37.17,69 38,69 L42,69 L42,73 L38,73 C34.96,73 32.5,70.54 32.5,67.5 L32.5,39.5 C32.5,36.46 34.96,34 38,34 Z" />
+    </group>
+
+    <!-- Front card with stylized wizard and sparkle cutouts -->
+    <group
+        android:pivotX="57"
+        android:pivotY="57"
+        android:rotation="4">
         <path
             android:fillColor="#000000"
-            android:pathData="M66.0,56.8 L71.5,50.8 L77.0,56.8 L71.5,62.8 Z" />
+            android:fillType="evenOdd"
+            android:pathData="M45,31 L70,31 C73.04,31 75.5,33.46 75.5,36.5 L75.5,70.5 C75.5,73.54 73.04,76 70,76 L45,76 C41.96,76 39.5,73.54 39.5,70.5 L39.5,36.5 C39.5,33.46 41.96,31 45,31 Z M45.5,34.4 Q45.5,37.2 48.3,37.2 Q45.5,37.2 45.5,40.0 Q45.5,37.2 42.7,37.2 Q45.5,37.2 45.5,34.4 Z M48.6,49.8 C49.6,42.8 53.2,37.2 60.2,34.9 C61.9,34.4 63.3,34.8 63.9,35.8 C61.5,37.4 60.9,40.4 62.4,43.8 L66.4,49.8 C68.8,50.5 70.8,51.6 72.2,53.0 C72.8,53.6 72.3,54.6 71.2,54.6 C68.8,53.9 66.7,53.4 64.5,53.1 L64.3,56.6 C66.8,59.4 68.7,63.8 69.2,69.2 C65.2,72.4 49.8,72.4 45.8,69.2 C46.3,63.8 48.2,59.4 50.7,56.6 L50.5,53.1 C48.3,53.4 46.2,53.9 43.8,54.6 C42.7,54.6 42.2,53.6 42.8,53.0 C44.2,51.6 46.2,50.5 48.6,49.8 Z" />
+
+        <!-- Eyes & sculpted beard inside wizard cutout -->
+        <path
+            android:fillColor="#000000"
+            android:pathData="M54.6,54.6 C55.4,54.6 56.0,55.3 56.0,56.2 C56.0,57.1 55.4,57.8 54.6,57.8 C53.8,57.8 53.2,57.1 53.2,56.2 C53.2,55.3 53.8,54.6 54.6,54.6 Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M60.4,54.6 C61.2,54.6 61.8,55.3 61.8,56.2 C61.8,57.1 61.2,57.8 60.4,57.8 C59.6,57.8 59.0,57.1 59.0,56.2 C59.0,55.3 59.6,54.6 60.4,54.6 Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M51.2,59.4 C53.0,58.4 55.4,58.3 57.5,59.2 C59.6,58.3 62.0,58.4 63.8,59.4 C64.2,63.7 62.1,68.2 57.5,70.8 C52.9,68.2 50.8,63.7 51.2,59.4 Z" />
+    </group>
+
+    <!-- Detached star wand accent on the right -->
+    <group
+        android:pivotX="77"
+        android:pivotY="66"
+        android:rotation="22">
+        <path
+            android:fillColor="#000000"
+            android:pathData="M78.0,60.6 L80.8,60.6 L81.1,75.8 C81.1,76.5 80.4,77.1 79.4,77.1 C78.4,77.1 77.7,76.5 77.7,75.8 Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M79.4,49.8 Q79.7,55.0 84.8,55.4 Q79.7,55.8 79.4,61.0 Q79.1,55.8 74.0,55.4 Q79.1,55.0 79.4,49.8 Z" />
     </group>
 </vector>

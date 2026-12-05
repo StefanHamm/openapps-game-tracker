@@ -2,7 +2,6 @@
 <resources>
     <string name="spynet_game_title">SpyNet</string>
     <string name="spynet_tagline">Mission-star score tracker</string>
-    <string name="spynet_launcher_title">SpyNet</string>
     <string name="spynet_launcher_subtitle">End-of-game stars and funding tiebreak</string>
     <string name="spynet_all_games">All Games</string>
     <string name="spynet_roster">2–4 players</string>
