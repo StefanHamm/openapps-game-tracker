@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kniffel_game_title">Kniffel</string>
+    <string name="kniffel_tagline">Feuille de score à 5 dés</string>
+    <string name="kniffel_launcher_subtitle">Feuille de dés en 13 tours</string>
+    <string name="kniffel_all_games">Tous les jeux</string>
+
+    <string name="kniffel_players_badge">%1$d+ joueurs</string>
+    <string name="kniffel_rounds_badge">%1$d tours</string>
+    <string name="kniffel_dice_badge">5 dés</string>
+    <string name="kniffel_order_hint">Chaque joueur lance à tour de rôle et remplit l’une des 13 cases par tour.</string>
+
+    <string name="kniffel_guide_title">Règles et calcul rapide</string>
+    <string name="kniffel_guide_turn">Jusqu’à 3 lancers par tour avec 5 dés ; remplissez une case libre à chaque tour.</string>
+    <string name="kniffel_guide_upper">Partie haute (As–Six) : seuls les dés de cette valeur comptent.</string>
+    <string name="kniffel_guide_bonus">Bonus haut : +35 points dès 63 points atteints dans la partie haute.</string>
+    <string name="kniffel_guide_kinds">Brelan, Carré &amp; Chance : somme des 5 dés (5–30).</string>
+    <string name="kniffel_guide_fixed">Full 25 • Petite suite 30 • Grande suite 40 • Kniffel 50.</string>
+    <string name="kniffel_guide_extra">Kniffel bonus : +50 points par Kniffel supplémentaire après avoir marqué 50.</string>
+    <string name="kniffel_guide_scratch">Aucune case ne convient ? Barrez une case libre pour 0 point.</string>
+
+    <string name="kniffel_final_badge">Final</string>
+    <string name="kniffel_round_of_total">T%1$d / %2$d</string>
+    <string name="kniffel_up_next">À %1$s</string>
+    <string name="kniffel_winner_tie_title">Égalité : %1$s !</string>
+    <string name="kniffel_winner_subtitle">Score final %1$d après 13 tours.</string>
+
+    <string name="kniffel_boxes_filled">%1$d/%2$d cases</string>
+    <string name="kniffel_your_turn">À vous</string>
+    <string name="kniffel_section_upper">Partie haute</string>
+    <string name="kniffel_section_lower">Partie basse</string>
+    <string name="kniffel_total_upper">Haut</string>
+    <string name="kniffel_total_lower">Bas</string>
+
+    <string name="kniffel_cat_ones">As (1)</string>
+    <string name="kniffel_cat_twos">Deux (2)</string>
+    <string name="kniffel_cat_threes">Trois (3)</string>
+    <string name="kniffel_cat_fours">Quatre (4)</string>
+    <string name="kniffel_cat_fives">Cinq (5)</string>
+    <string name="kniffel_cat_sixes">Six (6)</string>
+    <string name="kniffel_cat_three_kind">Brelan</string>
+    <string name="kniffel_cat_four_kind">Carré</string>
+    <string name="kniffel_cat_full_house">Full</string>
+    <string name="kniffel_cat_small_straight">Petite suite</string>
+    <string name="kniffel_cat_large_straight">Grande suite</string>
+    <string name="kniffel_cat_kniffel">Kniffel</string>
+    <string name="kniffel_cat_chance">Chance</string>
+
+    <string name="kniffel_hint_upper">Uniquement les %1$d</string>
+    <string name="kniffel_hint_fixed">%1$d pts</string>
+    <string name="kniffel_hint_sum">Somme des 5 dés</string>
+
+    <string name="kniffel_upper_sum_label">Haut %1$d / %2$d</string>
+    <string name="kniffel_bonus_reached">Bonus +35 obtenu !</string>
+    <string name="kniffel_bonus_lost">Bonus hors de portée</string>
+    <string name="kniffel_bonus_missing">%1$d pts avant bonus (par %2$s)</string>
+
+    <string name="kniffel_extra_label">Kniffels bonus</string>
+    <string name="kniffel_extra_hint">+%1$d pts chacun</string>
+    <string name="kniffel_extra_locked">Marquez Kniffel (50) d’abord</string>
+
+    <string name="kniffel_standings_title">Classement</string>
+    <string name="kniffel_standing_detail">Haut %1$d • Bas %2$d • %3$d/%4$d</string>
+
+    <string name="kniffel_dialog_upper">Choisissez combien de %1$d vous avez obtenus, ou barrez (0).</string>
+    <string name="kniffel_dialog_fixed">Inscrivez le bonus complet ou barrez cette case (0).</string>
+    <string name="kniffel_dialog_sum">Choisissez la somme des 5 dés (5–30) ou barrez (0).</string>
+    <string name="kniffel_scratch">Barrer</string>
+    <string name="kniffel_dice_count">×%1$d</string>
+    <string name="kniffel_scored">Validé</string>
+    <string name="kniffel_clear_box">Effacer</string>
+
+    <string name="kniffel_tv_bonus_row">Bonus 63+</string>
+    <string name="kniffel_tv_extra_row">Bonus +50</string>
+    <string name="kniffel_tv_ones">1</string>
+    <string name="kniffel_tv_twos">2</string>
+    <string name="kniffel_tv_threes">3</string>
+    <string name="kniffel_tv_fours">4</string>
+    <string name="kniffel_tv_fives">5</string>
+    <string name="kniffel_tv_sixes">6</string>
+    <string name="kniffel_tv_three_kind">Brelan</string>
+    <string name="kniffel_tv_four_kind">Carré</string>
+    <string name="kniffel_tv_full_house">Full</string>
+    <string name="kniffel_tv_small_straight">Pt. suite</string>
+    <string name="kniffel_tv_large_straight">Gr. suite</string>
+</resources>

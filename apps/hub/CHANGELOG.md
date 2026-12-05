@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.4.0] - 2026-12-05
+
+- Add Kniffel 5-dice score pad with 13 categories, upper bonus tracking, extra Kniffels, TV scoreboard, and local sync
+
 ## [0.3.2] - 2026-12-05
 
 - Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker

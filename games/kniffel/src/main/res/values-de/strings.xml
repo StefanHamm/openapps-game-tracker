@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kniffel_game_title">Kniffel</string>
+    <string name="kniffel_tagline">Klassischer Kniffel-Block</string>
+    <string name="kniffel_launcher_subtitle">13-Runden-Würfelblock</string>
+    <string name="kniffel_all_games">Alle Spiele</string>
+
+    <string name="kniffel_players_badge">Ab %1$d Spieler</string>
+    <string name="kniffel_rounds_badge">%1$d Runden</string>
+    <string name="kniffel_dice_badge">5 Würfel</string>
+    <string name="kniffel_order_hint">Alle würfeln der Reihe nach und tragen pro Runde genau ein Feld ein.</string>
+
+    <string name="kniffel_guide_title">Kurzregeln &amp; Wertung</string>
+    <string name="kniffel_guide_turn">Bis zu 3 Würfe pro Zug mit 5 Würfeln; pro Runde ein freies Feld ausfüllen.</string>
+    <string name="kniffel_guide_upper">Oberer Teil (Einer–Sechser): Nur die jeweilige Augenzahl zählt.</string>
+    <string name="kniffel_guide_bonus">Bonus oben: +35 Punkte ab mindestens 63 Punkten im oberen Teil.</string>
+    <string name="kniffel_guide_kinds">Dreierpasch, Viererpasch &amp; Chance: Summe aller 5 Würfel (5–30).</string>
+    <string name="kniffel_guide_fixed">Full House 25 • Kleine Straße 30 • Große Straße 40 • Kniffel 50.</string>
+    <string name="kniffel_guide_extra">Weiterer Kniffel: +50 Bonuspunkte für jeden weiteren Kniffel nach dem 50er-Eintrag.</string>
+    <string name="kniffel_guide_scratch">Passt kein Feld? Ein freies Feld mit 0 Punkten streichen.</string>
+
+    <string name="kniffel_final_badge">Endergebnis</string>
+    <string name="kniffel_round_of_total">R%1$d / %2$d</string>
+    <string name="kniffel_up_next">Dran: %1$s</string>
+    <string name="kniffel_winner_tie_title">Gleichstand: %1$s!</string>
+    <string name="kniffel_winner_subtitle">Endstand %1$d Punkte nach 13 Runden.</string>
+
+    <string name="kniffel_boxes_filled">%1$d/%2$d Felder</string>
+    <string name="kniffel_your_turn">Am Zug</string>
+    <string name="kniffel_section_upper">Oberer Teil</string>
+    <string name="kniffel_section_lower">Unterer Teil</string>
+    <string name="kniffel_total_upper">Oben</string>
+    <string name="kniffel_total_lower">Unten</string>
+
+    <string name="kniffel_cat_ones">Einer</string>
+    <string name="kniffel_cat_twos">Zweier</string>
+    <string name="kniffel_cat_threes">Dreier</string>
+    <string name="kniffel_cat_fours">Vierer</string>
+    <string name="kniffel_cat_fives">Fünfer</string>
+    <string name="kniffel_cat_sixes">Sechser</string>
+    <string name="kniffel_cat_three_kind">Dreierpasch</string>
+    <string name="kniffel_cat_four_kind">Viererpasch</string>
+    <string name="kniffel_cat_full_house">Full House</string>
+    <string name="kniffel_cat_small_straight">Kleine Straße</string>
+    <string name="kniffel_cat_large_straight">Große Straße</string>
+    <string name="kniffel_cat_kniffel">Kniffel</string>
+    <string name="kniffel_cat_chance">Chance</string>
+
+    <string name="kniffel_hint_upper">Nur %1$der zählen</string>
+    <string name="kniffel_hint_fixed">%1$d Pkt.</string>
+    <string name="kniffel_hint_sum">Alle 5 Würfel zählen</string>
+
+    <string name="kniffel_upper_sum_label">Oben %1$d / %2$d</string>
+    <string name="kniffel_bonus_reached">Bonus +35 erreicht!</string>
+    <string name="kniffel_bonus_lost">Bonus nicht mehr erreichbar</string>
+    <string name="kniffel_bonus_missing">Noch %1$d bis Bonus (Soll %2$s)</string>
+
+    <string name="kniffel_extra_label">Weitere Kniffel</string>
+    <string name="kniffel_extra_hint">+%1$d Pkt. je Kniffel</string>
+    <string name="kniffel_extra_locked">Erst Kniffel (50) eintragen</string>
+
+    <string name="kniffel_standings_title">Zwischenstand</string>
+    <string name="kniffel_standing_detail">Oben %1$d • Unten %2$d • %3$d/%4$d</string>
+
+    <string name="kniffel_dialog_upper">Wähle die Anzahl der gewürfelten %1$der oder streiche das Feld.</string>
+    <string name="kniffel_dialog_fixed">Volle Punktzahl eintragen oder Feld mit 0 streichen.</string>
+    <string name="kniffel_dialog_sum">Wähle die Augensumme aller 5 Würfel (5–30) oder streiche.</string>
+    <string name="kniffel_scratch">Streichen</string>
+    <string name="kniffel_dice_count">×%1$d</string>
+    <string name="kniffel_scored">Gewertet</string>
+    <string name="kniffel_clear_box">Leeren</string>
+
+    <string name="kniffel_tv_bonus_row">Bonus 63+</string>
+    <string name="kniffel_tv_extra_row">Extra +50</string>
+    <string name="kniffel_tv_ones">1er</string>
+    <string name="kniffel_tv_twos">2er</string>
+    <string name="kniffel_tv_threes">3er</string>
+    <string name="kniffel_tv_fours">4er</string>
+    <string name="kniffel_tv_fives">5er</string>
+    <string name="kniffel_tv_sixes">6er</string>
+    <string name="kniffel_tv_three_kind">3er-Pasch</string>
+    <string name="kniffel_tv_four_kind">4er-Pasch</string>
+    <string name="kniffel_tv_full_house">Full H.</string>
+    <string name="kniffel_tv_small_straight">Kl. Str.</string>
+    <string name="kniffel_tv_large_straight">Gr. Str.</string>
+</resources>

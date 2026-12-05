@@ -12,7 +12,8 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | :--- | :--- | :--- | :--- | :--- |
 | `:apps:commander` | App | `0.1.1` | 2 | `commander/v0.1.1` |
 | `:apps:flipseven` | App | `0.1.6` | 7 | `flipseven/v0.1.6` |
-| `:apps:hub` | App | `0.3.2` | 9 | `hub/v0.3.2` |
+| `:apps:hub` | App | `0.4.0` | 10 | `hub/v0.4.0` |
+| `:apps:kniffel` | App | `0.1.0` | 1 | `kniffel/v0.1.0` |
 | `:apps:scrabble` | App | `0.1.5` | 6 | `scrabble/v0.1.5` |
 | `:apps:spynet` | App | `0.1.5` | 6 | `spynet/v0.1.5` |
 | `:apps:sushigo` | App | `0.1.5` | 6 | `sushigo/v0.1.5` |
@@ -20,6 +21,7 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:apps:wizard` | App | `0.1.6` | 7 | `wizard/v0.1.6` |
 | `:games:commander` | Tracker | `0.1.0` | — | `games/commander/v0.1.0` |
 | `:games:flipseven` | Tracker | `0.1.4` | — | `games/flipseven/v0.1.4` |
+| `:games:kniffel` | Tracker | `0.1.0` | — | `games/kniffel/v0.1.0` |
 | `:games:scrabble` | Tracker | `0.1.3` | — | `games/scrabble/v0.1.3` |
 | `:games:spynet` | Tracker | `0.2.2` | — | `games/spynet/v0.2.2` |
 | `:games:sushigo` | Tracker | `0.1.3` | — | `games/sushigo/v0.1.3` |
@@ -103,6 +105,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-05** — `v0.4.0` (code `10`): Add Kniffel 5-dice score pad with 13 categories, upper bonus tracking, extra Kniffels, TV scoreboard, and local sync
 - **2026-12-05** — `v0.3.2` (code `9`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.3.1` (code `8`): Wizard: show all bid numbers directly during bidding and use ± stepper with grid dropdown for tricks in every round
 - **2026-12-05** — `v0.3.0` (code `7`): Add MTG Commander flat-tabletop life & commander damage tracker

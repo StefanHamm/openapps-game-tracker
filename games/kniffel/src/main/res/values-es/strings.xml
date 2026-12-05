@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kniffel_game_title">Kniffel</string>
+    <string name="kniffel_tagline">Hoja clásica de 5 dados</string>
+    <string name="kniffel_launcher_subtitle">Marcador de 13 rondas</string>
+    <string name="kniffel_all_games">Todos los juegos</string>
+
+    <string name="kniffel_players_badge">%1$d+ jugadores</string>
+    <string name="kniffel_rounds_badge">%1$d rondas</string>
+    <string name="kniffel_dice_badge">5 dados</string>
+    <string name="kniffel_order_hint">Los jugadores tiran por turno y rellenan una de las 13 casillas cada ronda.</string>
+
+    <string name="kniffel_guide_title">Guía rápida de puntuación</string>
+    <string name="kniffel_guide_turn">Hasta 3 tiradas por turno con 5 dados; anota una casilla libre por ronda.</string>
+    <string name="kniffel_guide_upper">Parte superior (Unos–Seises): solo suman los dados con ese número.</string>
+    <string name="kniffel_guide_bonus">Bono superior: +35 puntos al llegar a 63 o más en la parte superior.</string>
+    <string name="kniffel_guide_kinds">Trío, Póker y Suerte: suma de los 5 dados (5–30).</string>
+    <string name="kniffel_guide_fixed">Full 25 • Escalera menor 30 • Escalera mayor 40 • Kniffel 50.</string>
+    <string name="kniffel_guide_extra">Kniffel extra: +50 puntos por cada Kniffel adicional tras anotar 50.</string>
+    <string name="kniffel_guide_scratch">¿No encaja en ninguna casilla? Tacha cualquier casilla libre con 0.</string>
+
+    <string name="kniffel_final_badge">Final</string>
+    <string name="kniffel_round_of_total">R%1$d / %2$d</string>
+    <string name="kniffel_up_next">Turno: %1$s</string>
+    <string name="kniffel_winner_tie_title">Empate: %1$s</string>
+    <string name="kniffel_winner_subtitle">Puntuación final %1$d tras 13 rondas.</string>
+
+    <string name="kniffel_boxes_filled">%1$d/%2$d casillas</string>
+    <string name="kniffel_your_turn">Tu turno</string>
+    <string name="kniffel_section_upper">Parte superior</string>
+    <string name="kniffel_section_lower">Parte inferior</string>
+    <string name="kniffel_total_upper">Superior</string>
+    <string name="kniffel_total_lower">Inferior</string>
+
+    <string name="kniffel_cat_ones">Unos</string>
+    <string name="kniffel_cat_twos">Doses</string>
+    <string name="kniffel_cat_threes">Treses</string>
+    <string name="kniffel_cat_fours">Cuatros</string>
+    <string name="kniffel_cat_fives">Cincos</string>
+    <string name="kniffel_cat_sixes">Seises</string>
+    <string name="kniffel_cat_three_kind">Trío</string>
+    <string name="kniffel_cat_four_kind">Póker</string>
+    <string name="kniffel_cat_full_house">Full</string>
+    <string name="kniffel_cat_small_straight">Escalera menor</string>
+    <string name="kniffel_cat_large_straight">Escalera mayor</string>
+    <string name="kniffel_cat_kniffel">Kniffel</string>
+    <string name="kniffel_cat_chance">Suerte</string>
+
+    <string name="kniffel_hint_upper">Solo %1$d</string>
+    <string name="kniffel_hint_fixed">%1$d pts</string>
+    <string name="kniffel_hint_sum">Suma de los 5 dados</string>
+
+    <string name="kniffel_upper_sum_label">Superior %1$d / %2$d</string>
+    <string name="kniffel_bonus_reached">¡Bono +35 desbloqueado!</string>
+    <string name="kniffel_bonus_lost">Bono ya inalcanzable</string>
+    <string name="kniffel_bonus_missing">Faltan %1$d para el bono (par %2$s)</string>
+
+    <string name="kniffel_extra_label">Kniffels extra</string>
+    <string name="kniffel_extra_hint">+%1$d pts cada uno</string>
+    <string name="kniffel_extra_locked">Anota Kniffel (50) primero</string>
+
+    <string name="kniffel_standings_title">Clasificación</string>
+    <string name="kniffel_standing_detail">Sup %1$d • Inf %2$d • %3$d/%4$d</string>
+
+    <string name="kniffel_dialog_upper">Elige cuántos %1$d sacaste o tacha la casilla con 0.</string>
+    <string name="kniffel_dialog_fixed">Anota la puntuación completa o tacha con 0.</string>
+    <string name="kniffel_dialog_sum">Elige la suma de los 5 dados (5–30) o tacha con 0.</string>
+    <string name="kniffel_scratch">Tachar</string>
+    <string name="kniffel_dice_count">×%1$d</string>
+    <string name="kniffel_scored">Anotado</string>
+    <string name="kniffel_clear_box">Borrar</string>
+
+    <string name="kniffel_tv_bonus_row">Bono 63+</string>
+    <string name="kniffel_tv_extra_row">Extra +50</string>
+    <string name="kniffel_tv_ones">1s</string>
+    <string name="kniffel_tv_twos">2s</string>
+    <string name="kniffel_tv_threes">3s</string>
+    <string name="kniffel_tv_fours">4s</string>
+    <string name="kniffel_tv_fives">5s</string>
+    <string name="kniffel_tv_sixes">6s</string>
+    <string name="kniffel_tv_three_kind">Trío</string>
+    <string name="kniffel_tv_four_kind">Póker</string>
+    <string name="kniffel_tv_full_house">Full</string>
+    <string name="kniffel_tv_small_straight">Esc. men.</string>
+    <string name="kniffel_tv_large_straight">Esc. may.</string>
+</resources>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kniffel_game_title">Kniffel</string>
+    <string name="kniffel_tagline">Classic 5-dice score pad</string>
+    <string name="kniffel_launcher_subtitle">13-round dice score sheet</string>
+    <string name="kniffel_all_games">All Games</string>
+
+    <string name="kniffel_players_badge">%1$d+ players</string>
+    <string name="kniffel_rounds_badge">%1$d Rounds</string>
+    <string name="kniffel_dice_badge">5 Dice</string>
+    <string name="kniffel_order_hint">Players roll in turn order and fill one of 13 boxes per round.</string>
+
+    <string name="kniffel_guide_title">Scoring Quick Guide</string>
+    <string name="kniffel_guide_turn">Up to 3 rolls per turn with 5 dice; fill one open box each round.</string>
+    <string name="kniffel_guide_upper">Upper section (Ones–Sixes): count only dice showing that face.</string>
+    <string name="kniffel_guide_bonus">Upper Bonus: +35 points when the upper section reaches 63 or more.</string>
+    <string name="kniffel_guide_kinds">3 of a Kind, 4 of a Kind &amp; Chance: sum of all 5 dice (5–30).</string>
+    <string name="kniffel_guide_fixed">Full House 25 • Small Straight 30 • Large Straight 40 • Kniffel 50.</string>
+    <string name="kniffel_guide_extra">Extra Kniffel: +50 bonus each time you roll another Kniffel after scoring 50.</string>
+    <string name="kniffel_guide_scratch">No matching category? Scratch any open box for 0 points.</string>
+
+    <string name="kniffel_final_badge">Final</string>
+    <string name="kniffel_round_of_total">R%1$d / %2$d</string>
+    <string name="kniffel_up_next">Up: %1$s</string>
+    <string name="kniffel_winner_tie_title">Tie: %1$s!</string>
+    <string name="kniffel_winner_subtitle">Final score %1$d after 13 rounds.</string>
+
+    <string name="kniffel_boxes_filled">%1$d/%2$d boxes</string>
+    <string name="kniffel_your_turn">Your turn</string>
+    <string name="kniffel_section_upper">Upper Section</string>
+    <string name="kniffel_section_lower">Lower Section</string>
+    <string name="kniffel_total_upper">Upper</string>
+    <string name="kniffel_total_lower">Lower</string>
+
+    <string name="kniffel_cat_ones">Ones</string>
+    <string name="kniffel_cat_twos">Twos</string>
+    <string name="kniffel_cat_threes">Threes</string>
+    <string name="kniffel_cat_fours">Fours</string>
+    <string name="kniffel_cat_fives">Fives</string>
+    <string name="kniffel_cat_sixes">Sixes</string>
+    <string name="kniffel_cat_three_kind">Three of a Kind</string>
+    <string name="kniffel_cat_four_kind">Four of a Kind</string>
+    <string name="kniffel_cat_full_house">Full House</string>
+    <string name="kniffel_cat_small_straight">Small Straight</string>
+    <string name="kniffel_cat_large_straight">Large Straight</string>
+    <string name="kniffel_cat_kniffel">Kniffel</string>
+    <string name="kniffel_cat_chance">Chance</string>
+
+    <string name="kniffel_hint_upper">Only %1$ds</string>
+    <string name="kniffel_hint_fixed">%1$d pts</string>
+    <string name="kniffel_hint_sum">Sum of all 5 dice</string>
+
+    <string name="kniffel_upper_sum_label">Upper %1$d / %2$d</string>
+    <string name="kniffel_bonus_reached">Bonus +35 unlocked!</string>
+    <string name="kniffel_bonus_lost">Bonus no longer reachable</string>
+    <string name="kniffel_bonus_missing">%1$d to bonus (par %2$s)</string>
+
+    <string name="kniffel_extra_label">Extra Kniffels</string>
+    <string name="kniffel_extra_hint">+%1$d pts each</string>
+    <string name="kniffel_extra_locked">Score Kniffel (50) first</string>
+
+    <string name="kniffel_standings_title">Standings</string>
+    <string name="kniffel_standing_detail">Up %1$d • Low %2$d • %3$d/%4$d</string>
+
+    <string name="kniffel_dialog_upper">Select how many %1$ds you rolled, or scratch for 0.</string>
+    <string name="kniffel_dialog_fixed">Score the full points or scratch this box for 0.</string>
+    <string name="kniffel_dialog_sum">Pick the sum of all 5 dice (5–30) or scratch for 0.</string>
+    <string name="kniffel_scratch">Scratch</string>
+    <string name="kniffel_dice_count">×%1$d</string>
+    <string name="kniffel_scored">Scored</string>
+    <string name="kniffel_clear_box">Clear</string>
+
+    <string name="kniffel_tv_bonus_row">Bonus 63+</string>
+    <string name="kniffel_tv_extra_row">Extra +50</string>
+    <string name="kniffel_tv_ones">1s</string>
+    <string name="kniffel_tv_twos">2s</string>
+    <string name="kniffel_tv_threes">3s</string>
+    <string name="kniffel_tv_fours">4s</string>
+    <string name="kniffel_tv_fives">5s</string>
+    <string name="kniffel_tv_sixes">6s</string>
+    <string name="kniffel_tv_three_kind">3 of Kind</string>
+    <string name="kniffel_tv_four_kind">4 of Kind</string>
+    <string name="kniffel_tv_full_house">Full H.</string>
+    <string name="kniffel_tv_small_straight">Sm. Str.</string>
+    <string name="kniffel_tv_large_straight">Lg. Str.</string>
+</resources>
