@@ -1,6 +1,7 @@
 package com.scoredeck.hub
 
 import com.scoredeck.core.game.GameTrackerPlugin
+import com.scoredeck.games.commander.CommanderPlugin
 import com.scoredeck.games.flipseven.Flip7Plugin
 import com.scoredeck.games.scrabble.ScrabblePlugin
 import com.scoredeck.games.spynet.SpyNetPlugin
@@ -20,6 +21,7 @@ object GameRegistry {
         WizardPlugin,
         ScrabblePlugin,
         SushiGoPlugin,
-        SpyNetPlugin
+        SpyNetPlugin,
+        CommanderPlugin
     )
 }

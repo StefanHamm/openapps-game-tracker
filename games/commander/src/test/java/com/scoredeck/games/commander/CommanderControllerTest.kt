@@ -1,0 +1,249 @@
+package com.scoredeck.games.commander
+
+import com.scoredeck.core.model.Player
+import com.scoredeck.core.model.PlayerGroup
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CommanderControllerTest {
+
+    private fun sampleGroup(count: Int = 4): PlayerGroup {
+        val names = listOf("Alice", "Bob", "Cara", "Dan", "Eli", "Fay", "Gus")
+        val players = (0 until count).map { idx ->
+            Player(
+                id = "p${idx + 1}",
+                name = names[idx],
+                colorHex = 0xFF4F46E5 + idx * 0x111111L
+            )
+        }
+        return PlayerGroup(
+            id = "g1",
+            name = "Friday EDH Pod",
+            accentColorHex = 0xFFD97706,
+            players = players
+        )
+    }
+
+    @Test
+    fun startMatch_enforcesPlayerCountBoundsAndSeatOrder() {
+        val controller = CommanderController()
+
+        controller.startMatch(sampleGroup(1))
+        assertNull(controller.match.value)
+        assertFalse(controller.hasActiveMatch.value)
+
+        controller.startMatch(sampleGroup(7))
+        assertNull(controller.match.value)
+
+        val pod = sampleGroup(4)
+        controller.startMatch(
+            group = pod,
+            startingLife = 40,
+            seatOrderIds = listOf("p3", "p1", "p4", "p2"),
+            tableLayout = CommanderTableLayout.FACE_TO_FACE,
+            linkCommanderDamageToLife = true
+        )
+
+        val match = controller.match.value
+        assertNotNull(match)
+        assertTrue(controller.hasActiveMatch.value)
+        assertEquals(listOf("p3", "p1", "p4", "p2"), match!!.players.map { it.id })
+        assertEquals(40, match.startingLife)
+        assertEquals(CommanderTableLayout.FACE_TO_FACE, match.tableLayout)
+        assertEquals(1, controller.currentRound.value)
+    }
+
+    @Test
+    fun lifeAndCommanderDamage_linksLifeAndTriggersLethalAt21() {
+        val controller = CommanderController()
+        controller.startMatch(sampleGroup(4))
+
+        // Deal 15 commander damage from p2 to p1 (linked to life)
+        assertTrue(controller.adjustCommanderDamage("p1", "p2", 15))
+        var p1 = controller.match.value!!.seat("p1")!!
+        assertEquals(15, p1.commanderDamageFrom("p2"))
+        assertEquals(25, p1.life)
+        assertFalse(p1.isEliminated)
+
+        // Self commander damage is rejected
+        assertFalse(controller.adjustCommanderDamage("p1", "p1", 5))
+
+        // Deal 6 more commander damage -> 21 lethal!
+        assertTrue(controller.adjustCommanderDamage("p1", "p2", 6))
+        p1 = controller.match.value!!.seat("p1")!!
+        assertEquals(21, p1.commanderDamageFrom("p2"))
+        assertEquals(19, p1.life)
+        assertTrue(p1.isEliminated)
+        assertEquals(CommanderEliminationReason.COMMANDER_DAMAGE, p1.eliminationReason)
+
+        // Unlink commander damage from life and verify reducing commander damage does not change life
+        assertTrue(controller.setLinkCommanderDamageToLife(false))
+        assertTrue(controller.adjustCommanderDamage("p1", "p2", -5))
+        p1 = controller.match.value!!.seat("p1")!!
+        assertEquals(16, p1.commanderDamageFrom("p2"))
+        assertEquals(19, p1.life)
+        assertFalse(p1.isEliminated)
+    }
+
+    @Test
+    fun poisonTaxMonarchInitiativeAndConcede_behaveAccordingToRules() {
+        val controller = CommanderController()
+        controller.startMatch(sampleGroup(3))
+
+        // Poison lethal at 10
+        assertTrue(controller.adjustPoison("p1", 10))
+        assertEquals(CommanderEliminationReason.POISON, controller.match.value!!.seat("p1")!!.eliminationReason)
+
+        // Commander tax increments in steps of +2 mana per cast and clamps at 0
+        assertTrue(controller.adjustCommanderCasts("p2", 3))
+        assertEquals(6, controller.match.value!!.seat("p2")!!.commanderTaxMana)
+        assertTrue(controller.adjustCommanderCasts("p2", -10))
+        assertEquals(0, controller.match.value!!.seat("p2")!!.commanderTaxMana)
+        assertFalse(controller.adjustCommanderCasts("p2", -1))
+
+        // Monarch transfers cleanly between players and toggles off on second tap
+        assertTrue(controller.toggleMonarch("p2"))
+        assertEquals("p2", controller.match.value!!.monarchPlayerId)
+        assertTrue(controller.toggleMonarch("p3"))
+        assertEquals("p3", controller.match.value!!.monarchPlayerId)
+        assertTrue(controller.toggleMonarch("p3"))
+        assertNull(controller.match.value!!.monarchPlayerId)
+
+        // Initiative transfers cleanly
+        assertTrue(controller.toggleInitiative("p2"))
+        assertEquals("p2", controller.match.value!!.initiativePlayerId)
+        assertTrue(controller.toggleInitiative("p3"))
+        assertEquals("p3", controller.match.value!!.initiativePlayerId)
+
+        // Conceding p2 leaves p3 as sole winner
+        assertTrue(controller.toggleConceded("p2"))
+        assertEquals("p3", controller.match.value!!.soleWinner()?.id)
+        assertTrue(controller.match.value!!.isFinished())
+    }
+
+    @Test
+    fun undoSwapSeatsAndRematch_workCleanly() {
+        val controller = CommanderController()
+        controller.startMatch(sampleGroup(4))
+        assertFalse(controller.canUndo.value)
+
+        controller.adjustLife("p1", -7)
+        assertTrue(controller.canUndo.value)
+        assertEquals(33, controller.match.value!!.seat("p1")!!.life)
+
+        controller.swapSeats("p1", "p4")
+        assertEquals(listOf("p4", "p2", "p3", "p1"), controller.match.value!!.players.map { it.id })
+
+        // Undo seat swap
+        assertTrue(controller.undo())
+        assertEquals(listOf("p1", "p2", "p3", "p4"), controller.match.value!!.players.map { it.id })
+
+        // Undo life change
+        assertTrue(controller.undo())
+        assertEquals(40, controller.match.value!!.seat("p1")!!.life)
+        assertFalse(controller.canUndo.value)
+
+        // Dirty state then rematch resets counters but keeps seat order
+        controller.adjustLife("p2", -12)
+        controller.toggleMonarch("p3")
+        controller.nextTurn()
+        assertEquals(2, controller.match.value!!.turn)
+
+        assertTrue(controller.rematch())
+        val reset = controller.match.value!!
+        assertEquals(1, reset.turn)
+        assertNull(reset.monarchPlayerId)
+        assertTrue(reset.players.all { it.life == 40 && it.poison == 0 && it.commanderCasts == 0 })
+        assertFalse(reset.hasRecordedChanges)
+    }
+
+    @Test
+    fun syncSnapshotAndRemoteActions_roundTripCorrectly() {
+        val host = CommanderController()
+        val guest = CommanderController()
+
+        host.startMatch(sampleGroup(4))
+
+        val actions = listOf(
+            CommanderRemoteAction(CommanderActionType.ADJUST_LIFE, playerId = "p1", delta = -5),
+            CommanderRemoteAction(CommanderActionType.ADJUST_COMMANDER_DAMAGE, playerId = "p2", sourcePlayerId = "p1", delta = 8),
+            CommanderRemoteAction(CommanderActionType.ADJUST_POISON, playerId = "p3", delta = 4),
+            CommanderRemoteAction(CommanderActionType.ADJUST_COMMANDER_CASTS, playerId = "p4", delta = 2),
+            CommanderRemoteAction(CommanderActionType.TOGGLE_MONARCH, playerId = "p1"),
+            CommanderRemoteAction(CommanderActionType.TOGGLE_INITIATIVE, playerId = "p2"),
+            CommanderRemoteAction(CommanderActionType.SET_FIRST_PLAYER, playerId = "p3"),
+            CommanderRemoteAction(CommanderActionType.SET_TABLE_LAYOUT, tableLayout = CommanderTableLayout.FACE_TO_FACE),
+            CommanderRemoteAction(CommanderActionType.NEXT_TURN)
+        )
+
+        actions.forEach { action ->
+            val encoded = CommanderSyncCodec.encodeAction(action)
+            assertTrue(host.applyRemoteActionJson(encoded))
+        }
+
+        val snapshot = host.exportSyncSnapshotJson()
+        assertNotNull(snapshot)
+        assertTrue(guest.applySyncSnapshotJson(snapshot!!))
+
+        val synced = guest.match.value!!
+        assertEquals(35, synced.seat("p1")!!.life)
+        assertEquals(32, synced.seat("p2")!!.life)
+        assertEquals(8, synced.seat("p2")!!.commanderDamageFrom("p1"))
+        assertEquals(4, synced.seat("p3")!!.poison)
+        assertEquals(4, synced.seat("p4")!!.commanderTaxMana)
+        assertEquals("p1", synced.monarchPlayerId)
+        assertEquals("p2", synced.initiativePlayerId)
+        assertEquals("p3", synced.firstPlayerId)
+        assertEquals(CommanderTableLayout.FACE_TO_FACE, synced.tableLayout)
+        assertEquals(2, synced.turn)
+    }
+
+    @Test
+    fun statsRecordAndCastScoreboard_preserveLifeProgressionAndHighlights() {
+        val controller = CommanderController()
+        controller.startMatch(sampleGroup(3))
+
+        // No recorded changes yet -> completed record is null, live snapshot is non-null
+        assertNull(controller.buildCompletedMatchRecord())
+        assertNotNull(controller.buildLiveMatchSnapshot())
+
+        controller.adjustLife("p1", -6) // 34
+        controller.nextTurn() // Turn 2
+        controller.adjustCommanderDamage("p2", "p1", 12) // p2 -> 28, p1 dealt 12 cmdr dmg
+        controller.adjustPoison("p3", 6)
+        controller.adjustCommanderCasts("p1", 3)
+        controller.toggleMonarch("p1")
+        controller.nextTurn() // Turn 3
+        controller.adjustLife("p2", -28) // p2 -> 0 (KO)
+        controller.adjustPoison("p3", 4) // p3 -> 10 (KO)
+
+        val record = controller.buildCompletedMatchRecord(completedAtEpochMs = 123456L)
+        assertNotNull(record)
+        assertEquals(CommanderController.GAME_ID, record!!.gameId)
+        assertEquals(listOf("p1"), record.winnerIds)
+        assertEquals(34, record.finalScores["p1"])
+        assertEquals(0, record.finalScores["p2"])
+        assertEquals(40, record.finalScores["p3"])
+
+        // Deltas across turns must sum exactly to finalScores for each player
+        record.players.forEach { player ->
+            val sumOfDeltas = record.rounds.sumOf { it.deltas[player.id] ?: 0 }
+            assertEquals(record.finalScores[player.id], sumOfDeltas)
+        }
+
+        val highlightIds = record.extraHighlights.map { it.id }.toSet()
+        assertTrue("commander_slayer" in highlightIds)
+        assertTrue("commander_heavy_caster" in highlightIds)
+        assertTrue("commander_toxic" in highlightIds)
+        assertTrue("commander_monarch" in highlightIds)
+
+        val cast = controller.castScoreboard.value
+        assertNotNull(cast)
+        assertEquals("p1", cast!!.rankedScores.first().player.id)
+        assertTrue(cast.rankedScores.first().isLeader)
+    }
+}

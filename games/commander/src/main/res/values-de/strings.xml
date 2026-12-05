@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="commander_game_title">MTG Commander</string>
+    <string name="commander_tagline">Flacher Tisch-Lebens- &amp; Commander-Zähler</string>
+    <string name="commander_launcher_subtitle">Gedrehte Spielerfelder, 21 Commander-Schaden, Gift, Steuer &amp; Würfel</string>
+    <string name="commander_all_games">Alle Spiele</string>
+    <string name="commander_player_count">MTG Commander unterstützt 2–6 Spieler. Diese Gruppe hat %1$d.</string>
+    <string name="commander_starting_life">Startleben</string>
+    <string name="commander_preset_edh">40 · Commander</string>
+    <string name="commander_preset_brawl">30 · 2HG / Brawl</string>
+    <string name="commander_preset_standard">20 · Standard</string>
+    <string name="commander_seating_title">Sitzordnung am Tisch</string>
+    <string name="commander_seating_hint">Handy flach aufs Brett legen. Zwei Plätze tippen zum Tauschen.</string>
+    <string name="commander_shuffle_seats">Mischen</string>
+    <string name="commander_layout_label">4-Spieler-Ausrichtung</string>
+    <string name="commander_layout_side">Seitlich (90°)</string>
+    <string name="commander_layout_face">Gegenüber (180°)</string>
+    <string name="commander_link_cmdr_life">Commander-Schaden zieht Leben ab</string>
+    <string name="commander_link_cmdr_life_desc">Lebenspunkte automatisch abziehen, wenn Commander-Schaden erhöht wird.</string>
+
+    <!-- Live Tabletop -->
+    <string name="commander_turn_short">Z%1$d</string>
+    <string name="commander_turn_label">Zug %1$d</string>
+    <string name="commander_next_turn">Nächster Zug</string>
+    <string name="commander_counters_button">Cmdr &amp; Marker</string>
+    <string name="commander_tax_short">+%1$d Steuer</string>
+    <string name="commander_first_badge">1.</string>
+    <string name="commander_monarch">Monarch</string>
+    <string name="commander_initiative">Initiative</string>
+    <string name="commander_poison">Gift</string>
+    <string name="commander_tax">Commander-Steuer</string>
+    <string name="commander_casts_label">%1$d× gewirkt</string>
+    <string name="commander_ko">KO</string>
+    <string name="commander_ko_life">0 Leben</string>
+    <string name="commander_ko_poison">10 Gift</string>
+    <string name="commander_ko_cmdr">21 Cmdr</string>
+    <string name="commander_ko_conceded">Aufgegeben</string>
+    <string name="commander_lethal">Tödlich</string>
+
+    <!-- Player Inspector Sheet -->
+    <string name="commander_select_player">Spieler wählen</string>
+    <string name="commander_life_section">Lebenspunkte</string>
+    <string name="commander_damage_section">Erlittener Commander-Schaden</string>
+    <string name="commander_damage_from">Von %1$s</string>
+    <string name="commander_damage_progress">%1$d / %2$d</string>
+    <string name="commander_counters_section">Marker &amp; Status</string>
+    <string name="commander_concede">Aufgeben / KO</string>
+    <string name="commander_revive">Zurückholen</string>
+    <string name="commander_swap_seat">Platz tauschen mit</string>
+
+    <!-- Center Hub & Dice -->
+    <string name="commander_hub_title">Tisch-Menü</string>
+    <string name="commander_fullscreen_enter">Vollbild-Tischmodus</string>
+    <string name="commander_fullscreen_exit">Vollbild beenden</string>
+    <string name="commander_dice_section">Würfel &amp; Startspieler</string>
+    <string name="commander_roll_first">Startspieler auslosen</string>
+    <string name="commander_first_player_result">%1$s beginnt!</string>
+    <string name="commander_roll_d20">W20</string>
+    <string name="commander_roll_d6">W6</string>
+    <string name="commander_flip_coin">Münze</string>
+    <string name="commander_coin_heads">Kopf</string>
+    <string name="commander_coin_tails">Zahl</string>
+    <string name="commander_roll_result">%1$s: %2$s</string>
+    <string name="commander_victory_banner">%1$s gewinnt die Runde!</string>
+    <string name="commander_keep_playing">Weiterspielen</string>
+    <string name="commander_survivors_badge">%1$d/%2$d im Spiel</string>
+    <string name="commander_starting_life_badge">%1$d Leben</string>
+    <string name="commander_tv_cmdr_damage">Cmdr-Schaden</string>
+</resources>

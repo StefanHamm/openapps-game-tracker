@@ -59,6 +59,7 @@ dependencies {
     implementation(project(":games:scrabble"))
     implementation(project(":games:sushigo"))
     implementation(project(":games:spynet"))
+    implementation(project(":games:commander"))
 
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)

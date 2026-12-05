@@ -10,13 +10,15 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
+| `:apps:commander` | App | `0.1.0` | 1 | `commander/v0.1.0` |
 | `:apps:flipseven` | App | `0.1.5` | 6 | `flipseven/v0.1.5` |
-| `:apps:hub` | App | `0.2.3` | 6 | `hub/v0.2.3` |
+| `:apps:hub` | App | `0.3.0` | 7 | `hub/v0.3.0` |
 | `:apps:scrabble` | App | `0.1.4` | 5 | `scrabble/v0.1.4` |
 | `:apps:spynet` | App | `0.1.4` | 5 | `spynet/v0.1.4` |
 | `:apps:sushigo` | App | `0.1.4` | 5 | `sushigo/v0.1.4` |
 | `:apps:template` | App | `0.1.5` | 6 | `template/v0.1.5` |
 | `:apps:wizard` | App | `0.1.4` | 5 | `wizard/v0.1.4` |
+| `:games:commander` | Tracker | `0.1.0` | — | `games/commander/v0.1.0` |
 | `:games:flipseven` | Tracker | `0.1.4` | — | `games/flipseven/v0.1.4` |
 | `:games:scrabble` | Tracker | `0.1.3` | — | `games/scrabble/v0.1.3` |
 | `:games:spynet` | Tracker | `0.2.2` | — | `games/spynet/v0.2.2` |
@@ -101,6 +103,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-05** — `v0.3.0` (code `7`): Add MTG Commander flat-tabletop life & commander damage tracker
 - **2026-12-05** — `v0.2.3` (code `6`): Rework TV screen-share layouts across all games so rounds and players always fit on screen
 - **2026-12-05** — `v0.2.2` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.2.1` (code `4`): Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), and custom max rounds. The top bar names the open game without repeating it on setup or live cards, with sharper in-app game icons and an aligned launcher background
