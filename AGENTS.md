@@ -40,3 +40,7 @@ Canonical rule & full rubric: [`.cursor/rules/module-versioning.mdc`](.cursor/ru
 ## 3. Dual-Ship Game Architecture
 
 Every game counter / score tracker must ship **both** as a reusable library (`:games:<game>`, bundled in `:apps:hub`) and as a standalone app (`:apps:<game>`). See [`.cursor/rules/game-app-architecture.mdc`](.cursor/rules/game-app-architecture.mdc) for the complete checklist.
+
+## 4. Visual Screenshot Capture & Layout Audit
+
+When asked for screenshots or verifying UI layout/text wrapping across counters, use [`scripts/capture-screenshots.ps1`](scripts/capture-screenshots.ps1) (skill: [`.agents/skills/capture-screenshots/SKILL.md`](.agents/skills/capture-screenshots/SKILL.md)). It runs `:apps:hub` on a headless emulator across locales (`en`, `de`, `es`, `fr`), widths (`392`, `360`), and font scales, outputs PNGs + `report.json` + `report.md`, and flags wrapped labels, sibling overlaps, and off-screen clipping without touching connected physical phones.
