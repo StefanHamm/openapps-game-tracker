@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:flipseven`. Updated by `bumpVersion`.
 
+## [0.1.6] - 2026-12-05
+
+- Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
+
 ## [0.1.5] - 2026-12-05
 
 - Rework Flip 7 TV scoreboard into a responsive multi-column grid that fits all players

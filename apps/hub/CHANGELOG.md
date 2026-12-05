@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.3.2] - 2026-12-05
+
+- Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
+
 ## [0.3.1] - 2026-12-05
 
 - Wizard: show all bid numbers directly during bidding and use ± stepper with grid dropdown for tricks in every round

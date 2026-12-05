@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:sushigo`. Updated by `bumpVersion`.
 
+## [0.1.5] - 2026-12-05
+
+- Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
+
 ## [0.1.4] - 2026-12-05
 
 - Rework Sushi Go TV scoreboard with proportional columns and a pinned Pudding summary row

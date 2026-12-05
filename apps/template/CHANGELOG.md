@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:template`. Updated by `bumpVersion`.
 
+## [0.1.6] - 2026-12-05
+
+- Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
+
 ## [0.1.5] - 2026-12-05
 
 - Rework Template TV scoreboard with proportional columns and automatic earlier-round folding

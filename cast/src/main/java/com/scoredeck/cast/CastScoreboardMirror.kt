@@ -2,6 +2,7 @@ package com.scoredeck.cast
 
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import com.google.android.gms.cast.MediaInfo
 import com.google.android.gms.cast.MediaLoadRequestData
@@ -16,7 +17,7 @@ internal class CastScoreboardMirror(
     private val streamHost: ScoreboardStreamHost
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val frameListener: (Int) -> Unit = { loadOnCast(force = false) }
+    private val frameListener: (Int) -> Unit = { scheduleUpdateLoad() }
 
     private var running = false
     private var castSession: CastSession? = null
@@ -24,10 +25,12 @@ internal class CastScoreboardMirror(
     private var inFlightVersion = 0
     private var lastLoadedVersion = 0
     private var loadAgain = false
+    private var firstPendingUpdateAtMs = 0L
     private var clientRetries = 0
     private var loadRetries = 0
     private var loadRequestSeq = 0
     private var loggedLoad = false
+    private var deferredLoadRunnable: Runnable? = null
     private var retryRunnable: Runnable? = null
     private var timeoutRunnable: Runnable? = null
 
@@ -35,6 +38,8 @@ internal class CastScoreboardMirror(
         val sessionChanged = castSession?.sessionId != session.sessionId
         castSession = session
         if (sessionChanged) {
+            cancelDeferredLoad()
+            firstPendingUpdateAtMs = 0L
             lastLoadedVersion = 0
             loadRetries = 0
         }
@@ -58,6 +63,7 @@ internal class CastScoreboardMirror(
         running = false
         castSession = null
         mainHandler.removeCallbacksAndMessages(null)
+        deferredLoadRunnable = null
         retryRunnable = null
         timeoutRunnable = null
         streamHost.removeFrameListener(frameListener)
@@ -66,9 +72,49 @@ internal class CastScoreboardMirror(
         inFlightVersion = 0
         lastLoadedVersion = 0
         loadAgain = false
+        firstPendingUpdateAtMs = 0L
         clientRetries = 0
         loadRetries = 0
         loadRequestSeq += 1
+    }
+
+    private fun scheduleUpdateLoad() {
+        if (!running) return
+        val version = streamHost.currentVersion
+        if (version <= 0 || !streamHost.hasFrame) return
+        if (version == lastLoadedVersion && !loadInFlight) return
+
+        val now = SystemClock.uptimeMillis()
+        if (firstPendingUpdateAtMs == 0L) {
+            firstPendingUpdateAtMs = now
+        }
+        if (loadInFlight) {
+            if (version != inFlightVersion) {
+                loadAgain = true
+            }
+            return
+        }
+
+        val delay = computePhotoReloadDelayMs(
+            hasLoadedInitialFrame = lastLoadedVersion > 0,
+            force = false,
+            elapsedSinceFirstPendingMs = now - firstPendingUpdateAtMs,
+            settleMs = UPDATE_SETTLE_MS,
+            maxWaitMs = MAX_UPDATE_WAIT_MS
+        )
+        cancelDeferredLoad()
+        if (delay <= 0L) {
+            firstPendingUpdateAtMs = 0L
+            loadOnCast(force = false)
+            return
+        }
+        val task = Runnable {
+            deferredLoadRunnable = null
+            firstPendingUpdateAtMs = 0L
+            loadOnCast(force = false)
+        }
+        deferredLoadRunnable = task
+        mainHandler.postDelayed(task, delay)
     }
 
     private fun loadOnCast(force: Boolean) {
@@ -102,6 +148,7 @@ internal class CastScoreboardMirror(
         }
 
         cancelScheduled()
+        firstPendingUpdateAtMs = 0L
         loadInFlight = true
         inFlightVersion = version
         val seq = ++loadRequestSeq
@@ -142,7 +189,7 @@ internal class CastScoreboardMirror(
                 }
                 if (running && (loadAgain || streamHost.currentVersion > lastLoadedVersion)) {
                     loadAgain = false
-                    loadOnCast(force = false)
+                    scheduleUpdateLoad()
                 }
             } else {
                 Log.w(TAG, "TV did not show the scoreboard (v=$version): ${result.status}")
@@ -174,12 +221,18 @@ internal class CastScoreboardMirror(
         }
     }
 
+    private fun cancelDeferredLoad() {
+        deferredLoadRunnable?.let { mainHandler.removeCallbacks(it) }
+        deferredLoadRunnable = null
+    }
+
     private fun cancelTimeout() {
         timeoutRunnable?.let { mainHandler.removeCallbacks(it) }
         timeoutRunnable = null
     }
 
     private fun cancelScheduled() {
+        cancelDeferredLoad()
         cancelTimeout()
         retryRunnable?.let { mainHandler.removeCallbacks(it) }
         retryRunnable = null
@@ -192,5 +245,27 @@ internal class CastScoreboardMirror(
         const val LOAD_TIMEOUT_MS = 6_000L
         const val RETRY_BASE_MS = 600L
         const val MAX_LOAD_RETRIES = 3
+        const val UPDATE_SETTLE_MS = 650L
+        const val MAX_UPDATE_WAIT_MS = 1_800L
     }
+}
+
+/**
+ * Computes how long photo-reload Cast transports (such as Google's Default Media Receiver)
+ * should wait before issuing `RemoteMediaClient.load()` for a new scoreboard frame.
+ *
+ * The first frame loads immediately (`0ms`) so connecting feels instant; subsequent updates
+ * coalesce rapid phone input (typing digits, tapping +/-, mid-animation frames) into a single
+ * reload so the TV doesn't flash black repeatedly.
+ */
+internal fun computePhotoReloadDelayMs(
+    hasLoadedInitialFrame: Boolean,
+    force: Boolean,
+    elapsedSinceFirstPendingMs: Long,
+    settleMs: Long,
+    maxWaitMs: Long
+): Long {
+    if (force || !hasLoadedInitialFrame) return 0L
+    val clampedElapsed = elapsedSinceFirstPendingMs.coerceAtLeast(0L)
+    return (maxWaitMs - clampedElapsed).coerceIn(0L, settleMs)
 }

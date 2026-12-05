@@ -10,21 +10,21 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| `:apps:commander` | App | `0.1.0` | 1 | `commander/v0.1.0` |
-| `:apps:flipseven` | App | `0.1.5` | 6 | `flipseven/v0.1.5` |
-| `:apps:hub` | App | `0.3.1` | 8 | `hub/v0.3.1` |
-| `:apps:scrabble` | App | `0.1.4` | 5 | `scrabble/v0.1.4` |
-| `:apps:spynet` | App | `0.1.4` | 5 | `spynet/v0.1.4` |
-| `:apps:sushigo` | App | `0.1.4` | 5 | `sushigo/v0.1.4` |
-| `:apps:template` | App | `0.1.5` | 6 | `template/v0.1.5` |
-| `:apps:wizard` | App | `0.1.5` | 6 | `wizard/v0.1.5` |
+| `:apps:commander` | App | `0.1.1` | 2 | `commander/v0.1.1` |
+| `:apps:flipseven` | App | `0.1.6` | 7 | `flipseven/v0.1.6` |
+| `:apps:hub` | App | `0.3.2` | 9 | `hub/v0.3.2` |
+| `:apps:scrabble` | App | `0.1.5` | 6 | `scrabble/v0.1.5` |
+| `:apps:spynet` | App | `0.1.5` | 6 | `spynet/v0.1.5` |
+| `:apps:sushigo` | App | `0.1.5` | 6 | `sushigo/v0.1.5` |
+| `:apps:template` | App | `0.1.6` | 7 | `template/v0.1.6` |
+| `:apps:wizard` | App | `0.1.6` | 7 | `wizard/v0.1.6` |
 | `:games:commander` | Tracker | `0.1.0` | — | `games/commander/v0.1.0` |
 | `:games:flipseven` | Tracker | `0.1.4` | — | `games/flipseven/v0.1.4` |
 | `:games:scrabble` | Tracker | `0.1.3` | — | `games/scrabble/v0.1.3` |
 | `:games:spynet` | Tracker | `0.2.2` | — | `games/spynet/v0.2.2` |
 | `:games:sushigo` | Tracker | `0.1.3` | — | `games/sushigo/v0.1.3` |
 | `:games:wizard` | Tracker | `0.2.2` | — | `games/wizard/v0.2.2` |
-| `:cast` | Platform | `0.1.2` | — | `cast/v0.1.2` |
+| `:cast` | Platform | `0.1.3` | — | `cast/v0.1.3` |
 | `:core` | Platform | `0.1.4` | — | `core/v0.1.4` |
 | `:stats` | Platform | `0.1.2` | — | `stats/v0.1.2` |
 | `:sync` | Platform | `0.1.3` | — | `sync/v0.1.3` |
@@ -103,6 +103,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-05** — `v0.3.2` (code `9`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.3.1` (code `8`): Wizard: show all bid numbers directly during bidding and use ± stepper with grid dropdown for tricks in every round
 - **2026-12-05** — `v0.3.0` (code `7`): Add MTG Commander flat-tabletop life & commander damage tracker
 - **2026-12-05** — `v0.2.3` (code `6`): Rework TV screen-share layouts across all games so rounds and players always fit on screen
@@ -113,6 +114,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck All-in-One Hub app release with Game Picker, Flip 7 tracker, and local multiplayer sync.
 
 ### `:apps:flipseven`
+- **2026-12-05** — `v0.1.6` (code `7`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.5` (code `6`): Rework Flip 7 TV scoreboard into a responsive multi-column grid that fits all players
 - **2026-12-05** — `v0.1.4` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.3` (code `4`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
@@ -121,6 +123,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
 
 ### `:apps:wizard`
+- **2026-12-05** — `v0.1.6` (code `7`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.5` (code `6`): Show all bid numbers directly during bidding and use ± stepper with grid dropdown for tricks in every round
 - **2026-12-05** — `v0.1.4` (code `5`): Rework Wizard TV scoreboard with proportional columns and automatic earlier-round folding
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
@@ -129,6 +132,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Wizard Score app release built on `:core`, `:sync`, and `:games:wizard`.
 
 ### `:apps:scrabble`
+- **2026-12-05** — `v0.1.5` (code `6`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.4` (code `5`): Rework Scrabble TV scoreboard into a split standings and bounded recent-plays layout
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
@@ -136,6 +140,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Scrabble Score app release built on `:core`, `:sync`, and `:games:scrabble`.
 
 ### `:apps:template`
+- **2026-12-05** — `v0.1.6` (code `7`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.5` (code `6`): Rework Template TV scoreboard with proportional columns and automatic earlier-round folding
 - **2026-12-05** — `v0.1.4` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.3` (code `4`): Align top bar, setup header, and live score card with the shared ScoreDeck template UI and sharper in-app icons
@@ -187,12 +192,14 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.2.0`: Score missions by stars, with team totals and a funding tiebreak
 
 ### `:apps:spynet`
+- **2026-12-05** — `v0.1.5` (code `6`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.4` (code `5`): Rework SpyNet TV scoreboard into a responsive card grid for solo and team matches
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Score SpyNet by mission stars, team totals, and a funding tiebreak
 
 ### `:apps:sushigo`
+- **2026-12-05** — `v0.1.5` (code `6`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.4` (code `5`): Rework Sushi Go TV scoreboard with proportional columns and a pinned Pudding summary row
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
@@ -204,5 +211,9 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1`: Use the Sushi Go icon artwork without the launcher background
 
 ### `:cast`
+- **2026-12-05** — `v0.1.3`: Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.2`: Keep TV preview close bar above scoreboard content without overlapping
 - **2026-12-05** — `v0.1.1`: Fix TV cast sync drops and brief black flickers
+
+### `:apps:commander`
+- **2026-12-05** — `v0.1.1` (code `2`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker

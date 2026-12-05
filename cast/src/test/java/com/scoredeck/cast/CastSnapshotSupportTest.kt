@@ -168,6 +168,75 @@ class CastSnapshotSupportTest {
         assertTrue(raw.contains("transferMode.dlna.org: Interactive\r\n"))
     }
 
+    @Test
+    fun computePhotoReloadDelayMs_loadsInitialAndForcedImmediatelyAndCoalescesUpdates() {
+        // Initial frame and forced loads should never wait
+        assertEquals(
+            0L,
+            computePhotoReloadDelayMs(
+                hasLoadedInitialFrame = false,
+                force = false,
+                elapsedSinceFirstPendingMs = 0L,
+                settleMs = 650L,
+                maxWaitMs = 1_800L
+            )
+        )
+        assertEquals(
+            0L,
+            computePhotoReloadDelayMs(
+                hasLoadedInitialFrame = true,
+                force = true,
+                elapsedSinceFirstPendingMs = 0L,
+                settleMs = 650L,
+                maxWaitMs = 1_800L
+            )
+        )
+
+        // Subsequent updates wait for the trailing settle window
+        assertEquals(
+            650L,
+            computePhotoReloadDelayMs(
+                hasLoadedInitialFrame = true,
+                force = false,
+                elapsedSinceFirstPendingMs = 0L,
+                settleMs = 650L,
+                maxWaitMs = 1_800L
+            )
+        )
+        assertEquals(
+            650L,
+            computePhotoReloadDelayMs(
+                hasLoadedInitialFrame = true,
+                force = false,
+                elapsedSinceFirstPendingMs = 500L,
+                settleMs = 650L,
+                maxWaitMs = 1_800L
+            )
+        )
+
+        // Remaining wait is capped by maxWaitMs and floors at 0ms
+        assertEquals(
+            300L,
+            computePhotoReloadDelayMs(
+                hasLoadedInitialFrame = true,
+                force = false,
+                elapsedSinceFirstPendingMs = 1_500L,
+                settleMs = 650L,
+                maxWaitMs = 1_800L
+            )
+        )
+        assertEquals(
+            0L,
+            computePhotoReloadDelayMs(
+                hasLoadedInitialFrame = true,
+                force = false,
+                elapsedSinceFirstPendingMs = 2_500L,
+                settleMs = 650L,
+                maxWaitMs = 1_800L
+            )
+        )
+    }
+
     private fun v4(a: Int, b: Int, c: Int, d: Int): InetAddress =
         InetAddress.getByAddress(byteArrayOf(a.toByte(), b.toByte(), c.toByte(), d.toByte()))
 }

@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:spynet`. Updated by `bumpVersion`.
 
+## [0.1.5] - 2026-12-05
+
+- Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
+
 ## [0.1.4] - 2026-12-05
 
 - Rework SpyNet TV scoreboard into a responsive card grid for solo and team matches
