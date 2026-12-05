@@ -16,7 +16,7 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:apps:kniffel` | App | `0.1.3` | 4 | `kniffel/v0.1.3` |
 | `:apps:scrabble` | App | `0.1.7` | 8 | `scrabble/v0.1.7` |
 | `:apps:spynet` | App | `0.1.7` | 8 | `spynet/v0.1.7` |
-| `:apps:sushigo` | App | `0.1.7` | 8 | `sushigo/v0.1.7` |
+| `:apps:sushigo` | App | `0.1.8` | 9 | `sushigo/v0.1.8` |
 | `:apps:template` | App | `0.1.8` | 9 | `template/v0.1.8` |
 | `:apps:wizard` | App | `0.1.8` | 9 | `wizard/v0.1.8` |
 | `:games:commander` | Tracker | `0.2.2` | — | `games/commander/v0.2.2` |
@@ -24,7 +24,7 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
 | `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
 | `:games:spynet` | Tracker | `0.2.3` | — | `games/spynet/v0.2.3` |
-| `:games:sushigo` | Tracker | `0.1.4` | — | `games/sushigo/v0.1.4` |
+| `:games:sushigo` | Tracker | `0.1.5` | — | `games/sushigo/v0.1.5` |
 | `:games:wizard` | Tracker | `0.3.0` | — | `games/wizard/v0.3.0` |
 | `:cast` | Platform | `0.1.3` | — | `cast/v0.1.3` |
 | `:core` | Platform | `0.2.1` | — | `core/v0.2.1` |
@@ -223,6 +223,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1` (code `2`): Score SpyNet by mission stars, team totals, and a funding tiebreak
 
 ### `:apps:sushigo`
+- **2026-12-05** — `v0.1.8` (code `9`): Release builds of Sushi Go can be packaged
 - **2026-12-05** — `v0.1.7` (code `8`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.1.6` (code `7`): Update shared ScoreDeck core and sync modules
 - **2026-12-05** — `v0.1.5` (code `6`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
@@ -232,6 +233,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Sushi Go icon without the dark launcher background
 
 ### `:games:sushigo`
+- **2026-12-05** — `v0.1.5`: Add the consumer ProGuard file release builds need
 - **2026-12-05** — `v0.1.4`: Align GameContent signature with shared plugin contract
 - **2026-12-05** — `v0.1.3`: Rework Sushi Go TV scoreboard with proportional columns and pinned Pudding footer
 - **2026-12-05** — `v0.1.2`: Hide the repeated game name on setup and the live score card

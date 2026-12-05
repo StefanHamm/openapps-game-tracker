@@ -832,3 +832,17 @@ tasks.register("bumpVersion") {
         }
     }
 }
+
+// Release APKs for every installable app. `assembleRelease` on the root also builds library AARs.
+val assembleAppsRelease = tasks.register("assembleAppsRelease") {
+    group = "build"
+    description = "Assembles the release (non-debug) APK for every :apps:* module."
+}
+
+val appReleaseTaskPaths = rootProject.subprojects
+    .filter { it.path.startsWith(":apps:") && it.buildFile.exists() }
+    .map { "${it.path}:assembleRelease" }
+
+assembleAppsRelease.configure {
+    dependsOn(appReleaseTaskPaths)
+}

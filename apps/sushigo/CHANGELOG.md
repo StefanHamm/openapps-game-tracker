@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:sushigo`. Updated by `bumpVersion`.
 
+## [0.1.8] - 2026-12-05
+
+- Release builds of Sushi Go can be packaged
+
 ## [0.1.7] - 2026-12-05
 
 - Commander stats follow life and the winner, not starting life as points

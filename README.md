@@ -35,8 +35,12 @@ Modern Jetpack Compose + Material 3 Expressive Android monorepo powering both **
 # Build all apps (Hub, standalone Flip 7, and Template)
 ./gradlew assembleDebug
 
+# Build the release (non-debug) APK for every app
+./gradlew assembleAppsRelease
+
 # Build a single app
 ./gradlew :apps:hub:assembleDebug
+./gradlew :apps:hub:assembleRelease
 ./gradlew :apps:flipseven:assembleDebug
 
 # Run all unit tests (sync wire protocol + Flip 7 rules & sync round-trips)
