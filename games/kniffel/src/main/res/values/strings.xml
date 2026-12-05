@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="kniffel_game_title">Kniffel</string>
+    <string name="kniffel_game_title">Yahtzee</string>
     <string name="kniffel_tagline">Classic 5-dice score pad</string>
     <string name="kniffel_launcher_subtitle">13-round dice score sheet</string>
     <string name="kniffel_all_games">All Games</string>
@@ -15,8 +15,8 @@
     <string name="kniffel_guide_upper">Upper section (Ones–Sixes): count only dice showing that face.</string>
     <string name="kniffel_guide_bonus">Upper Bonus: +35 points when the upper section reaches 63 or more.</string>
     <string name="kniffel_guide_kinds">3 of a Kind, 4 of a Kind &amp; Chance: sum of all 5 dice (5–30).</string>
-    <string name="kniffel_guide_fixed">Full House 25 • Small Straight 30 • Large Straight 40 • Kniffel 50.</string>
-    <string name="kniffel_guide_extra">Extra Kniffel: +50 bonus each time you roll another Kniffel after scoring 50.</string>
+    <string name="kniffel_guide_fixed">Full House 25 • Small Straight 30 • Large Straight 40 • Yahtzee 50.</string>
+    <string name="kniffel_guide_extra">Extra Yahtzee: +50 bonus each time you roll another Yahtzee after scoring 50.</string>
     <string name="kniffel_guide_scratch">No matching category? Scratch any open box for 0 points.</string>
 
     <string name="kniffel_final_badge">Final</string>
@@ -43,7 +43,7 @@
     <string name="kniffel_cat_full_house">Full House</string>
     <string name="kniffel_cat_small_straight">Small Straight</string>
     <string name="kniffel_cat_large_straight">Large Straight</string>
-    <string name="kniffel_cat_kniffel">Kniffel</string>
+    <string name="kniffel_cat_kniffel">@string/kniffel_game_title</string>
     <string name="kniffel_cat_chance">Chance</string>
 
     <string name="kniffel_hint_upper">Only %1$ds</string>
@@ -55,9 +55,9 @@
     <string name="kniffel_bonus_lost">Bonus no longer reachable</string>
     <string name="kniffel_bonus_missing">%1$d to bonus (par %2$s)</string>
 
-    <string name="kniffel_extra_label">Extra Kniffels</string>
+    <string name="kniffel_extra_label">Extra Yahtzees</string>
     <string name="kniffel_extra_hint">+%1$d pts each</string>
-    <string name="kniffel_extra_locked">Score Kniffel (50) first</string>
+    <string name="kniffel_extra_locked">Score Yahtzee (50) first</string>
 
     <string name="kniffel_standings_title">Standings</string>
     <string name="kniffel_standing_detail">Up %1$d • Low %2$d • %3$d/%4$d</string>

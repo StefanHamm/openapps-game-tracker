@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:kniffel`. Updated by `bumpVersion`.
 
+## [0.1.2] - 2026-12-05
+
+- Show the local name: Yahtzee, Kniffel, Yams, or Generala
+
 ## [0.1.1] - 2026-12-05
 
 - Rearrange player order on game start and save the new order to the group

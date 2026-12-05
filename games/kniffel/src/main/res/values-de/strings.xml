@@ -43,7 +43,7 @@
     <string name="kniffel_cat_full_house">Full House</string>
     <string name="kniffel_cat_small_straight">Kleine Straße</string>
     <string name="kniffel_cat_large_straight">Große Straße</string>
-    <string name="kniffel_cat_kniffel">Kniffel</string>
+    <string name="kniffel_cat_kniffel">@string/kniffel_game_title</string>
     <string name="kniffel_cat_chance">Chance</string>
 
     <string name="kniffel_hint_upper">Nur %1$der zählen</string>

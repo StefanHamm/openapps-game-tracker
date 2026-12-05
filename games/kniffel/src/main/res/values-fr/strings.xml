@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="kniffel_game_title">Kniffel</string>
+    <string name="kniffel_game_title">Yams</string>
     <string name="kniffel_tagline">Feuille de score à 5 dés</string>
     <string name="kniffel_launcher_subtitle">Feuille de dés en 13 tours</string>
     <string name="kniffel_all_games">Tous les jeux</string>
@@ -15,8 +15,8 @@
     <string name="kniffel_guide_upper">Partie haute (As–Six) : seuls les dés de cette valeur comptent.</string>
     <string name="kniffel_guide_bonus">Bonus haut : +35 points dès 63 points atteints dans la partie haute.</string>
     <string name="kniffel_guide_kinds">Brelan, Carré &amp; Chance : somme des 5 dés (5–30).</string>
-    <string name="kniffel_guide_fixed">Full 25 • Petite suite 30 • Grande suite 40 • Kniffel 50.</string>
-    <string name="kniffel_guide_extra">Kniffel bonus : +50 points par Kniffel supplémentaire après avoir marqué 50.</string>
+    <string name="kniffel_guide_fixed">Full 25 • Petite suite 30 • Grande suite 40 • Yams 50.</string>
+    <string name="kniffel_guide_extra">Yams bonus : +50 points par Yams supplémentaire après avoir marqué 50.</string>
     <string name="kniffel_guide_scratch">Aucune case ne convient ? Barrez une case libre pour 0 point.</string>
 
     <string name="kniffel_final_badge">Final</string>
@@ -43,7 +43,7 @@
     <string name="kniffel_cat_full_house">Full</string>
     <string name="kniffel_cat_small_straight">Petite suite</string>
     <string name="kniffel_cat_large_straight">Grande suite</string>
-    <string name="kniffel_cat_kniffel">Kniffel</string>
+    <string name="kniffel_cat_kniffel">@string/kniffel_game_title</string>
     <string name="kniffel_cat_chance">Chance</string>
 
     <string name="kniffel_hint_upper">Uniquement les %1$d</string>
@@ -55,9 +55,9 @@
     <string name="kniffel_bonus_lost">Bonus hors de portée</string>
     <string name="kniffel_bonus_missing">%1$d pts avant bonus (par %2$s)</string>
 
-    <string name="kniffel_extra_label">Kniffels bonus</string>
+    <string name="kniffel_extra_label">Yams bonus</string>
     <string name="kniffel_extra_hint">+%1$d pts chacun</string>
-    <string name="kniffel_extra_locked">Marquez Kniffel (50) d’abord</string>
+    <string name="kniffel_extra_locked">Marquez Yams (50) d’abord</string>
 
     <string name="kniffel_standings_title">Classement</string>
     <string name="kniffel_standing_detail">Haut %1$d • Bas %2$d • %3$d/%4$d</string>
