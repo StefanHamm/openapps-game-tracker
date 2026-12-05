@@ -10,7 +10,7 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| `:apps:commander` | App | `0.1.3` | 4 | `commander/v0.1.3` |
+| `:apps:commander` | App | `0.1.2` | 3 | `commander/v0.1.2` |
 | `:apps:flipseven` | App | `0.1.7` | 8 | `flipseven/v0.1.7` |
 | `:apps:hub` | App | `0.4.2` | 12 | `hub/v0.4.2` |
 | `:apps:kniffel` | App | `0.1.2` | 3 | `kniffel/v0.1.2` |
@@ -19,7 +19,7 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:apps:sushigo` | App | `0.1.6` | 7 | `sushigo/v0.1.6` |
 | `:apps:template` | App | `0.1.7` | 8 | `template/v0.1.7` |
 | `:apps:wizard` | App | `0.1.7` | 8 | `wizard/v0.1.7` |
-| `:games:commander` | Tracker | `0.2.1` | — | `games/commander/v0.2.1` |
+| `:games:commander` | Tracker | `0.2.0` | — | `games/commander/v0.2.0` |
 | `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
 | `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
@@ -233,7 +233,6 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1`: Fix TV cast sync drops and brief black flickers
 
 ### `:apps:commander`
-- **2026-12-05** — `v0.1.3` (code `4`): Life totals stay put, and -1 and +1 are real buttons
 - **2026-12-05** — `v0.1.2` (code `3`): Rearrange player order from the shared menu and save seating order to the group on game start
 - **2026-12-05** — `v0.1.1` (code `2`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 
@@ -242,7 +241,6 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.2.0`: Add player-order rearrangement menu on game start that overwrites group order
 
 ### `:games:commander`
-- **2026-12-05** — `v0.2.1`: Keep life totals still and use explicit life buttons
 - **2026-12-05** — `v0.2.0`: Add shared player-order menu and overwrite group order with seating on game start
 
 ### `:apps:kniffel`
