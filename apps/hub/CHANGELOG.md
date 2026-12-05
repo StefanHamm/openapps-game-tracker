@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.3.1] - 2026-12-05
+
+- Wizard: show all bid numbers directly during bidding and use ± stepper with grid dropdown for tricks in every round
+
 ## [0.3.0] - 2026-12-05
 
 - Add MTG Commander flat-tabletop life & commander damage tracker

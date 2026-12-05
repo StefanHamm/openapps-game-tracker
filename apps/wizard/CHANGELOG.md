@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:wizard`. Updated by `bumpVersion`.
 
+## [0.1.5] - 2026-12-05
+
+- Show all bid numbers directly during bidding and use ± stepper with grid dropdown for tricks in every round
+
 ## [0.1.4] - 2026-12-05
 
 - Rework Wizard TV scoreboard with proportional columns and automatic earlier-round folding

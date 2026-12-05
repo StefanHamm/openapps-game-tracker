@@ -96,8 +96,17 @@ import com.scoredeck.core.ui.components.ScoreGuardDialog
 import com.scoredeck.core.ui.components.SelectablePillChip
 import com.scoredeck.core.ui.components.TonalPillButton
 
-private const val INLINE_TILE_MAX_ROUND = 6
 private const val GRID_COLUMNS = 7
+
+internal enum class WizardInputLayout {
+    NUMBER_GRID,
+    STEPPER_WITH_GRID
+}
+
+internal fun wizardInputLayoutFor(phase: WizardRoundPhase): WizardInputLayout = when (phase) {
+    WizardRoundPhase.BIDDING -> WizardInputLayout.NUMBER_GRID
+    WizardRoundPhase.TRICKS -> WizardInputLayout.STEPPER_WITH_GRID
+}
 
 @Composable
 fun WizardScreen(
@@ -2365,87 +2374,122 @@ private fun WizardPlayerCard(
 
             // Input Controls (Active Round + Editable)
             if (!isFinished && canEdit) {
-                val activeValue = if (isTricksPhase) entry.tricks else entry.bid
-                val activeForbidden = if (isTricksPhase) null else forbiddenBid
-                val targetBidHint = if (isTricksPhase) entry.effectiveBid else null
-                val maxSelectable = if (isTricksPhase) maxTricks else round
-                val onValueSelected: (Int?) -> Unit = if (isTricksPhase) onSetTricks else onSetBid
+                when (wizardInputLayoutFor(phase)) {
+                    WizardInputLayout.NUMBER_GRID -> {
+                        // Bidding phase: always show all selectable bid numbers directly
+                        WizardNumberGrid(
+                            maxSelectable = round,
+                            activeValue = entry.bid,
+                            forbiddenValue = forbiddenBid,
+                            targetBidHint = null,
+                            isTricksPhase = false,
+                            isExactHit = false,
+                            onValueSelected = onSetBid
+                        )
+                    }
 
-                if (maxSelectable <= INLINE_TILE_MAX_ROUND) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        (0..maxSelectable).forEach { value ->
-                            val isSelected = activeValue == value
-                            val isForbidden = activeForbidden == value
-                            val isBidMatch = targetBidHint == value
-                            WizardNumberTile(
-                                value = value,
-                                selected = isSelected,
-                                forbidden = isForbidden,
-                                isTargetBid = isBidMatch,
-                                isTricksPhase = isTricksPhase,
-                                isExactHit = isExactHit && isSelected,
-                                onClick = {
-                                    if (!isForbidden) {
-                                        onValueSelected(if (isSelected) null else value)
-                                    }
-                                },
-                                modifier = Modifier.weight(1f)
+                    WizardInputLayout.STEPPER_WITH_GRID -> {
+                        // Tricks phase: +- stepper relative to bid first, with dropdown for full number grid
+                        WizardStepperRow(
+                            round = maxTricks,
+                            value = entry.tricks,
+                            forbiddenValue = null,
+                            targetBid = entry.effectiveBid,
+                            isTricksPhase = true,
+                            isExactHit = isExactHit,
+                            isGridExpanded = isGridExpanded,
+                            onSetValue = onSetTricks,
+                            onToggleGrid = onToggleGrid
+                        )
+
+                        AnimatedVisibility(visible = isGridExpanded) {
+                            WizardNumberGrid(
+                                maxSelectable = maxTricks,
+                                activeValue = entry.tricks,
+                                forbiddenValue = null,
+                                targetBidHint = entry.effectiveBid,
+                                isTricksPhase = true,
+                                isExactHit = isExactHit,
+                                onValueSelected = onSetTricks,
+                                modifier = Modifier.padding(top = 4.dp)
                             )
                         }
                     }
-                } else {
-                    // Round 7+: Compact Stepper + Quick Shortcuts + Optional Full Grid
-                    WizardStepperRow(
-                        round = maxSelectable,
-                        value = activeValue,
-                        forbiddenValue = activeForbidden,
-                        targetBid = targetBidHint,
-                        isTricksPhase = isTricksPhase,
-                        isExactHit = isExactHit,
-                        isGridExpanded = isGridExpanded,
-                        onSetValue = onValueSelected,
-                        onToggleGrid = onToggleGrid
-                    )
+                }
+            }
+        }
+    }
+}
 
-                    AnimatedVisibility(visible = isGridExpanded) {
-                        val rows = (0..maxSelectable).toList().chunked(GRID_COLUMNS)
-                        Column(
-                            modifier = Modifier.padding(top = 4.dp),
-                            verticalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            rows.forEach { rowValues ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    rowValues.forEach { value ->
-                                        val isSelected = activeValue == value
-                                        val isForbidden = activeForbidden == value
-                                        val isBidMatch = targetBidHint == value
-                                        WizardNumberTile(
-                                            value = value,
-                                            selected = isSelected,
-                                            forbidden = isForbidden,
-                                            isTargetBid = isBidMatch,
-                                            isTricksPhase = isTricksPhase,
-                                            isExactHit = isExactHit && isSelected,
-                                            onClick = {
-                                                if (!isForbidden) {
-                                                    onValueSelected(if (isSelected) null else value)
-                                                }
-                                            },
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                    }
-                                    repeat(GRID_COLUMNS - rowValues.size) {
-                                        Spacer(modifier = Modifier.weight(1f))
-                                    }
-                                }
-                            }
+@Composable
+private fun WizardNumberGrid(
+    maxSelectable: Int,
+    activeValue: Int?,
+    forbiddenValue: Int?,
+    targetBidHint: Int?,
+    isTricksPhase: Boolean,
+    isExactHit: Boolean,
+    onValueSelected: (Int?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val values = (0..maxSelectable).toList()
+    if (values.size <= GRID_COLUMNS) {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            values.forEach { value ->
+                val isSelected = activeValue == value
+                val isForbidden = forbiddenValue == value
+                val isBidMatch = targetBidHint == value
+                WizardNumberTile(
+                    value = value,
+                    selected = isSelected,
+                    forbidden = isForbidden,
+                    isTargetBid = isBidMatch,
+                    isTricksPhase = isTricksPhase,
+                    isExactHit = isExactHit && isSelected,
+                    onClick = {
+                        if (!isForbidden) {
+                            onValueSelected(if (isSelected) null else value)
                         }
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    } else {
+        val rows = values.chunked(GRID_COLUMNS)
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            rows.forEach { rowValues ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    rowValues.forEach { value ->
+                        val isSelected = activeValue == value
+                        val isForbidden = forbiddenValue == value
+                        val isBidMatch = targetBidHint == value
+                        WizardNumberTile(
+                            value = value,
+                            selected = isSelected,
+                            forbidden = isForbidden,
+                            isTargetBid = isBidMatch,
+                            isTricksPhase = isTricksPhase,
+                            isExactHit = isExactHit && isSelected,
+                            onClick = {
+                                if (!isForbidden) {
+                                    onValueSelected(if (isSelected) null else value)
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    repeat(GRID_COLUMNS - rowValues.size) {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             }

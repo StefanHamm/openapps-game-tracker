@@ -12,18 +12,18 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | :--- | :--- | :--- | :--- | :--- |
 | `:apps:commander` | App | `0.1.0` | 1 | `commander/v0.1.0` |
 | `:apps:flipseven` | App | `0.1.5` | 6 | `flipseven/v0.1.5` |
-| `:apps:hub` | App | `0.3.0` | 7 | `hub/v0.3.0` |
+| `:apps:hub` | App | `0.3.1` | 8 | `hub/v0.3.1` |
 | `:apps:scrabble` | App | `0.1.4` | 5 | `scrabble/v0.1.4` |
 | `:apps:spynet` | App | `0.1.4` | 5 | `spynet/v0.1.4` |
 | `:apps:sushigo` | App | `0.1.4` | 5 | `sushigo/v0.1.4` |
 | `:apps:template` | App | `0.1.5` | 6 | `template/v0.1.5` |
-| `:apps:wizard` | App | `0.1.4` | 5 | `wizard/v0.1.4` |
+| `:apps:wizard` | App | `0.1.5` | 6 | `wizard/v0.1.5` |
 | `:games:commander` | Tracker | `0.1.0` | — | `games/commander/v0.1.0` |
 | `:games:flipseven` | Tracker | `0.1.4` | — | `games/flipseven/v0.1.4` |
 | `:games:scrabble` | Tracker | `0.1.3` | — | `games/scrabble/v0.1.3` |
 | `:games:spynet` | Tracker | `0.2.2` | — | `games/spynet/v0.2.2` |
 | `:games:sushigo` | Tracker | `0.1.3` | — | `games/sushigo/v0.1.3` |
-| `:games:wizard` | Tracker | `0.2.1` | — | `games/wizard/v0.2.1` |
+| `:games:wizard` | Tracker | `0.2.2` | — | `games/wizard/v0.2.2` |
 | `:cast` | Platform | `0.1.2` | — | `cast/v0.1.2` |
 | `:core` | Platform | `0.1.4` | — | `core/v0.1.4` |
 | `:stats` | Platform | `0.1.2` | — | `stats/v0.1.2` |
@@ -103,6 +103,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-05** — `v0.3.1` (code `8`): Wizard: show all bid numbers directly during bidding and use ± stepper with grid dropdown for tricks in every round
 - **2026-12-05** — `v0.3.0` (code `7`): Add MTG Commander flat-tabletop life & commander damage tracker
 - **2026-12-05** — `v0.2.3` (code `6`): Rework TV screen-share layouts across all games so rounds and players always fit on screen
 - **2026-12-05** — `v0.2.2` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
@@ -120,6 +121,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
 
 ### `:apps:wizard`
+- **2026-12-05** — `v0.1.5` (code `6`): Show all bid numbers directly during bidding and use ± stepper with grid dropdown for tricks in every round
 - **2026-12-05** — `v0.1.4` (code `5`): Rework Wizard TV scoreboard with proportional columns and automatic earlier-round folding
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), and custom max rounds; top bar shows the game name without a subtitle, removes the repeated title on setup and live cards, aligns localized app naming, and ships sharper in-app icons
@@ -149,6 +151,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0`: Initial Flip 7 reusable game tracker (`Flip7Plugin`, card scoring rules, and sync codec).
 
 ### `:games:wizard`
+- **2026-12-05** — `v0.2.2`: Show full number grid for bidding and stepper with dropdown for tricks in all rounds
 - **2026-12-05** — `v0.2.1`: Rework Wizard TV scoreboard with proportional columns and folded earlier-rounds windowing
 - **2026-12-05** — `v0.2.0`: Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), custom max rounds, and hide repeated game name on setup and live cards
 - **2026-12-05** — `v0.1.1`: Use the Wizard icon artwork without the launcher background

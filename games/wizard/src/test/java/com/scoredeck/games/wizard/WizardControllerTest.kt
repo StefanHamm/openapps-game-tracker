@@ -365,6 +365,22 @@ class WizardControllerTest {
     }
 
     @Test
+    fun `bidding phase always uses full number grid and tricks phase uses stepper with dropdown`() {
+        assertEquals(WizardInputLayout.NUMBER_GRID, wizardInputLayoutFor(WizardRoundPhase.BIDDING))
+        assertEquals(WizardInputLayout.STEPPER_WITH_GRID, wizardInputLayoutFor(WizardRoundPhase.TRICKS))
+
+        // Low-round tricks stepper (Round 1, maxTricks = 1) respects 0..1 bounds relative to bid
+        assertNull(wizardStepperNextDown(value = null, forbiddenValue = null, targetBid = 0, isTricksPhase = true, maxValue = 1))
+        assertEquals(1, wizardStepperNextUp(round = 1, value = null, forbiddenValue = null, targetBid = 0, isTricksPhase = true))
+        assertEquals(0, wizardStepperNextDown(value = null, forbiddenValue = null, targetBid = 1, isTricksPhase = true, maxValue = 1))
+        assertNull(wizardStepperNextUp(round = 1, value = null, forbiddenValue = null, targetBid = 1, isTricksPhase = true))
+
+        // Extended mode bombed tricks (maxTricks = 0, targetBid = 2) clamps step-down to 0
+        assertEquals(0, wizardStepperNextDown(value = null, forbiddenValue = null, targetBid = 2, isTricksPhase = true, maxValue = 0))
+        assertNull(wizardStepperNextUp(round = 0, value = null, forbiddenValue = null, targetBid = 2, isTricksPhase = true))
+    }
+
+    @Test
     fun `higher round tricks stepper starts at zero offset and steps relative to called bid`() {
         // Unconfirmed tricks pill starts at "0" relative to called bid (4)
         assertEquals("0", wizardStepperPillText(value = null, forbiddenValue = null, targetBid = 4, isTricksPhase = true))
