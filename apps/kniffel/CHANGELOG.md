@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:kniffel`. Updated by `bumpVersion`.
 
+## [0.1.3] - 2026-12-05
+
+- Commander stats follow life and the winner, not starting life as points
+
 ## [0.1.2] - 2026-12-05
 
 - Show the local name: Yahtzee, Kniffel, Yams, or Generala

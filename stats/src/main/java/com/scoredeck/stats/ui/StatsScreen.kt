@@ -359,7 +359,10 @@ fun StatsScreen(
                                 ) {
                                     OverviewKpiCard(
                                         icon = Icons.Rounded.EmojiEvents,
-                                        label = stringResource(R.string.stats_kpi_high_score),
+                                        label = stringResource(
+                                            if (overview.lifeStatsOnly) R.string.stats_kpi_high_life
+                                            else R.string.stats_kpi_high_score
+                                        ),
                                         value = overview.highestScore?.value?.toString() ?: "—",
                                         subtitle = overview.highestScore?.let {
                                             stringResource(R.string.stats_kpi_record_sub, it.playerName, it.gameTitle)
@@ -369,7 +372,10 @@ fun StatsScreen(
                                     )
                                     OverviewKpiCard(
                                         icon = Icons.Rounded.Star,
-                                        label = stringResource(R.string.stats_kpi_best_round),
+                                        label = stringResource(
+                                            if (overview.lifeStatsOnly) R.string.stats_kpi_best_life_gain
+                                            else R.string.stats_kpi_best_round
+                                        ),
                                         value = overview.bestSingleRound?.let { formatSigned(it.value) } ?: "—",
                                         subtitle = overview.bestSingleRound?.let {
                                             stringResource(R.string.stats_kpi_record_sub, it.playerName, it.gameTitle)
@@ -456,7 +462,11 @@ fun StatsScreen(
                                                         )
                                                         Text(
                                                             text = stringResource(
-                                                                R.string.stats_game_breakdown_meta,
+                                                                if (gb.tracksLife) {
+                                                                    R.string.stats_game_breakdown_meta_life
+                                                                } else {
+                                                                    R.string.stats_game_breakdown_meta
+                                                                },
                                                                 gb.matchesPlayed,
                                                                 gb.totalRounds,
                                                                 gb.averageWinningScore.toInt()
@@ -614,7 +624,11 @@ fun StatsScreen(
                                     PlayerSortOption.MOST_WINS to R.string.stats_sort_wins,
                                     PlayerSortOption.WIN_RATE to R.string.stats_sort_win_rate,
                                     PlayerSortOption.MOST_GAMES to R.string.stats_sort_games,
-                                    PlayerSortOption.BEST_SCORE to R.string.stats_sort_best,
+                                    PlayerSortOption.BEST_SCORE to if (overview.lifeStatsOnly) {
+                                        R.string.stats_sort_best_life
+                                    } else {
+                                        R.string.stats_sort_best
+                                    },
                                     PlayerSortOption.NAME to R.string.stats_sort_name
                                 )
                                 sortChips.forEach { (option, labelRes) ->
@@ -985,7 +999,12 @@ private fun PlayerLeaderboardCard(
             ) {
                 MetaPillBadge(text = stringResource(R.string.stats_player_games_short, summary.gamesPlayed))
                 MetaPillBadge(text = stringResource(R.string.stats_player_avg_short, summary.avgFinalScore.toInt()))
-                MetaPillBadge(text = stringResource(R.string.stats_player_best_short, summary.bestFinalScore))
+                MetaPillBadge(
+                    text = stringResource(
+                        if (summary.tracksLife) R.string.stats_player_best_life_short else R.string.stats_player_best_short,
+                        summary.bestFinalScore
+                    )
+                )
             }
         }
     }
@@ -1072,7 +1091,7 @@ private fun CompletedMatchCard(
                         modifier = Modifier.weight(1f)
                     )
                     Text(
-                        text = (match.finalScores[winners.first().id] ?: 0).toString(),
+                        text = formatMatchTotal(match, match.finalScores[winners.first().id] ?: 0),
                         style = MaterialTheme.typography.titleMediumEmphasized,
                         color = MaterialTheme.colorScheme.secondary
                     )
@@ -1086,6 +1105,7 @@ private fun CompletedMatchCard(
             ) {
                 ranked.forEachIndexed { idx, player ->
                     val score = match.finalScores[player.id] ?: 0
+                    val place = match.placementRanks[player.id] ?: (idx + 1)
                     val isWinner = player.id in match.winnerIds
                     Surface(
                         shape = CircleShape,
@@ -1107,7 +1127,7 @@ private fun CompletedMatchCard(
                                     .background(Color(player.colorHex))
                             )
                             Text(
-                                text = "#${idx + 1} ${player.name}: $score",
+                                text = "#$place ${player.name}: ${formatMatchTotal(match, score)}",
                                 style = if (isWinner) {
                                     MaterialTheme.typography.labelSmallEmphasized
                                 } else {
@@ -1127,7 +1147,10 @@ private fun CompletedMatchCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "$dateLabel • ${stringResource(R.string.stats_match_rounds_count, match.roundCount.coerceAtLeast(1))}",
+                    text = "$dateLabel • ${stringResource(
+                        if (match.tracksLife) R.string.stats_match_turns_count else R.string.stats_match_rounds_count,
+                        match.roundCount.coerceAtLeast(1)
+                    )}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

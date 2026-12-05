@@ -5,10 +5,12 @@ import com.scoredeck.core.stats.CompletedMatchRecord
 import com.scoredeck.core.stats.GameStatHighlight
 import com.scoredeck.core.stats.HighlightTone
 import com.scoredeck.core.stats.MatchRoundSnapshot
+import com.scoredeck.core.stats.MatchScoreKind
 import com.scoredeck.stats.analytics.MatchHighlightKind
 import com.scoredeck.stats.analytics.PlayerSortOption
 import com.scoredeck.stats.analytics.StatsAnalyticsEngine
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -262,5 +264,77 @@ class StatsAnalyticsEngineTest {
         assertEquals(1, secondGroup.matchesPlayed)
         assertEquals("Maya", secondGroup.topWinnerName)
         assertEquals(1, secondGroup.topWinnerWins)
+    }
+
+    @Test
+    fun commanderLife_tracksChangesFromOpeningAndDoesNotRankADeadPlayerFirst() {
+        val commander = CompletedMatchRecord(
+            id = "cmd",
+            gameId = "commander",
+            gameTitle = "MTG Commander",
+            groupName = "Pod",
+            completedAtEpochMs = 5_000L,
+            players = listOf(alex, maya),
+            rounds = listOf(
+                MatchRoundSnapshot(1, mapOf("p1" to -6, "p2" to 0)),
+                MatchRoundSnapshot(2, mapOf("p1" to 4, "p2" to -40))
+            ),
+            finalScores = mapOf("p1" to 38, "p2" to 0),
+            winnerIds = listOf("p1"),
+            openingScores = mapOf("p1" to 40, "p2" to 40),
+            scoreKind = MatchScoreKind.RUNNING_TOTAL,
+            placementRanks = mapOf("p1" to 1, "p2" to 2)
+        )
+
+        val analysis = StatsAnalyticsEngine.analyzeMatch(commander)
+        val alexSeries = analysis.series.first()
+        assertEquals("p1", alexSeries.player.id)
+        assertEquals(1, alexSeries.finalRank)
+        assertEquals(listOf(40, 34, 38), alexSeries.cumulativePoints)
+        assertEquals(4, alexSeries.bestRoundDelta)
+        assertFalse(analysis.highlights.any { it.kind == MatchHighlightKind.CLOSE_CALL })
+        val biggestGain = analysis.highlights.first { it.kind == MatchHighlightKind.BEST_ROUND }
+        assertEquals(4, biggestGain.primaryValue)
+        assertEquals(2, biggestGain.secondaryValue)
+
+        val flip7 = CompletedMatchRecord(
+            id = "flip",
+            gameId = "flip7",
+            gameTitle = "Flip 7",
+            groupName = "Pod",
+            completedAtEpochMs = 6_000L,
+            players = listOf(alex, maya),
+            rounds = listOf(MatchRoundSnapshot(1, mapOf("p1" to 210, "p2" to 180))),
+            finalScores = mapOf("p1" to 210, "p2" to 180),
+            winnerIds = listOf("p1")
+        )
+
+        val mixed = StatsAnalyticsEngine.computeGlobalOverview(listOf(commander, flip7))
+        assertFalse(mixed.lifeStatsOnly)
+        assertEquals(210, mixed.highestScore?.value)
+        assertEquals(210, mixed.bestSingleRound?.value)
+
+        val lifeOnly = StatsAnalyticsEngine.computeGlobalOverview(listOf(commander))
+        assertTrue(lifeOnly.lifeStatsOnly)
+        assertEquals(38, lifeOnly.highestScore?.value)
+        assertEquals("Alex", lifeOnly.highestScore?.playerName)
+        assertEquals(4, lifeOnly.bestSingleRound?.value)
+
+        val mixedPlayers = StatsAnalyticsEngine.computePlayerSummaries(listOf(commander, flip7))
+        val alexMixed = mixedPlayers.first { it.playerKey == "alex" }
+        assertFalse(alexMixed.tracksLife)
+        assertEquals(210, alexMixed.bestFinalScore)
+        assertEquals(210.0, alexMixed.avgFinalScore, 0.01)
+        assertEquals(listOf(210), alexMixed.recentScoreTrend)
+        val commanderRow = alexMixed.perGameStats.first { it.gameId == "commander" }
+        assertTrue(commanderRow.tracksLife)
+        assertEquals(38, commanderRow.bestScore)
+
+        val lifePlayers = StatsAnalyticsEngine.computePlayerSummaries(listOf(commander))
+        val alexLife = lifePlayers.first { it.playerKey == "alex" }
+        assertTrue(alexLife.tracksLife)
+        assertEquals(38, alexLife.bestFinalScore)
+        assertEquals(4, alexLife.bestSingleRound)
+        assertEquals(1, alexLife.podiums)
     }
 }

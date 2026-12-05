@@ -7,6 +7,7 @@ import com.scoredeck.core.stats.CompletedMatchRecord
 import com.scoredeck.core.stats.GameStatHighlight
 import com.scoredeck.core.stats.HighlightTone
 import com.scoredeck.core.stats.MatchRoundSnapshot
+import com.scoredeck.core.stats.MatchScoreKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -326,15 +327,21 @@ data class CommanderMatch(
             }
         }
 
+        val openingScores = players.associate { it.id to startingLife }
+        // Older matches stored a turn-1 snapshot of starting life so the first delta could be
+        // the absolute total. That row is the baseline now, not a turn.
+        val lifeSnapshots = snapshots.dropWhile { snap ->
+            players.all { seat -> (snap.lifeTotals[seat.id] ?: startingLife) == startingLife }
+        }.ifEmpty { snapshots.takeLast(1) }
         val rounds = mutableListOf<MatchRoundSnapshot>()
-        var previousTotals: Map<String, Int>? = null
-        snapshots.forEachIndexed { idx, snap ->
+        var previousTotals: Map<String, Int> = openingScores
+        lifeSnapshots.forEachIndexed { idx, snap ->
             val deltas = players.associate { seat ->
                 val curr = snap.lifeTotals[seat.id] ?: seat.life
-                val delta = if (previousTotals == null) curr else curr - (previousTotals!![seat.id] ?: startingLife)
+                val delta = curr - (previousTotals[seat.id] ?: startingLife)
                 seat.id to delta
             }
-            val tags = if (idx == snapshots.lastIndex) {
+            val tags = if (idx == lifeSnapshots.lastIndex) {
                 players.associate { seat ->
                     val list = buildList {
                         if (seat.id == monarchPlayerId) add("monarch")
@@ -371,8 +378,31 @@ data class CommanderMatch(
             finalScores = finalScores,
             winnerIds = winners,
             extraHighlights = computeHighlights(),
-            isLive = isLive
+            isLive = isLive,
+            openingScores = openingScores,
+            scoreKind = MatchScoreKind.RUNNING_TOTAL,
+            placementRanks = finishRanks()
         )
+    }
+
+    /**
+     * Last player standing is 1st. Eliminated seats follow, ordered the same way as the table
+     * (remaining life, then poison, then commander damage) so a poison knockout at 40 life
+     * cannot outrank the winner.
+     */
+    private fun finishRanks(): Map<String, Int> {
+        val ordered = rankedPlayers()
+        val ranks = mutableMapOf<String, Int>()
+        ordered.forEachIndexed { index, seat ->
+            val previous = ordered.getOrNull(index - 1)
+            val tied = previous != null &&
+                previous.isEliminated == seat.isEliminated &&
+                previous.life == seat.life &&
+                previous.poison == seat.poison &&
+                previous.maxCommanderDamageTaken == seat.maxCommanderDamageTaken
+            ranks[seat.id] = if (tied) ranks.getValue(previous.id) else index + 1
+        }
+        return ranks
     }
 
     private fun computeHighlights(): List<GameStatHighlight> {

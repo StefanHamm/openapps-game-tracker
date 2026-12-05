@@ -5,6 +5,7 @@ import com.scoredeck.core.stats.CompletedMatchRecord
 import com.scoredeck.core.stats.GameStatHighlight
 import com.scoredeck.core.stats.HighlightTone
 import com.scoredeck.core.stats.MatchRoundSnapshot
+import com.scoredeck.core.stats.MatchScoreKind
 import com.scoredeck.stats.data.StatsMatchCodec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -57,6 +58,42 @@ class StatsMatchCodecTest {
         val decoded = StatsMatchCodec.decodeMatches(encoded)
 
         assertEquals(original, decoded)
+    }
+
+    @Test
+    fun decodeMatches_splitsLegacyCommanderOpeningLifeOutOfTheFirstRound() {
+        val legacy = """
+            [{
+              "id": "old-cmd",
+              "gameId": "commander",
+              "gameTitle": "MTG Commander",
+              "groupName": "Pod",
+              "completedAtEpochMs": 1,
+              "players": [
+                {"id": "p1", "name": "Alex", "colorHex": 1},
+                {"id": "p2", "name": "Maya", "colorHex": 2}
+              ],
+              "rounds": [
+                {"roundNumber": 1, "deltas": {"p1": 34, "p2": 40}},
+                {"roundNumber": 2, "deltas": {"p1": -4, "p2": -40}}
+              ],
+              "finalScores": {"p1": 30, "p2": 0},
+              "winnerIds": ["p1"]
+            }]
+        """.trimIndent()
+
+        val decoded = StatsMatchCodec.decodeMatches(legacy).single()
+        assertEquals(MatchScoreKind.RUNNING_TOTAL, decoded.scoreKind)
+        assertEquals(mapOf("p1" to 34, "p2" to 40), decoded.openingScores)
+        assertEquals(1, decoded.rounds.size)
+        assertEquals(-4, decoded.rounds.single().deltas["p1"])
+        assertEquals(1, decoded.placementRanks["p1"])
+        assertEquals(2, decoded.placementRanks["p2"])
+        decoded.players.forEach { player ->
+            val life = decoded.openingScores.getValue(player.id) +
+                decoded.rounds.sumOf { it.deltas[player.id] ?: 0 }
+            assertEquals(decoded.finalScores[player.id], life)
+        }
     }
 
     @Test

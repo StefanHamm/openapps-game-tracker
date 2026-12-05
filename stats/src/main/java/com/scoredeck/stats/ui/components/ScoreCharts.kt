@@ -249,7 +249,12 @@ fun ScoreProgressionLineChart(
                 ) {
                     val labelIndices = buildXAxisIndices(maxRounds)
                     labelIndices.forEach { idx ->
-                        val text = if (idx == 0) "0" else stringResource(R.string.stats_round_short, idx)
+                        val text = when {
+                            idx == 0 && analysis.match.tracksLife -> stringResource(R.string.stats_chart_start)
+                            idx == 0 -> "0"
+                            analysis.match.tracksLife -> stringResource(R.string.stats_turn_short, idx)
+                            else -> stringResource(R.string.stats_round_short, idx)
+                        }
                         Text(
                             text = text,
                             style = MaterialTheme.typography.labelSmall,

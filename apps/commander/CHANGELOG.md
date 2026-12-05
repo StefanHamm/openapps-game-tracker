@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:commander`. Updated by `bumpVersion`.
 
+## [0.1.4] - 2026-12-05
+
+- Commander stats follow life and the winner, not starting life as points
+
 ## [0.1.3] - 2026-12-05
 
 - Life totals stay put, and -1 and +1 are real buttons

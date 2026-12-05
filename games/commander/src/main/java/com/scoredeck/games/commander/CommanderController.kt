@@ -80,13 +80,7 @@ class CommanderController(
             players = orderedPlayers.map { CommanderSeat.fromCore(it, resolvedLife) },
             tableLayout = tableLayout,
             linkCommanderDamageToLife = linkCommanderDamageToLife,
-            turn = 1,
-            history = listOf(
-                CommanderLifeSnapshot(
-                    turn = 1,
-                    lifeTotals = orderedPlayers.associate { it.id to resolvedLife }
-                )
-            )
+            turn = 1
         )
         refreshMeta(bumpVersion = true)
     }
@@ -144,15 +138,7 @@ class CommanderController(
     fun rematch(): Boolean {
         val current = _match.value ?: return false
         undoStack.clear()
-        val reset = current.resetMatch()
-        _match.value = reset.copy(
-            history = listOf(
-                CommanderLifeSnapshot(
-                    turn = 1,
-                    lifeTotals = reset.players.associate { it.id to reset.startingLife }
-                )
-            )
-        )
+        _match.value = current.resetMatch()
         refreshMeta(bumpVersion = true)
         return true
     }

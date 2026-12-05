@@ -2,6 +2,7 @@ package com.scoredeck.games.commander
 
 import com.scoredeck.core.model.Player
 import com.scoredeck.core.model.PlayerGroup
+import com.scoredeck.core.stats.MatchScoreKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -224,16 +225,25 @@ class CommanderControllerTest {
         val record = controller.buildCompletedMatchRecord(completedAtEpochMs = 123456L)
         assertNotNull(record)
         assertEquals(CommanderController.GAME_ID, record!!.gameId)
+        assertEquals(MatchScoreKind.RUNNING_TOTAL, record.scoreKind)
         assertEquals(listOf("p1"), record.winnerIds)
         assertEquals(34, record.finalScores["p1"])
         assertEquals(0, record.finalScores["p2"])
         assertEquals(40, record.finalScores["p3"])
 
-        // Deltas across turns must sum exactly to finalScores for each player
+        // Life starts at 40. Turn deltas are changes, so opening + deltas == final life.
+        // A poison knockout still at 40 life must not outrank the winner.
         record.players.forEach { player ->
-            val sumOfDeltas = record.rounds.sumOf { it.deltas[player.id] ?: 0 }
-            assertEquals(record.finalScores[player.id], sumOfDeltas)
+            val opening = record.openingScores[player.id]
+            assertEquals(40, opening)
+            val life = opening!! + record.rounds.sumOf { it.deltas[player.id] ?: 0 }
+            assertEquals(record.finalScores[player.id], life)
         }
+        assertTrue(record.rounds.none { round -> round.deltas.values.any { it >= 30 } })
+        assertEquals(-6, record.rounds.first().deltas["p1"])
+        assertEquals(1, record.placementRanks["p1"])
+        assertEquals(2, record.placementRanks["p3"])
+        assertEquals(3, record.placementRanks["p2"])
 
         val highlightIds = record.extraHighlights.map { it.id }.toSet()
         assertTrue("commander_slayer" in highlightIds)

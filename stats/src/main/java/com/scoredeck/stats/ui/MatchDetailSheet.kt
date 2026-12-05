@@ -160,7 +160,7 @@ fun MatchDetailSheet(
                         }
                         MetaPillBadge(
                             text = stringResource(
-                                R.string.stats_match_rounds_count,
+                                if (match.tracksLife) R.string.stats_match_turns_count else R.string.stats_match_rounds_count,
                                 match.roundCount.coerceAtLeast(1)
                             )
                         )
@@ -228,7 +228,7 @@ fun MatchDetailSheet(
                                 )
                             }
                             Text(
-                                text = topScore.toString(),
+                                text = formatMatchTotal(match, topScore),
                                 style = MaterialTheme.typography.headlineSmallEmphasized,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
@@ -259,7 +259,9 @@ fun MatchDetailSheet(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = stringResource(R.string.stats_chart_title),
+                                text = stringResource(
+                                    if (match.tracksLife) R.string.stats_chart_title_life else R.string.stats_chart_title
+                                ),
                                 style = MaterialTheme.typography.titleMediumEmphasized
                             )
                         }
@@ -292,6 +294,7 @@ fun MatchDetailSheet(
                                     pair.forEach { hl ->
                                         HighlightBadgeCard(
                                             highlight = hl,
+                                            tracksLife = match.tracksLife,
                                             modifier = Modifier.weight(1f)
                                         )
                                     }
@@ -309,7 +312,9 @@ fun MatchDetailSheet(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = stringResource(R.string.stats_breakdown_title),
+                        text = stringResource(
+                            if (match.tracksLife) R.string.stats_breakdown_title_life else R.string.stats_breakdown_title
+                        ),
                         style = MaterialTheme.typography.titleMediumEmphasized
                     )
 
@@ -371,7 +376,7 @@ fun MatchDetailSheet(
                                                     )
                                                 }
                                                 Text(
-                                                    text = playerSeries.finalScore.toString(),
+                                                    text = formatMatchTotal(match, playerSeries.finalScore),
                                                     style = MaterialTheme.typography.titleLargeEmphasized,
                                                     color = if (isWinner) {
                                                         MaterialTheme.colorScheme.secondary
@@ -400,7 +405,10 @@ fun MatchDetailSheet(
                                                             }
                                                         ) {
                                                             Text(
-                                                                text = "${stringResource(R.string.stats_round_short, idx + 1)}: ${formatSigned(delta)}",
+                                                                text = "${stringResource(
+                                                                    if (match.tracksLife) R.string.stats_turn_short else R.string.stats_round_short,
+                                                                    idx + 1
+                                                                )}: ${formatSigned(delta)}",
                                                                 style = MaterialTheme.typography.labelSmall,
                                                                 color = if (delta == 0) {
                                                                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -426,7 +434,9 @@ fun MatchDetailSheet(
 
                         BreakdownMode.BY_ROUNDS -> {
                             val sortedRounds = match.rounds.sortedBy { it.roundNumber }
-                            val runningTotals = mutableMapOf<String, Int>()
+                            val runningTotals = match.players.associate {
+                                it.id to (match.openingScores[it.id] ?: 0)
+                            }.toMutableMap()
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 sortedRounds.forEach { round ->
                                     match.players.forEach { p ->
@@ -450,7 +460,10 @@ fun MatchDetailSheet(
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             Text(
-                                                text = stringResource(CoreR.string.game_round_label, round.roundNumber),
+                                                text = stringResource(
+                                                    if (match.tracksLife) CoreR.string.game_turn_label else CoreR.string.game_round_label,
+                                                    round.roundNumber
+                                                ),
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.primary
@@ -567,6 +580,7 @@ fun MatchDetailSheet(
 @Composable
 private fun HighlightBadgeCard(
     highlight: ComputedMatchHighlight,
+    tracksLife: Boolean,
     modifier: Modifier = Modifier
 ) {
     val containerColor = when (highlight.tone) {
@@ -594,7 +608,9 @@ private fun HighlightBadgeCard(
         MatchHighlightKind.CUSTOM -> Icons.Rounded.AutoAwesome
     }
     val title = when (highlight.kind) {
-        MatchHighlightKind.BEST_ROUND -> stringResource(R.string.stats_hl_best_round_title)
+        MatchHighlightKind.BEST_ROUND -> stringResource(
+            if (tracksLife) R.string.stats_hl_best_life_title else R.string.stats_hl_best_round_title
+        )
         MatchHighlightKind.COMEBACK -> stringResource(R.string.stats_hl_comeback_title)
         MatchHighlightKind.START_TO_FINISH -> stringResource(R.string.stats_hl_start_to_finish_title)
         MatchHighlightKind.CLOSE_CALL -> stringResource(R.string.stats_hl_close_call_title)
@@ -607,17 +623,17 @@ private fun HighlightBadgeCard(
     }
     val detail = when (highlight.kind) {
         MatchHighlightKind.BEST_ROUND -> stringResource(
-            R.string.stats_hl_best_round_detail,
+            if (tracksLife) R.string.stats_hl_best_life_detail else R.string.stats_hl_best_round_detail,
             formatSigned(highlight.primaryValue),
             highlight.secondaryValue
         )
         MatchHighlightKind.COMEBACK -> stringResource(
-            R.string.stats_hl_comeback_detail,
+            if (tracksLife) R.string.stats_hl_comeback_life_detail else R.string.stats_hl_comeback_detail,
             highlight.primaryValue,
             highlight.secondaryValue
         )
         MatchHighlightKind.START_TO_FINISH -> stringResource(
-            R.string.stats_hl_start_to_finish_detail,
+            if (tracksLife) R.string.stats_hl_start_to_finish_life_detail else R.string.stats_hl_start_to_finish_detail,
             highlight.primaryValue
         )
         MatchHighlightKind.CLOSE_CALL -> stringResource(
@@ -629,17 +645,17 @@ private fun HighlightBadgeCard(
             highlight.primaryValue
         )
         MatchHighlightKind.ROCKET -> stringResource(
-            R.string.stats_hl_rocket_detail,
+            if (tracksLife) R.string.stats_hl_rocket_life_detail else R.string.stats_hl_rocket_detail,
             highlight.primaryValue,
             highlight.secondaryValue,
             highlight.thirdValue
         )
         MatchHighlightKind.STRONG_FINISH -> stringResource(
-            R.string.stats_hl_strong_finish_detail,
+            if (tracksLife) R.string.stats_hl_strong_finish_life_detail else R.string.stats_hl_strong_finish_detail,
             highlight.primaryValue
         )
         MatchHighlightKind.HOT_STREAK -> stringResource(
-            R.string.stats_hl_hot_streak_detail,
+            if (tracksLife) R.string.stats_hl_hot_streak_life_detail else R.string.stats_hl_hot_streak_detail,
             highlight.primaryValue
         )
         MatchHighlightKind.METRONOME -> stringResource(
@@ -696,6 +712,10 @@ private fun HighlightBadgeCard(
         }
     }
 }
+
+@Composable
+internal fun formatMatchTotal(match: CompletedMatchRecord, value: Int): String =
+    if (match.tracksLife) stringResource(R.string.stats_life_value, value) else value.toString()
 
 internal fun formatSigned(value: Int): String =
     if (value > 0) "+$value" else value.toString()

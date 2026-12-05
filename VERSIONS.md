@@ -10,16 +10,16 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| `:apps:commander` | App | `0.1.3` | 4 | `commander/v0.1.3` |
-| `:apps:flipseven` | App | `0.1.7` | 8 | `flipseven/v0.1.7` |
-| `:apps:hub` | App | `0.4.3` | 13 | `hub/v0.4.3` |
-| `:apps:kniffel` | App | `0.1.2` | 3 | `kniffel/v0.1.2` |
-| `:apps:scrabble` | App | `0.1.6` | 7 | `scrabble/v0.1.6` |
-| `:apps:spynet` | App | `0.1.6` | 7 | `spynet/v0.1.6` |
-| `:apps:sushigo` | App | `0.1.6` | 7 | `sushigo/v0.1.6` |
-| `:apps:template` | App | `0.1.7` | 8 | `template/v0.1.7` |
-| `:apps:wizard` | App | `0.1.7` | 8 | `wizard/v0.1.7` |
-| `:games:commander` | Tracker | `0.2.1` | — | `games/commander/v0.2.1` |
+| `:apps:commander` | App | `0.1.4` | 5 | `commander/v0.1.4` |
+| `:apps:flipseven` | App | `0.1.8` | 9 | `flipseven/v0.1.8` |
+| `:apps:hub` | App | `0.4.4` | 14 | `hub/v0.4.4` |
+| `:apps:kniffel` | App | `0.1.3` | 4 | `kniffel/v0.1.3` |
+| `:apps:scrabble` | App | `0.1.7` | 8 | `scrabble/v0.1.7` |
+| `:apps:spynet` | App | `0.1.7` | 8 | `spynet/v0.1.7` |
+| `:apps:sushigo` | App | `0.1.7` | 8 | `sushigo/v0.1.7` |
+| `:apps:template` | App | `0.1.8` | 9 | `template/v0.1.8` |
+| `:apps:wizard` | App | `0.1.8` | 9 | `wizard/v0.1.8` |
+| `:games:commander` | Tracker | `0.2.2` | — | `games/commander/v0.2.2` |
 | `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
 | `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
@@ -27,8 +27,8 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:games:sushigo` | Tracker | `0.1.4` | — | `games/sushigo/v0.1.4` |
 | `:games:wizard` | Tracker | `0.3.0` | — | `games/wizard/v0.3.0` |
 | `:cast` | Platform | `0.1.3` | — | `cast/v0.1.3` |
-| `:core` | Platform | `0.2.0` | — | `core/v0.2.0` |
-| `:stats` | Platform | `0.1.2` | — | `stats/v0.1.2` |
+| `:core` | Platform | `0.2.1` | — | `core/v0.2.1` |
+| `:stats` | Platform | `0.1.3` | — | `stats/v0.1.3` |
 | `:sync` | Platform | `0.1.4` | — | `sync/v0.1.4` |
 <!-- VERSIONS_TABLE_END -->
 
@@ -105,6 +105,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-05** — `v0.4.4` (code `14`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.4.3` (code `13`): Commander life totals stay put, and -1 and +1 are real buttons
 - **2026-12-05** — `v0.4.2` (code `12`): Show the dice game under its local name: Yahtzee, Yams, or Generala
 - **2026-12-05** — `v0.4.1` (code `11`): Rearrange player order on game start for Wizard, Scrabble, Kniffel, and Commander, saving the new order to the group
@@ -120,6 +121,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck All-in-One Hub app release with Game Picker, Flip 7 tracker, and local multiplayer sync.
 
 ### `:apps:flipseven`
+- **2026-12-05** — `v0.1.8` (code `9`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.1.7` (code `8`): Update shared ScoreDeck core and sync modules
 - **2026-12-05** — `v0.1.6` (code `7`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.5` (code `6`): Rework Flip 7 TV scoreboard into a responsive multi-column grid that fits all players
@@ -130,6 +132,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
 
 ### `:apps:wizard`
+- **2026-12-05** — `v0.1.8` (code `9`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.1.7` (code `8`): Rearrange player order on game start and save the new order to the group
 - **2026-12-05** — `v0.1.6` (code `7`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.5` (code `6`): Show all bid numbers directly during bidding and use ± stepper with grid dropdown for tricks in every round
@@ -140,6 +143,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Wizard Score app release built on `:core`, `:sync`, and `:games:wizard`.
 
 ### `:apps:scrabble`
+- **2026-12-05** — `v0.1.7` (code `8`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.1.6` (code `7`): Rearrange player order on game start and save the new order to the group
 - **2026-12-05** — `v0.1.5` (code `6`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.4` (code `5`): Rework Scrabble TV scoreboard into a split standings and bounded recent-plays layout
@@ -149,6 +153,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Scrabble Score app release built on `:core`, `:sync`, and `:games:scrabble`.
 
 ### `:apps:template`
+- **2026-12-05** — `v0.1.8` (code `9`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.1.7` (code `8`): Update shared ScoreDeck core module
 - **2026-12-05** — `v0.1.6` (code `7`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.5` (code `6`): Rework Template TV scoreboard with proportional columns and automatic earlier-round folding
@@ -182,6 +187,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0`: Initial Scrabble reusable game tracker (`ScrabblePlugin`, EN/DE/ES/FR tile sets, interactive Word Calculator, official end-game rack tally, TV scoreboard, and sync codec).
 
 ### `:core`
+- **2026-12-05** — `v0.2.1`: Separate life-total match stats from points games
 - **2026-12-05** — `v0.2.0`: Add shared player-order rearrangement menu and group order persistence
 - **2026-12-05** — `v0.1.4`: Add responsive TV viewport layout planner and multi-column ranked TV scoreboard
 - **2026-12-05** — `v0.1.3`: Draw in-app launcher artwork at full size so it stays sharp
@@ -190,6 +196,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0`: Initial ScoreDeck Core module (Pill UI, themes, i18n, Groups, Settings, Cast, and `GameTrackerPlugin` contract).
 
 ### `:stats`
+- **2026-12-05** — `v0.1.3`: Read Commander life as life instead of a points score
 - **2026-12-05** — `v0.1.2`: The live match button shows the group name and LIVE
 - **2026-12-04** — `v0.1.1`: Upgrade Stats screens, sheets, and charts to Material 3 Expressive
 - **2026-12-04** — `v0.1.0`: Initial cross-app Score Stats module (match history persistence, score progression line charts, wins distribution chart, player profiles, and auto-computed + game-specific match highlights).
@@ -208,6 +215,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.2.0`: Score missions by stars, with team totals and a funding tiebreak
 
 ### `:apps:spynet`
+- **2026-12-05** — `v0.1.7` (code `8`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.1.5` (code `6`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.4` (code `5`): Rework SpyNet TV scoreboard into a responsive card grid for solo and team matches
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
@@ -215,6 +223,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1` (code `2`): Score SpyNet by mission stars, team totals, and a funding tiebreak
 
 ### `:apps:sushigo`
+- **2026-12-05** — `v0.1.7` (code `8`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.1.6` (code `7`): Update shared ScoreDeck core and sync modules
 - **2026-12-05** — `v0.1.5` (code `6`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.4` (code `5`): Rework Sushi Go TV scoreboard with proportional columns and a pinned Pudding summary row
@@ -234,6 +243,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1`: Fix TV cast sync drops and brief black flickers
 
 ### `:apps:commander`
+- **2026-12-05** — `v0.1.4` (code `5`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.1.3` (code `4`): Life totals stay put, and -1 and +1 are real buttons
 - **2026-12-05** — `v0.1.2` (code `3`): Rearrange player order from the shared menu and save seating order to the group on game start
 - **2026-12-05** — `v0.1.1` (code `2`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
@@ -243,9 +253,11 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.2.0`: Add player-order rearrangement menu on game start that overwrites group order
 
 ### `:games:commander`
+- **2026-12-05** — `v0.2.2`: Record Commander turns as life changes and rank the last player standing
 - **2026-12-05** — `v0.2.1`: Keep life totals still and use explicit life buttons
 - **2026-12-05** — `v0.2.0`: Add shared player-order menu and overwrite group order with seating on game start
 
 ### `:apps:kniffel`
+- **2026-12-05** — `v0.1.3` (code `4`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.1.2` (code `3`): Show the local name: Yahtzee, Kniffel, Yams, or Generala
 - **2026-12-05** — `v0.1.1` (code `2`): Rearrange player order on game start and save the new order to the group

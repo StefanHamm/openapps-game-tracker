@@ -11,6 +11,7 @@ import com.scoredeck.core.stats.CompletedMatchRecord
 import com.scoredeck.core.stats.GameStatHighlight
 import com.scoredeck.core.stats.HighlightTone
 import com.scoredeck.core.stats.MatchRoundSnapshot
+import com.scoredeck.core.stats.MatchScoreKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -55,7 +56,10 @@ private data class CompletedMatchDto(
     val rounds: List<RoundDto>,
     val finalScores: Map<String, Int>,
     val winnerIds: List<String>,
-    val extraHighlights: List<HighlightDto> = emptyList()
+    val extraHighlights: List<HighlightDto> = emptyList(),
+    val openingScores: Map<String, Int> = emptyMap(),
+    val scoreKind: String = MatchScoreKind.POINTS.name,
+    val placementRanks: Map<String, Int> = emptyMap()
 )
 
 object StatsMatchCodec {
@@ -78,6 +82,9 @@ object StatsMatchCodec {
                 rounds = match.rounds.map { RoundDto(it.roundNumber, it.deltas, it.tags) },
                 finalScores = match.finalScores,
                 winnerIds = match.winnerIds,
+                openingScores = match.openingScores,
+                scoreKind = match.scoreKind.name,
+                placementRanks = match.placementRanks,
                 extraHighlights = match.extraHighlights.map {
                     HighlightDto(
                         id = it.id,
@@ -96,19 +103,20 @@ object StatsMatchCodec {
         val dtos = runCatching { json.decodeFromString<List<CompletedMatchDto>>(rawJson) }
             .getOrElse { return emptyList() }
         return dtos.map { dto ->
+            val normalized = normalizeLegacyCommander(dto)
             CompletedMatchRecord(
-                id = dto.id,
-                gameId = dto.gameId,
-                gameTitle = dto.gameTitle,
-                groupName = dto.groupName,
-                completedAtEpochMs = dto.completedAtEpochMs,
-                targetScore = dto.targetScore,
-                lowestScoreWins = dto.lowestScoreWins,
-                players = dto.players.map { Player(it.id, it.name, it.colorHex) },
-                rounds = dto.rounds.map { MatchRoundSnapshot(it.roundNumber, it.deltas, it.tags) },
-                finalScores = dto.finalScores,
-                winnerIds = dto.winnerIds,
-                extraHighlights = dto.extraHighlights.map { h ->
+                id = normalized.id,
+                gameId = normalized.gameId,
+                gameTitle = normalized.gameTitle,
+                groupName = normalized.groupName,
+                completedAtEpochMs = normalized.completedAtEpochMs,
+                targetScore = normalized.targetScore,
+                lowestScoreWins = normalized.lowestScoreWins,
+                players = normalized.players.map { Player(it.id, it.name, it.colorHex) },
+                rounds = normalized.rounds.map { MatchRoundSnapshot(it.roundNumber, it.deltas, it.tags) },
+                finalScores = normalized.finalScores,
+                winnerIds = normalized.winnerIds,
+                extraHighlights = normalized.extraHighlights.map { h ->
                     GameStatHighlight(
                         id = h.id,
                         title = h.title,
@@ -118,9 +126,51 @@ object StatsMatchCodec {
                             .getOrDefault(HighlightTone.PRIMARY)
                     )
                 },
-                isLive = false
+                isLive = false,
+                openingScores = normalized.openingScores,
+                scoreKind = runCatching { MatchScoreKind.valueOf(normalized.scoreKind) }
+                    .getOrDefault(MatchScoreKind.POINTS),
+                placementRanks = normalized.placementRanks
             )
         }
+    }
+
+    /**
+     * Older Commander records stored the first snapshot as an absolute life total, so sitting
+     * down at 40 life looked like a +40 scoring round. Split that snapshot into the opening life
+     * and keep later snapshots as real turn-to-turn changes.
+     */
+    private fun normalizeLegacyCommander(dto: CompletedMatchDto): CompletedMatchDto {
+        if (dto.gameId != "commander") return dto
+        if (dto.scoreKind != MatchScoreKind.POINTS.name) return dto
+        if (dto.openingScores.isNotEmpty() || dto.rounds.isEmpty()) return dto
+        val opening = dto.rounds.first().deltas
+        val turns = dto.rounds.drop(1)
+        return dto.copy(
+            rounds = turns,
+            openingScores = opening,
+            scoreKind = MatchScoreKind.RUNNING_TOTAL.name,
+            placementRanks = legacyCommanderPlacement(dto)
+        )
+    }
+
+    private fun legacyCommanderPlacement(dto: CompletedMatchDto): Map<String, Int> {
+        val winners = dto.players.filter { it.id in dto.winnerIds }
+        val rest = dto.players
+            .filter { it.id !in dto.winnerIds }
+            .sortedWith(
+                compareByDescending<PlayerDto> { dto.finalScores[it.id] ?: 0 }
+                    .thenBy { it.name.lowercase() }
+            )
+        if (winners.isEmpty()) {
+            return rest.mapIndexed { index, player -> player.id to (index + 1) }.toMap()
+        }
+        val ranks = mutableMapOf<String, Int>()
+        winners.forEach { ranks[it.id] = 1 }
+        rest.forEachIndexed { index, player ->
+            ranks[player.id] = winners.size + index + 1
+        }
+        return ranks
     }
 }
 

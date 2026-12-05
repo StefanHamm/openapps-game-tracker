@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:wizard`. Updated by `bumpVersion`.
 
+## [0.1.8] - 2026-12-05
+
+- Commander stats follow life and the winner, not starting life as points
+
 ## [0.1.7] - 2026-12-05
 
 - Rearrange player order on game start and save the new order to the group

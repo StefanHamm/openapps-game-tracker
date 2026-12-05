@@ -74,7 +74,9 @@ data class GameStatsBreakdown(
     val totalRounds: Int,
     val averageWinningScore: Double,
     val topWinnerName: String?,
-    val topWinnerWins: Int
+    val topWinnerWins: Int,
+    /** True when every match in this game tracks a running total such as life, not points. */
+    val tracksLife: Boolean = false
 )
 
 data class GroupStatsBreakdown(
@@ -105,7 +107,9 @@ data class GlobalStatsOverview(
     val bestSingleRound: ScoreRecordCallout?,
     val gameBreakdowns: List<GameStatsBreakdown>,
     val winDistribution: List<WinDistributionEntry>,
-    val groupBreakdowns: List<GroupStatsBreakdown> = emptyList()
+    val groupBreakdowns: List<GroupStatsBreakdown> = emptyList(),
+    /** True when every match in this overview is a life / running-total game. */
+    val lifeStatsOnly: Boolean = false
 )
 
 data class PlayerGameBreakdown(
@@ -115,7 +119,8 @@ data class PlayerGameBreakdown(
     val wins: Int,
     val winRatePercent: Int,
     val avgScore: Double,
-    val bestScore: Int
+    val bestScore: Int,
+    val tracksLife: Boolean = false
 )
 
 data class PlayerStatsSummary(
@@ -138,7 +143,9 @@ data class PlayerStatsSummary(
     /** Chronological final scores (oldest to newest, up to 10) for trend sparkline. */
     val recentScoreTrend: List<Int>,
     val perGameStats: List<PlayerGameBreakdown>,
-    val matches: List<CompletedMatchRecord>
+    val matches: List<CompletedMatchRecord>,
+    /** Career score tiles are life totals (this player has no points-game results in the filter). */
+    val tracksLife: Boolean = false
 )
 
 /**
@@ -198,14 +205,18 @@ object StatsAnalyticsEngine {
 
         val totalRounds = matches.sumOf { it.rounds.size.coerceAtLeast(1) }
         val avgRounds = totalRounds.toDouble() / matches.size.toDouble()
+        val lifeStatsOnly = matches.all { it.tracksLife }
+        // Life totals are not comparable with points. When both are present, records come from points games.
+        val recordMatches = if (lifeStatsOnly) matches else matches.filter { !it.tracksLife }
 
         val playerSummaries = computePlayerSummaries(matches, PlayerSortOption.MOST_WINS)
 
         var highestScore: ScoreRecordCallout? = null
         var bestRound: ScoreRecordCallout? = null
 
-        matches.forEach { match ->
+        recordMatches.forEach { match ->
             match.players.forEach { player ->
+                if (lifeStatsOnly && !isStandingWinner(match, player.id)) return@forEach
                 val finalScore = match.finalScores[player.id] ?: 0
                 if (highestScore == null || finalScore > highestScore!!.value) {
                     highestScore = ScoreRecordCallout(
@@ -219,6 +230,7 @@ object StatsAnalyticsEngine {
             match.rounds.forEach { round ->
                 match.players.forEach { player ->
                     val delta = round.deltas[player.id] ?: 0
+                    if (lifeStatsOnly && delta <= 0) return@forEach
                     if (bestRound == null || delta > bestRound!!.value) {
                         bestRound = ScoreRecordCallout(
                             value = delta,
@@ -257,7 +269,8 @@ object StatsAnalyticsEngine {
                     totalRounds = roundsSum,
                     averageWinningScore = avgWinScore,
                     topWinnerName = topWinner?.first,
-                    topWinnerWins = topWinner?.second ?: 0
+                    topWinnerWins = topWinner?.second ?: 0,
+                    tracksLife = gameMatches.all { it.tracksLife }
                 )
             }
             .sortedByDescending { it.matchesPlayed }
@@ -324,7 +337,8 @@ object StatsAnalyticsEngine {
             bestSingleRound = bestRound,
             gameBreakdowns = gameBreakdowns,
             winDistribution = winDistribution,
-            groupBreakdowns = groupBreakdowns
+            groupBreakdowns = groupBreakdowns,
+            lifeStatsOnly = lifeStatsOnly
         )
     }
 
@@ -346,13 +360,7 @@ object StatsAnalyticsEngine {
             var podiums: Int = 0,
             var currentStreak: Int = 0,
             var bestStreak: Int = 0,
-            var totalFinalScore: Int = 0,
-            var bestFinalScore: Int = Int.MIN_VALUE,
-            var bestSingleRound: Int = Int.MIN_VALUE,
-            var totalRoundPoints: Int = 0,
-            var totalRoundsCount: Int = 0,
             val outcomes: MutableList<Boolean> = mutableListOf(),
-            val scores: MutableList<Int> = mutableListOf(),
             val gameMap: MutableMap<String, MutableList<Pair<CompletedMatchRecord, Player>>> = mutableMapOf(),
             val participatedMatches: MutableList<CompletedMatchRecord> = mutableListOf()
         )
@@ -361,7 +369,11 @@ object StatsAnalyticsEngine {
 
         chronological.forEach { match ->
             val ranked = match.rankedPlayers()
-            val rankById = computeRanks(ranked, match.finalScores, match.lowestScoreWins)
+            val rankById = if (match.placementRanks.isNotEmpty()) {
+                match.placementRanks
+            } else {
+                computeRanks(ranked, match.finalScores, match.lowestScoreWins)
+            }
 
             match.players.forEach { player ->
                 val key = normalizePlayerKey(player.name)
@@ -386,18 +398,6 @@ object StatsAnalyticsEngine {
                 val rank = rankById[player.id] ?: ranked.size
                 if (rank <= 3) acc.podiums += 1
 
-                val finalScore = match.finalScores[player.id] ?: 0
-                acc.totalFinalScore += finalScore
-                acc.scores += finalScore
-                if (finalScore > acc.bestFinalScore) acc.bestFinalScore = finalScore
-
-                match.rounds.forEach { round ->
-                    val delta = round.deltas[player.id] ?: 0
-                    acc.totalRoundPoints += delta
-                    acc.totalRoundsCount += 1
-                    if (delta > acc.bestSingleRound) acc.bestSingleRound = delta
-                }
-
                 acc.gameMap.getOrPut(match.gameId) { mutableListOf() }.add(match to player)
                 acc.participatedMatches += match
             }
@@ -409,13 +409,44 @@ object StatsAnalyticsEngine {
             } else {
                 0
             }
-            val avgFinal = if (acc.gamesPlayed > 0) {
-                acc.totalFinalScore.toDouble() / acc.gamesPlayed.toDouble()
+            val pointsMatches = acc.participatedMatches.filter { !it.tracksLife }
+            val lifeMatches = acc.participatedMatches.filter { it.tracksLife }
+            val scoringMatches = pointsMatches.ifEmpty { lifeMatches }
+            val tracksLife = pointsMatches.isEmpty() && lifeMatches.isNotEmpty()
+
+            var totalFinalScore = 0
+            var bestFinalScore = Int.MIN_VALUE
+            var bestSingleRound = Int.MIN_VALUE
+            var totalRoundPoints = 0
+            var totalRoundsCount = 0
+            val scores = mutableListOf<Int>()
+            scoringMatches.forEach { match ->
+                val player = match.players.firstOrNull { normalizePlayerKey(it.name) == acc.key } ?: return@forEach
+                val finalScore = match.finalScores[player.id] ?: 0
+                totalFinalScore += finalScore
+                scores += finalScore
+                val countsAsBest = !tracksLife || isStandingWinner(match, player.id)
+                if (countsAsBest && finalScore > bestFinalScore) bestFinalScore = finalScore
+                match.rounds.forEach { round ->
+                    val delta = round.deltas[player.id] ?: 0
+                    totalRoundPoints += delta
+                    totalRoundsCount += 1
+                    if ((tracksLife && delta > 0) || !tracksLife) {
+                        if (delta > bestSingleRound) bestSingleRound = delta
+                    }
+                }
+            }
+            if (tracksLife && bestFinalScore == Int.MIN_VALUE && scores.isNotEmpty()) {
+                bestFinalScore = scores.max()
+            }
+            val scoringGames = scoringMatches.size
+            val avgFinal = if (scoringGames > 0) {
+                totalFinalScore.toDouble() / scoringGames.toDouble()
             } else {
                 0.0
             }
-            val avgPerRound = if (acc.totalRoundsCount > 0) {
-                acc.totalRoundPoints.toDouble() / acc.totalRoundsCount.toDouble()
+            val avgPerRound = if (totalRoundsCount > 0) {
+                totalRoundPoints.toDouble() / totalRoundsCount.toDouble()
             } else {
                 0.0
             }
@@ -424,7 +455,16 @@ object StatsAnalyticsEngine {
                 val title = entries.first().first.gameTitle
                 val gCount = entries.size
                 val gWins = entries.count { (m, p) -> p.id in m.winnerIds }
+                val gTracksLife = entries.all { it.first.tracksLife }
                 val gScores = entries.map { (m, p) -> m.finalScores[p.id] ?: 0 }
+                val winningScores = entries.mapNotNull { (m, p) ->
+                    if (isStandingWinner(m, p.id)) m.finalScores[p.id] else null
+                }
+                val bestScore = if (gTracksLife) {
+                    winningScores.maxOrNull() ?: gScores.maxOrNull() ?: 0
+                } else {
+                    gScores.maxOrNull() ?: 0
+                }
                 PlayerGameBreakdown(
                     gameId = gameId,
                     gameTitle = title,
@@ -432,7 +472,8 @@ object StatsAnalyticsEngine {
                     wins = gWins,
                     winRatePercent = if (gCount > 0) ((gWins.toDouble() / gCount) * 100.0).toInt() else 0,
                     avgScore = if (gScores.isNotEmpty()) gScores.average() else 0.0,
-                    bestScore = gScores.maxOrNull() ?: 0
+                    bestScore = bestScore,
+                    tracksLife = gTracksLife
                 )
             }.sortedByDescending { it.gamesPlayed }
 
@@ -447,14 +488,15 @@ object StatsAnalyticsEngine {
                 currentWinStreak = acc.currentStreak,
                 bestWinStreak = acc.bestStreak,
                 avgFinalScore = avgFinal,
-                bestFinalScore = if (acc.bestFinalScore == Int.MIN_VALUE) 0 else acc.bestFinalScore,
-                bestSingleRound = if (acc.bestSingleRound == Int.MIN_VALUE) 0 else acc.bestSingleRound,
+                bestFinalScore = if (bestFinalScore == Int.MIN_VALUE) 0 else bestFinalScore,
+                bestSingleRound = if (bestSingleRound == Int.MIN_VALUE) 0 else bestSingleRound,
                 avgPointsPerRound = avgPerRound,
-                totalPoints = acc.totalFinalScore,
+                totalPoints = totalFinalScore,
                 recentForm = acc.outcomes.takeLast(5).reversed(),
-                recentScoreTrend = acc.scores.takeLast(10),
+                recentScoreTrend = scores.takeLast(10),
                 perGameStats = perGame,
-                matches = acc.participatedMatches.sortedByDescending { it.completedAtEpochMs }
+                matches = acc.participatedMatches.sortedByDescending { it.completedAtEpochMs },
+                tracksLife = tracksLife
             )
         }
 
@@ -491,23 +533,35 @@ object StatsAnalyticsEngine {
 
     fun analyzeMatch(match: CompletedMatchRecord): MatchAnalysis {
         val rankedPlayers = match.rankedPlayers()
-        val finalRanks = computeRanks(rankedPlayers, match.finalScores, match.lowestScoreWins)
+        val finalRanks = if (match.placementRanks.isNotEmpty()) {
+            match.placementRanks
+        } else {
+            computeRanks(rankedPlayers, match.finalScores, match.lowestScoreWins)
+        }
         val sortedRounds = match.rounds.sortedBy { it.roundNumber }
 
-        // Build cumulative score curves for each player
+        // Points games start at 0. Life games start at the opening total so the first turn is a change, not +40.
         val cumulativeByPlayer = mutableMapOf<String, MutableList<Int>>()
         val deltasByPlayer = mutableMapOf<String, MutableList<Int>>()
         match.players.forEach { p ->
-            cumulativeByPlayer[p.id] = mutableListOf(0)
+            cumulativeByPlayer[p.id] = mutableListOf(match.openingScores[p.id] ?: 0)
             deltasByPlayer[p.id] = mutableListOf()
         }
 
         if (sortedRounds.isEmpty()) {
-            // Fallback for matches without granular round history
             match.players.forEach { p ->
-                val finalVal = match.finalScores[p.id] ?: 0
-                cumulativeByPlayer[p.id]!!.add(finalVal)
-                deltasByPlayer[p.id]!!.add(finalVal)
+                val opening = match.openingScores[p.id] ?: 0
+                val finalVal = match.finalScores[p.id] ?: opening
+                val list = cumulativeByPlayer[p.id]!!
+                if (match.openingScores.isEmpty()) {
+                    list.add(finalVal)
+                    deltasByPlayer[p.id]!!.add(finalVal)
+                } else if (finalVal != opening) {
+                    list.add(finalVal)
+                    deltasByPlayer[p.id]!!.add(finalVal - opening)
+                } else if (list.size < 2) {
+                    list.add(finalVal)
+                }
             }
         } else {
             sortedRounds.forEach { round ->
@@ -525,10 +579,10 @@ object StatsAnalyticsEngine {
             val cum = cumulativeByPlayer[player.id] ?: listOf(0)
             val deltas = deltasByPlayer[player.id] ?: emptyList()
             val finalScore = match.finalScores[player.id] ?: cum.lastOrNull() ?: 0
-            val bestDelta = if (match.lowestScoreWins) {
-                deltas.minOrNull() ?: 0
-            } else {
-                deltas.maxOrNull() ?: 0
+            val bestDelta = when {
+                match.lowestScoreWins -> deltas.minOrNull() ?: 0
+                match.tracksLife -> deltas.filter { it > 0 }.maxOrNull() ?: 0
+                else -> deltas.maxOrNull() ?: 0
             }
             val avgDelta = if (deltas.isNotEmpty()) deltas.average() else 0.0
             PlayerScoreSeries(
@@ -658,8 +712,8 @@ object StatsAnalyticsEngine {
                 }
             }
 
-            // 3. Close Call (small victory margin)
-            if (rankedPlayers.size >= 2 && match.winnerIds.size == 1 && !match.isLive) {
+            // 3. Close Call (small victory margin). Life games are won by elimination, not by a point margin.
+            if (rankedPlayers.size >= 2 && match.winnerIds.size == 1 && !match.isLive && !match.tracksLife) {
                 val firstScore = match.finalScores[rankedPlayers[0].id] ?: 0
                 val secondScore = match.finalScores[rankedPlayers[1].id] ?: 0
                 val margin = abs(firstScore - secondScore)
@@ -780,7 +834,7 @@ object StatsAnalyticsEngine {
             }
 
             // 8. Metronome (most consistent positive scoring player across 3+ scoring rounds)
-            if (sortedRounds.size >= 3 && !match.lowestScoreWins) {
+            if (sortedRounds.size >= 3 && !match.lowestScoreWins && !match.tracksLife) {
                 var bestConsistentPlayer: Player? = null
                 var smallestSpread = Int.MAX_VALUE
                 var minVal = 0
@@ -838,6 +892,12 @@ object StatsAnalyticsEngine {
             minScore = minScore,
             maxScore = maxScore
         )
+    }
+
+    private fun isStandingWinner(match: CompletedMatchRecord, playerId: String): Boolean {
+        if (!match.tracksLife) return playerId in match.winnerIds
+        val rank = match.placementRanks[playerId]
+        return if (rank != null) rank == 1 else playerId in match.winnerIds
     }
 
     private fun computeRanks(

@@ -169,13 +169,21 @@ fun PlayerProfileSheet(
                             modifier = Modifier.weight(1f)
                         )
                         ProfileStatTile(
-                            label = stringResource(R.string.stats_sort_best),
-                            value = summary.bestFinalScore.toString(),
+                            label = stringResource(
+                                if (summary.tracksLife) R.string.stats_sort_best_life else R.string.stats_sort_best
+                            ),
+                            value = if (summary.tracksLife) {
+                                stringResource(R.string.stats_life_value, summary.bestFinalScore)
+                            } else {
+                                summary.bestFinalScore.toString()
+                            },
                             accentColor = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.weight(1f)
                         )
                         ProfileStatTile(
-                            label = stringResource(R.string.stats_kpi_best_round),
+                            label = stringResource(
+                                if (summary.tracksLife) R.string.stats_kpi_best_life_gain else R.string.stats_kpi_best_round
+                            ),
                             value = formatSigned(summary.bestSingleRound),
                             accentColor = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.weight(1f)
@@ -186,7 +194,9 @@ fun PlayerProfileSheet(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         ProfileStatTile(
-                            label = stringResource(R.string.stats_profile_avg_round),
+                            label = stringResource(
+                                if (summary.tracksLife) R.string.stats_profile_avg_life else R.string.stats_profile_avg_round
+                            ),
                             value = String.format("%.1f", summary.avgPointsPerRound),
                             modifier = Modifier.weight(1f)
                         )
@@ -228,7 +238,9 @@ fun PlayerProfileSheet(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = stringResource(R.string.stats_profile_score_trend),
+                                    text = stringResource(
+                                        if (summary.tracksLife) R.string.stats_profile_life_trend else R.string.stats_profile_score_trend
+                                    ),
                                     style = MaterialTheme.typography.titleSmallEmphasized
                                 )
                             }
@@ -275,7 +287,12 @@ fun PlayerProfileSheet(
                                         )
                                     }
                                     MetaPillBadge(text = stringResource(R.string.stats_win_rate_pct, pg.winRatePercent))
-                                    MetaPillBadge(text = stringResource(R.string.stats_player_best_short, pg.bestScore))
+                                    MetaPillBadge(
+                                        text = stringResource(
+                                            if (pg.tracksLife) R.string.stats_player_best_life_short else R.string.stats_player_best_short,
+                                            pg.bestScore
+                                        )
+                                    )
                                 }
                             }
                         }
@@ -295,7 +312,10 @@ fun PlayerProfileSheet(
                             it.name.trim().equals(summary.displayName.trim(), ignoreCase = true)
                         }
                         val won = matchingPlayer?.id in match.winnerIds
-                        val score = matchingPlayer?.let { match.finalScores[it.id] } ?: 0
+                        val scoreText = formatMatchTotal(
+                            match,
+                            matchingPlayer?.let { match.finalScores[it.id] } ?: 0
+                        )
                         val dateText = remember(match.completedAtEpochMs) {
                             DateFormat.getDateInstance(DateFormat.MEDIUM)
                                 .format(Date(match.completedAtEpochMs))
@@ -345,7 +365,7 @@ fun PlayerProfileSheet(
                                     )
                                 }
                                 Text(
-                                    text = score.toString(),
+                                    text = scoreText,
                                     style = MaterialTheme.typography.titleMediumEmphasized,
                                     color = if (won) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface
                                 )
