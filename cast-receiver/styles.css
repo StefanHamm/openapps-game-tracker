@@ -143,8 +143,45 @@ html, body {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
-  align-content: start;
-  gap: clamp(10px, 1.6vh, 20px) clamp(14px, 1.8vw, 26px);
+  grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr));
+  gap: clamp(8px, 1.4vh, 18px) clamp(12px, 1.6vw, 24px);
+}
+
+.players-grid--compact .player-card {
+  padding: clamp(8px, 1.2vh, 14px) clamp(12px, 1.4vw, 20px);
+  border-radius: 16px;
+}
+
+.players-grid--compact .player-card__name {
+  font-size: clamp(18px, 1.8vw, 30px);
+}
+
+.players-grid--compact .player-card__total {
+  font-size: clamp(24px, 2.6vw, 44px);
+}
+
+.players-grid--dense .player-card {
+  padding: clamp(6px, 0.9vh, 10px) clamp(10px, 1.1vw, 16px);
+  border-radius: 14px;
+  gap: 0.9vw;
+}
+
+.players-grid--dense .player-card__avatar {
+  width: clamp(32px, 2.8vw, 46px);
+  height: clamp(32px, 2.8vw, 46px);
+  font-size: clamp(14px, 1.2vw, 20px);
+}
+
+.players-grid--dense .player-card__name {
+  font-size: clamp(15px, 1.5vw, 24px);
+}
+
+.players-grid--dense .player-card__total {
+  font-size: clamp(20px, 2.2vw, 36px);
+}
+
+.players-grid--dense .player-card__progress {
+  display: none;
 }
 
 .player-card {

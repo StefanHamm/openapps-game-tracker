@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.2.3] - 2026-12-05
+
+- Rework TV screen-share layouts across all games so rounds and players always fit on screen
+
 ## [0.2.2] - 2026-12-05
 
 - Improve TV casting sync reliability and prevent brief black flickers

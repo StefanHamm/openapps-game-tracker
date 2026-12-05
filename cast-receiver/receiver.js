@@ -68,13 +68,19 @@
   }
 
   function columnsForCount(count) {
-    if (count >= 13) return 3;
-    if (count >= 6) return 2;
+    if (count >= 13) return 4;
+    if (count >= 7) return 3;
+    if (count >= 5) return 2;
     return 1;
   }
 
   function renderPlayers(players, leaderLabel) {
-    playersGridEl.style.setProperty("--cols", String(columnsForCount(players.length)));
+    var cols = columnsForCount(players.length);
+    var rows = Math.max(1, Math.ceil(players.length / cols));
+    playersGridEl.style.setProperty("--cols", String(cols));
+    playersGridEl.style.setProperty("--rows", String(rows));
+    playersGridEl.classList.toggle("players-grid--compact", rows >= 4 && rows < 5);
+    playersGridEl.classList.toggle("players-grid--dense", rows >= 5);
     playersGridEl.innerHTML = "";
 
     players.forEach(function (p) {

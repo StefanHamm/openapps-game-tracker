@@ -242,7 +242,8 @@ data class SushiGoRoundRecord(
 data class SushiGoTvRoundRow(
     val roundNumber: Int,
     val roundDeltas: Map<String, Int>,
-    val makiBonuses: Map<String, Int>
+    val makiBonuses: Map<String, Int>,
+    val isLive: Boolean = false
 )
 
 @Serializable
@@ -376,7 +377,8 @@ data class SushiGoMatch(
             completed + SushiGoTvRoundRow(
                 roundNumber = round,
                 roundDeltas = players.associate { it.id to currentRoundScore(it.id) },
-                makiBonuses = liveMaki
+                makiBonuses = liveMaki,
+                isLive = true
             )
         } else {
             completed

@@ -14,7 +14,8 @@ import kotlinx.coroutines.flow.update
 
 data class TemplateRoundRecord(
     val roundNumber: Int,
-    val deltas: Map<String, Int>
+    val deltas: Map<String, Int>,
+    val isLive: Boolean = false
 )
 
 data class TemplateMatch(
@@ -80,16 +81,18 @@ data class TemplateMatch(
         return rankedPlayers().firstOrNull()?.id
     }
 
-    fun recentRoundsForTv(limit: Int = 8): List<TemplateRoundRecord> {
-        val completed = history.asReversed()
+    fun allRoundsForTv(): List<TemplateRoundRecord> {
+        val completed = history.asReversed().map { it.copy(isLive = false) }
         val liveHasPoints = roundDeltas.values.any { it != 0 }
-        val rows = if (liveHasPoints || history.isEmpty()) {
-            completed + TemplateRoundRecord(roundNumber = round, deltas = roundDeltas)
+        return if (liveHasPoints || history.isEmpty()) {
+            completed + TemplateRoundRecord(roundNumber = round, deltas = roundDeltas, isLive = true)
         } else {
             completed
         }
-        return rows.takeLast(limit)
     }
+
+    fun recentRoundsForTv(limit: Int = 8): List<TemplateRoundRecord> =
+        allRoundsForTv().takeLast(limit)
 
     fun toCastScoreboard(gameTitle: String): CastScoreboardState {
         val leader = leaderId()

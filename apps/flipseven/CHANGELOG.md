@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:flipseven`. Updated by `bumpVersion`.
 
+## [0.1.5] - 2026-12-05
+
+- Rework Flip 7 TV scoreboard into a responsive multi-column grid that fits all players
+
 ## [0.1.4] - 2026-12-05
 
 - Improve TV casting sync reliability and prevent brief black flickers

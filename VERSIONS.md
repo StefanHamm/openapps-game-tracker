@@ -10,20 +10,20 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| `:apps:flipseven` | App | `0.1.4` | 5 | `flipseven/v0.1.4` |
-| `:apps:hub` | App | `0.2.2` | 5 | `hub/v0.2.2` |
-| `:apps:scrabble` | App | `0.1.3` | 4 | `scrabble/v0.1.3` |
-| `:apps:spynet` | App | `0.1.3` | 4 | `spynet/v0.1.3` |
-| `:apps:sushigo` | App | `0.1.3` | 4 | `sushigo/v0.1.3` |
-| `:apps:template` | App | `0.1.4` | 5 | `template/v0.1.4` |
-| `:apps:wizard` | App | `0.1.3` | 4 | `wizard/v0.1.3` |
-| `:games:flipseven` | Tracker | `0.1.3` | — | `games/flipseven/v0.1.3` |
-| `:games:scrabble` | Tracker | `0.1.2` | — | `games/scrabble/v0.1.2` |
-| `:games:spynet` | Tracker | `0.2.1` | — | `games/spynet/v0.2.1` |
-| `:games:sushigo` | Tracker | `0.1.2` | — | `games/sushigo/v0.1.2` |
-| `:games:wizard` | Tracker | `0.2.0` | — | `games/wizard/v0.2.0` |
-| `:cast` | Platform | `0.1.1` | — | `cast/v0.1.1` |
-| `:core` | Platform | `0.1.3` | — | `core/v0.1.3` |
+| `:apps:flipseven` | App | `0.1.5` | 6 | `flipseven/v0.1.5` |
+| `:apps:hub` | App | `0.2.3` | 6 | `hub/v0.2.3` |
+| `:apps:scrabble` | App | `0.1.4` | 5 | `scrabble/v0.1.4` |
+| `:apps:spynet` | App | `0.1.4` | 5 | `spynet/v0.1.4` |
+| `:apps:sushigo` | App | `0.1.4` | 5 | `sushigo/v0.1.4` |
+| `:apps:template` | App | `0.1.5` | 6 | `template/v0.1.5` |
+| `:apps:wizard` | App | `0.1.4` | 5 | `wizard/v0.1.4` |
+| `:games:flipseven` | Tracker | `0.1.4` | — | `games/flipseven/v0.1.4` |
+| `:games:scrabble` | Tracker | `0.1.3` | — | `games/scrabble/v0.1.3` |
+| `:games:spynet` | Tracker | `0.2.2` | — | `games/spynet/v0.2.2` |
+| `:games:sushigo` | Tracker | `0.1.3` | — | `games/sushigo/v0.1.3` |
+| `:games:wizard` | Tracker | `0.2.1` | — | `games/wizard/v0.2.1` |
+| `:cast` | Platform | `0.1.2` | — | `cast/v0.1.2` |
+| `:core` | Platform | `0.1.4` | — | `core/v0.1.4` |
 | `:stats` | Platform | `0.1.2` | — | `stats/v0.1.2` |
 | `:sync` | Platform | `0.1.3` | — | `sync/v0.1.3` |
 <!-- VERSIONS_TABLE_END -->
@@ -101,6 +101,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-05** — `v0.2.3` (code `6`): Rework TV screen-share layouts across all games so rounds and players always fit on screen
 - **2026-12-05** — `v0.2.2` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.2.1` (code `4`): Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), and custom max rounds. The top bar names the open game without repeating it on setup or live cards, with sharper in-app game icons and an aligned launcher background
 - **2026-12-05** — `v0.2.0` (code `3`): Ship SpyNet mission-star scoring. The game overview starts empty: add games from search, and hold one to remove it. The home screen is now Score Night, with a warmer game-night icon.
@@ -108,6 +109,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck All-in-One Hub app release with Game Picker, Flip 7 tracker, and local multiplayer sync.
 
 ### `:apps:flipseven`
+- **2026-12-05** — `v0.1.5` (code `6`): Rework Flip 7 TV scoreboard into a responsive multi-column grid that fits all players
 - **2026-12-05** — `v0.1.4` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.3` (code `4`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.2` (code `3`): Show the Flip 7 icon without the dark launcher background
@@ -115,18 +117,21 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
 
 ### `:apps:wizard`
+- **2026-12-05** — `v0.1.4` (code `5`): Rework Wizard TV scoreboard with proportional columns and automatic earlier-round folding
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), and custom max rounds; top bar shows the game name without a subtitle, removes the repeated title on setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Wizard icon without the dark launcher background
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Wizard Score app release built on `:core`, `:sync`, and `:games:wizard`.
 
 ### `:apps:scrabble`
+- **2026-12-05** — `v0.1.4` (code `5`): Rework Scrabble TV scoreboard into a split standings and bounded recent-plays layout
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Scrabble icon without the dark launcher background
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Scrabble Score app release built on `:core`, `:sync`, and `:games:scrabble`.
 
 ### `:apps:template`
+- **2026-12-05** — `v0.1.5` (code `6`): Rework Template TV scoreboard with proportional columns and automatic earlier-round folding
 - **2026-12-05** — `v0.1.4` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.3` (code `4`): Align top bar, setup header, and live score card with the shared ScoreDeck template UI and sharper in-app icons
 - **2026-12-05** — `v0.1.2` (code `3`): Ship the shared icon display update
@@ -134,22 +139,26 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck starter template app release.
 
 ### `:games:flipseven`
+- **2026-12-05** — `v0.1.4`: Rework Flip 7 TV scoreboard into responsive ranked multi-column grid
 - **2026-12-05** — `v0.1.3`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.1.2`: Use the Flip 7 icon artwork without the launcher background
 - **2026-12-04** — `v0.1.1`: Upgrade Flip7Screen tiles, progress, and cards to Material 3 Expressive
 - **2026-12-04** — `v0.1.0`: Initial Flip 7 reusable game tracker (`Flip7Plugin`, card scoring rules, and sync codec).
 
 ### `:games:wizard`
+- **2026-12-05** — `v0.2.1`: Rework Wizard TV scoreboard with proportional columns and folded earlier-rounds windowing
 - **2026-12-05** — `v0.2.0`: Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), custom max rounds, and hide repeated game name on setup and live cards
 - **2026-12-05** — `v0.1.1`: Use the Wizard icon artwork without the launcher background
 - **2026-12-04** — `v0.1.0`: Initial Wizard reusable game tracker (`WizardPlugin`, trick-taking bidding/scoring rules, TV scoreboard, and sync codec).
 
 ### `:games:scrabble`
+- **2026-12-05** — `v0.1.3`: Rework Scrabble TV scoreboard into adaptive split layout with bounded recent plays
 - **2026-12-05** — `v0.1.2`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.1.1`: Use the Scrabble icon artwork without the launcher background
 - **2026-12-04** — `v0.1.0`: Initial Scrabble reusable game tracker (`ScrabblePlugin`, EN/DE/ES/FR tile sets, interactive Word Calculator, official end-game rack tally, TV scoreboard, and sync codec).
 
 ### `:core`
+- **2026-12-05** — `v0.1.4`: Add responsive TV viewport layout planner and multi-column ranked TV scoreboard
 - **2026-12-05** — `v0.1.3`: Draw in-app launcher artwork at full size so it stays sharp
 - **2026-12-05** — `v0.1.2`: Show the scoreboard on Cast TVs
 - **2026-12-04** — `v0.1.1`: Upgrade Cast, Groups, and Settings UI to Material 3 Expressive
@@ -167,22 +176,27 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0`: Initial Local Sync module (Google Nearby Connections Bluetooth/WLAN co-op protocol and UI sheet).
 
 ### `:games:spynet`
+- **2026-12-05** — `v0.2.2`: Rework SpyNet TV scoreboard into responsive grid layout with clean team breakdowns
 - **2026-12-05** — `v0.2.1`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.2.0`: Score missions by stars, with team totals and a funding tiebreak
 
 ### `:apps:spynet`
+- **2026-12-05** — `v0.1.4` (code `5`): Rework SpyNet TV scoreboard into a responsive card grid for solo and team matches
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Score SpyNet by mission stars, team totals, and a funding tiebreak
 
 ### `:apps:sushigo`
+- **2026-12-05** — `v0.1.4` (code `5`): Rework Sushi Go TV scoreboard with proportional columns and a pinned Pudding summary row
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
 - **2026-12-05** — `v0.1.2` (code `3`): Top bar shows the game name without a subtitle, removes the repeated title on the setup and live cards, aligns localized app naming, and ships sharper in-app icons
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Sushi Go icon without the dark launcher background
 
 ### `:games:sushigo`
+- **2026-12-05** — `v0.1.3`: Rework Sushi Go TV scoreboard with proportional columns and pinned Pudding footer
 - **2026-12-05** — `v0.1.2`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.1.1`: Use the Sushi Go icon artwork without the launcher background
 
 ### `:cast`
+- **2026-12-05** — `v0.1.2`: Keep TV preview close bar above scoreboard content without overlapping
 - **2026-12-05** — `v0.1.1`: Fix TV cast sync drops and brief black flickers

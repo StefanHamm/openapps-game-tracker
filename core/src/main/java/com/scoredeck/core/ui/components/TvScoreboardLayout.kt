@@ -169,14 +169,12 @@ fun planTvCardGrid(
         }
     }
     if (chosenCols == null) {
-        for (cols in 1..maxCols) {
-            if (heightFor(cols) >= minRowHeightDp) {
-                chosenCols = cols
-                break
-            }
-        }
+        // Pick the smallest column count that minimizes row count (maximizing height per card)
+        // while staying within the width-safe column limit.
+        val minRows = rowsFor(maxCols)
+        chosenCols = (1..maxCols).first { rowsFor(it) == minRows }
     }
-    val finalCols = chosenCols ?: maxCols
+    val finalCols = chosenCols
     val finalRows = rowsFor(finalCols)
     val cellHeight = heightFor(finalCols).coerceAtLeast(36f)
     return TvGridPlan(

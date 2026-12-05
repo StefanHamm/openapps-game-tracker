@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:template`. Updated by `bumpVersion`.
 
+## [0.1.5] - 2026-12-05
+
+- Rework Template TV scoreboard with proportional columns and automatic earlier-round folding
+
 ## [0.1.4] - 2026-12-05
 
 - Improve TV casting sync reliability and prevent brief black flickers

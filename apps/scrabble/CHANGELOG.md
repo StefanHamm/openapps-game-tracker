@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:scrabble`. Updated by `bumpVersion`.
 
+## [0.1.4] - 2026-12-05
+
+- Rework Scrabble TV scoreboard into a split standings and bounded recent-plays layout
+
 ## [0.1.3] - 2026-12-05
 
 - Improve TV casting sync reliability and prevent brief black flickers

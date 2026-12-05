@@ -156,7 +156,8 @@ data class WizardTvRoundRow(
     val roundNumber: Int,
     val entries: Map<String, WizardPlayerEntry>,
     val deltas: Map<String, Int?> = emptyMap(),
-    val bombedTricks: Int = 0
+    val bombedTricks: Int = 0,
+    val isLive: Boolean = false
 )
 
 @Serializable
@@ -671,30 +672,34 @@ data class WizardMatch(
         return highlights
     }
 
-    fun recentRoundsForTv(limit: Int = 8): List<WizardTvRoundRow> {
+    fun allRoundsForTv(): List<WizardTvRoundRow> {
         val completed = history.asReversed().map { record ->
             WizardTvRoundRow(
                 roundNumber = record.roundNumber,
                 entries = record.entries,
                 deltas = record.deltas.mapValues { (_, v) -> v },
-                bombedTricks = record.bombedTricks
+                bombedTricks = record.bombedTricks,
+                isLive = false
             )
         }
         val liveOpen = !isFinished && (
             players.any { !entryOf(it.id).isEmpty } || (isExtendedMode && bombedTricks > 0)
         )
-        val rows = if (liveOpen) {
+        return if (liveOpen) {
             completed + WizardTvRoundRow(
                 roundNumber = round,
                 entries = players.associate { it.id to entryOf(it.id) },
                 deltas = players.associate { it.id to roundScore(it.id) },
-                bombedTricks = if (isExtendedMode) bombedTricks else 0
+                bombedTricks = if (isExtendedMode) bombedTricks else 0,
+                isLive = true
             )
         } else {
             completed
         }
-        return rows.takeLast(limit)
     }
+
+    fun recentRoundsForTv(limit: Int = 8): List<WizardTvRoundRow> =
+        allRoundsForTv().takeLast(limit)
 
     fun toCastScoreboard(gameTitle: String): CastScoreboardState {
         val leaders = leaderIds()

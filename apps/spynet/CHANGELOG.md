@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:spynet`. Updated by `bumpVersion`.
 
+## [0.1.4] - 2026-12-05
+
+- Rework SpyNet TV scoreboard into a responsive card grid for solo and team matches
+
 ## [0.1.3] - 2026-12-05
 
 - Improve TV casting sync reliability and prevent brief black flickers
