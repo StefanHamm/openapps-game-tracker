@@ -44,7 +44,8 @@ object Flip7Plugin : GameTrackerPlugin {
         onGoToGroups: () -> Unit,
         onSwitchGame: (() -> Unit)?,
         onCompleteMatch: (CompletedMatchRecord) -> Unit,
-        onOpenLiveStats: (() -> Unit)?
+        onOpenLiveStats: (() -> Unit)?,
+        onUpdateGroupOrder: (String, List<String>) -> Unit
     ) {
         val flip7Controller = controller as? Flip7Controller ?: return
         val match by flip7Controller.match.collectAsStateWithLifecycle()

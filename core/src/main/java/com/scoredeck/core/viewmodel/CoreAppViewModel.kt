@@ -10,6 +10,7 @@ import com.scoredeck.core.model.AppLanguage
 import com.scoredeck.core.model.AppTab
 import com.scoredeck.core.model.CoreSettings
 import com.scoredeck.core.model.PlayerGroup
+import com.scoredeck.core.model.PlayerOrder
 import com.scoredeck.core.model.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -80,6 +81,14 @@ class CoreAppViewModel(application: Application) : AndroidViewModel(application)
                 group = group
             )
         )
+    }
+
+    fun reorderGroupPlayers(groupId: String, orderedPlayerIds: List<String>) {
+        val currentGroup = _uiState.value.groups.firstOrNull { it.id == groupId } ?: return
+        val updated = PlayerOrder.applyToGroup(currentGroup, orderedPlayerIds)
+        if (updated != currentGroup) {
+            upsertGroup(updated)
+        }
     }
 
     fun deleteGroup(groupId: String) {

@@ -33,7 +33,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Casino
@@ -44,13 +43,13 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.WifiTethering
@@ -99,6 +98,7 @@ import com.scoredeck.core.sync.LocalSyncUiState
 import com.scoredeck.core.ui.components.MetaPillBadge
 import com.scoredeck.core.ui.components.OutlinedPillButton
 import com.scoredeck.core.ui.components.PlayerAvatarBadge
+import com.scoredeck.core.ui.components.PlayerOrderSheet
 import com.scoredeck.core.ui.components.PrimaryPillButton
 import com.scoredeck.core.ui.components.SelectablePillChip
 import com.scoredeck.core.ui.components.TonalPillButton
@@ -145,14 +145,16 @@ fun CommanderScreen(
     onOpenLiveStats: (() -> Unit)?,
     onOpenLocalSync: () -> Unit,
     onGoToGroups: () -> Unit,
-    onSwitchGame: (() -> Unit)?
+    onSwitchGame: (() -> Unit)?,
+    onUpdateGroupOrder: (String, List<String>) -> Unit = { _, _ -> }
 ) {
     if (match == null) {
         CommanderSetup(
             groups = groups,
             onStartMatch = onStartMatch,
             onGoToGroups = onGoToGroups,
-            onSwitchGame = onSwitchGame
+            onSwitchGame = onSwitchGame,
+            onUpdateGroupOrder = onUpdateGroupOrder
         )
         return
     }
@@ -356,7 +358,8 @@ private fun CommanderSetup(
     groups: List<PlayerGroup>,
     onStartMatch: (PlayerGroup, Int, List<String>, CommanderTableLayout, Boolean) -> Unit,
     onGoToGroups: () -> Unit,
-    onSwitchGame: (() -> Unit)?
+    onSwitchGame: (() -> Unit)?,
+    onUpdateGroupOrder: (String, List<String>) -> Unit
 ) {
     var selectedGroupId by remember(groups) { mutableStateOf(groups.firstOrNull()?.id) }
     val selectedGroup = groups.firstOrNull { it.id == selectedGroupId } ?: groups.firstOrNull()
@@ -367,6 +370,7 @@ private fun CommanderSetup(
         mutableStateOf(selectedGroup?.players?.map { it.id }.orEmpty())
     }
     var pendingSwapId by remember(selectedGroup?.id) { mutableStateOf<String?>(null) }
+    var showOrderSheet by remember(selectedGroup?.id) { mutableStateOf(false) }
 
     val orderedPlayers = remember(selectedGroup, seatOrderIds) {
         val players = selectedGroup?.players.orEmpty()
@@ -551,7 +555,25 @@ private fun CommanderSetup(
                         ) {
                             Text(
                                 text = stringResource(R.string.commander_seating_title),
-                                style = MaterialTheme.typography.titleMediumEmphasized
+                                style = MaterialTheme.typography.titleMediumEmphasized,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedPillButton(
+                                text = stringResource(CoreR.string.player_order_reorder_button),
+                                onClick = {
+                                    pendingSwapId = null
+                                    showOrderSheet = true
+                                },
+                                icon = Icons.Rounded.SwapVert,
+                                height = 34.dp,
+                                horizontalPadding = 12.dp
                             )
                             OutlinedPillButton(
                                 text = stringResource(R.string.commander_shuffle_seats),
@@ -571,25 +593,27 @@ private fun CommanderSetup(
                         )
 
                         if (orderedPlayers.size == 4) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
                                     text = stringResource(R.string.commander_layout_label),
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                                SelectablePillChip(
-                                    label = stringResource(R.string.commander_layout_side),
-                                    selected = tableLayout == CommanderTableLayout.SIDE_BY_SIDE,
-                                    onClick = { tableLayout = CommanderTableLayout.SIDE_BY_SIDE }
-                                )
-                                SelectablePillChip(
-                                    label = stringResource(R.string.commander_layout_face),
-                                    selected = tableLayout == CommanderTableLayout.FACE_TO_FACE,
-                                    onClick = { tableLayout = CommanderTableLayout.FACE_TO_FACE }
-                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    SelectablePillChip(
+                                        label = stringResource(R.string.commander_layout_side),
+                                        selected = tableLayout == CommanderTableLayout.SIDE_BY_SIDE,
+                                        onClick = { tableLayout = CommanderTableLayout.SIDE_BY_SIDE }
+                                    )
+                                    SelectablePillChip(
+                                        label = stringResource(R.string.commander_layout_face),
+                                        selected = tableLayout == CommanderTableLayout.FACE_TO_FACE,
+                                        onClick = { tableLayout = CommanderTableLayout.FACE_TO_FACE }
+                                    )
+                                }
                             }
                         }
 
@@ -638,6 +662,19 @@ private fun CommanderSetup(
                 )
             }
         }
+    }
+
+    if (showOrderSheet && selectedGroup != null) {
+        PlayerOrderSheet(
+            groupName = selectedGroup.name,
+            players = orderedPlayers,
+            onSaveOrder = { orderedIds ->
+                seatOrderIds = orderedIds
+                onUpdateGroupOrder(selectedGroup.id, orderedIds)
+                showOrderSheet = false
+            },
+            onDismiss = { showOrderSheet = false }
+        )
     }
 }
 
@@ -1033,67 +1070,42 @@ private fun CommanderSeatPanel(
                     .fillMaxSize()
                     .alpha(if (seat.isEliminated) 0.72f else 1f)
             ) {
-                val compactHeight = maxHeight < 175.dp || dense
+                val compactHeight = maxHeight < 190.dp || dense
+                val squeezeControls = compactHeight || maxWidth < 230.dp
                 val lifeFontSize = when {
-                    maxHeight < 145.dp -> 42.sp
-                    compactHeight -> 50.sp
-                    maxWidth < 210.dp -> 56.sp
-                    else -> 68.sp
-                }
-
-                // Background left/right tap zones for effortless -1 and +1 life taps
-                Row(modifier = Modifier.fillMaxSize()) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clickable(
-                                enabled = canEdit,
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) { applyDelta(-1) }
-                    )
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clickable(
-                                enabled = canEdit,
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) { applyDelta(1) }
-                    )
+                    maxHeight < 160.dp -> 36.sp
+                    squeezeControls -> 46.sp
+                    maxWidth < 240.dp -> 54.sp
+                    else -> 64.sp
                 }
 
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(
-                            horizontal = if (compactHeight) 10.dp else 14.dp,
-                            vertical = if (compactHeight) 6.dp else 10.dp
+                            horizontal = if (compactHeight) 8.dp else 12.dp,
+                            vertical = if (compactHeight) 6.dp else 8.dp
                         ),
                     verticalArrangement = Arrangement.SpaceBetween,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Top player selector bar (tap to open per-player sheet)
-                    Row(
+                    Surface(
+                        onClick = onOpenPlayerSheet,
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                        shape = CircleShape,
+                        color = baseSurface.copy(alpha = 0.76f),
+                        border = BorderStroke(1.dp, playerAccent.copy(alpha = 0.55f))
                     ) {
-                        Surface(
-                            onClick = onOpenPlayerSheet,
-                            shape = CircleShape,
-                            color = baseSurface.copy(alpha = 0.76f),
-                            border = BorderStroke(1.dp, playerAccent.copy(alpha = 0.55f))
-                        ) {
                             Row(
-                                modifier = Modifier.padding(
-                                    horizontal = if (compactHeight) 8.dp else 10.dp,
-                                    vertical = if (compactHeight) 3.dp else 4.dp
-                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        horizontal = if (compactHeight) 8.dp else 10.dp,
+                                        vertical = if (compactHeight) 3.dp else 4.dp
+                                    ),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)
                             ) {
                                 PlayerAvatarBadge(
                                     name = seat.name,
@@ -1109,8 +1121,10 @@ private fun CommanderSeatPanel(
                                     },
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
+                                    softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false)
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.weight(1f)
                                 )
                                 if (match.firstPlayerId == seat.id) {
                                     SeatMiniBadge(
@@ -1134,50 +1148,43 @@ private fun CommanderSeatPanel(
                                         modifier = Modifier.size(14.dp)
                                     )
                                 }
+                                if (seat.isEliminated) {
+                                    SeatMiniBadge(
+                                        text = stringResource(R.string.commander_ko),
+                                        color = CommanderCrimson
+                                    )
+                                }
                             }
-                        }
                     }
 
-                    // Middle life row: [-5] [-]  LIFE  [+] [+5]
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                    // Life stays put: the delta occupies a fixed slot above the digits.
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            if (canEdit) {
-                                QuickStepPill(
-                                    text = "-5",
-                                    compact = compactHeight,
-                                    onClick = { applyDelta(-5) }
-                                )
-                            }
-                            Icon(
-                                imageVector = Icons.Rounded.Remove,
-                                contentDescription = "-1",
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (canEdit) 0.6f else 0.2f),
-                                modifier = Modifier.size(if (compactHeight) 18.dp else 22.dp)
-                            )
-                        }
-
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            AnimatedVisibility(
-                                visible = pendingDelta != 0,
-                                enter = fadeIn(),
-                                exit = fadeOut()
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .height(18.dp)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = if (pendingDelta > 0) "+$pendingDelta" else "$pendingDelta",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (pendingDelta > 0) CommanderEmerald else CommanderCrimson
-                                )
+                                AnimatedVisibility(
+                                    visible = pendingDelta != 0,
+                                    enter = fadeIn(),
+                                    exit = fadeOut()
+                                ) {
+                                    Text(
+                                        text = if (pendingDelta > 0) "+$pendingDelta" else "$pendingDelta",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        color = if (pendingDelta > 0) CommanderEmerald else CommanderCrimson
+                                    )
+                                }
                             }
                             Text(
                                 text = seat.life.toString(),
@@ -1191,101 +1198,47 @@ private fun CommanderSeatPanel(
                                     fontFeatureSettings = "tnum"
                                 )
                             )
-                            seat.eliminationReason?.let { reason ->
-                                val reasonLabel = when (reason) {
-                                    CommanderEliminationReason.LIFE -> stringResource(R.string.commander_ko_life)
-                                    CommanderEliminationReason.POISON -> stringResource(R.string.commander_ko_poison)
-                                    CommanderEliminationReason.COMMANDER_DAMAGE -> stringResource(R.string.commander_ko_cmdr)
-                                    CommanderEliminationReason.CONCEDED -> stringResource(R.string.commander_ko_conceded)
-                                }
-                                SeatMiniBadge(
-                                    text = "${stringResource(R.string.commander_ko)} · $reasonLabel",
-                                    color = CommanderCrimson
-                                )
-                            }
                         }
+                    }
 
+                    if (canEdit) {
                         Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(if (squeezeControls) 4.dp else 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Add,
-                                contentDescription = "+1",
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (canEdit) 0.6f else 0.2f),
-                                modifier = Modifier.size(if (compactHeight) 18.dp else 22.dp)
+                            QuickStepPill(
+                                text = "−5",
+                                compact = squeezeControls,
+                                onClick = { applyDelta(-5) },
+                                modifier = Modifier.weight(1f)
                             )
-                            if (canEdit) {
-                                QuickStepPill(
-                                    text = "+5",
-                                    compact = compactHeight,
-                                    onClick = { applyDelta(5) }
-                                )
-                            }
+                            QuickStepPill(
+                                text = "−1",
+                                compact = squeezeControls,
+                                onClick = { applyDelta(-1) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            QuickStepPill(
+                                text = "+1",
+                                compact = squeezeControls,
+                                onClick = { applyDelta(1) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            QuickStepPill(
+                                text = "+5",
+                                compact = squeezeControls,
+                                onClick = { applyDelta(5) },
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                     }
 
-                    // Bottom secondary counter strip (tap to open per-player sheet)
-                    val maxCmdr = seat.maxCommanderDamageTaken
-                    val hasAnySecondary = maxCmdr > 0 || seat.poison > 0 || seat.commanderCasts > 0
-                    Surface(
-                        onClick = onOpenPlayerSheet,
-                        shape = CircleShape,
-                        color = baseSurface.copy(alpha = 0.72f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(
-                                horizontal = if (compactHeight) 8.dp else 10.dp,
-                                vertical = if (compactHeight) 3.dp else 4.dp
-                            ),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            if (!hasAnySecondary) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Tune,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(13.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = stringResource(R.string.commander_counters_button),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            } else {
-                                if (maxCmdr > 0) {
-                                    SeatMiniBadge(
-                                        text = "⚔ $maxCmdr/${CommanderRules.LETHAL_COMMANDER_DAMAGE}",
-                                        color = if (maxCmdr >= CommanderRules.LETHAL_COMMANDER_DAMAGE) {
-                                            CommanderCrimson
-                                        } else {
-                                            CommanderGold
-                                        }
-                                    )
-                                }
-                                if (seat.poison > 0) {
-                                    SeatMiniBadge(
-                                        text = "☠ ${seat.poison}/${CommanderRules.LETHAL_POISON_COUNTERS}",
-                                        color = if (seat.poison >= CommanderRules.LETHAL_POISON_COUNTERS) {
-                                            CommanderCrimson
-                                        } else {
-                                            CommanderPoison
-                                        }
-                                    )
-                                }
-                                if (seat.commanderCasts > 0) {
-                                    SeatMiniBadge(
-                                        text = stringResource(R.string.commander_tax_short, seat.commanderTaxMana),
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    CommanderCountersChip(
+                        seat = seat,
+                        compact = compactHeight,
+                        onClick = onOpenPlayerSheet
+                    )
                 }
             }
         }
@@ -1296,24 +1249,93 @@ private fun CommanderSeatPanel(
 private fun QuickStepPill(
     text: String,
     compact: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val negative = text.startsWith("-") || text.startsWith("−")
+    val accent = if (negative) CommanderCrimson else CommanderEmerald
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(if (compact) 40.dp else 46.dp),
+        shape = CircleShape,
+        color = accent.copy(alpha = 0.16f).compositeOver(MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+            Text(
+                text = text,
+                style = if (compact) {
+                    MaterialTheme.typography.labelLarge
+                } else {
+                    MaterialTheme.typography.titleSmall
+                },
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+    }
+}
+
+@Composable
+private fun CommanderCountersChip(
+    seat: CommanderSeat,
+    compact: Boolean,
     onClick: () -> Unit
 ) {
+    val maxCmdr = seat.maxCommanderDamageTaken
+    val hasAnySecondary = maxCmdr > 0 || seat.poison > 0 || seat.commanderCasts > 0
     Surface(
         onClick = onClick,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(
-                horizontal = if (compact) 7.dp else 9.dp,
-                vertical = if (compact) 4.dp else 6.dp
-            )
-        )
+        Row(
+            modifier = Modifier
+                .height(if (compact) 28.dp else 32.dp)
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = if (compact) 8.dp else 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            if (!hasAnySecondary) {
+                Icon(
+                    imageVector = Icons.Rounded.Tune,
+                    contentDescription = stringResource(R.string.commander_counters_button),
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                if (maxCmdr > 0) {
+                    SeatMiniBadge(
+                        text = "⚔$maxCmdr",
+                        color = if (maxCmdr >= CommanderRules.LETHAL_COMMANDER_DAMAGE) {
+                            CommanderCrimson
+                        } else {
+                            CommanderGold
+                        }
+                    )
+                }
+                if (seat.poison > 0) {
+                    SeatMiniBadge(
+                        text = "☠${seat.poison}",
+                        color = if (seat.poison >= CommanderRules.LETHAL_POISON_COUNTERS) {
+                            CommanderCrimson
+                        } else {
+                            CommanderPoison
+                        }
+                    )
+                }
+                if (seat.commanderCasts > 0) {
+                    SeatMiniBadge(
+                        text = "+${seat.commanderTaxMana}",
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -1581,19 +1603,14 @@ private fun PlayerCommanderSheetContent(
                     colorHex = selectedSeat.colorHex,
                     size = 34.dp
                 )
-                Column {
-                    Text(
-                        text = selectedSeat.name,
-                        style = MaterialTheme.typography.titleLargeEmphasized,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = stringResource(R.string.commander_select_player),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = selectedSeat.name,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
             }
             IconButton(onClick = onClose) {
                 Icon(
@@ -1682,17 +1699,22 @@ private fun PlayerCommanderSheetContent(
                     Text(
                         text = stringResource(R.string.commander_damage_section),
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            text = stringResource(R.string.commander_link_cmdr_life),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
+                            text = stringResource(R.string.commander_link_life_short),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         Switch(
                             checked = match.linkCommanderDamageToLife,
@@ -1711,72 +1733,66 @@ private fun PlayerCommanderSheetContent(
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            PlayerAvatarBadge(
+                                name = attacker.name,
+                                colorHex = attacker.colorHex,
+                                size = 26.dp
+                            )
+                            Text(
+                                text = attacker.name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
-                            ) {
-                                PlayerAvatarBadge(
-                                    name = attacker.name,
-                                    colorHex = attacker.colorHex,
-                                    size = 26.dp
+                            )
+                            if (lethal) {
+                                SeatMiniBadge(
+                                    text = stringResource(R.string.commander_lethal),
+                                    color = CommanderCrimson
                                 )
-                                Text(
-                                    text = stringResource(R.string.commander_damage_from, attacker.name),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                if (lethal) {
-                                    SeatMiniBadge(
-                                        text = stringResource(R.string.commander_lethal),
-                                        color = CommanderCrimson
-                                    )
-                                }
                             }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                SheetDeltaChip("-5", enabled = canEdit && damage > 0) {
-                                    onAdjustCommanderDamage(selectedSeat.id, attacker.id, -5)
-                                }
-                                SheetDeltaChip("-1", enabled = canEdit && damage > 0) {
-                                    onAdjustCommanderDamage(selectedSeat.id, attacker.id, -1)
-                                }
-                                Text(
-                                    text = stringResource(
-                                        R.string.commander_damage_progress,
-                                        damage,
-                                        CommanderRules.LETHAL_COMMANDER_DAMAGE
-                                    ),
-                                    style = MaterialTheme.typography.labelLarge.copy(
-                                        fontFeatureSettings = "tnum"
-                                    ),
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (lethal) CommanderCrimson else MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(horizontal = 4.dp)
-                                )
-                                SheetDeltaChip("+1", enabled = canEdit) {
-                                    onAdjustCommanderDamage(selectedSeat.id, attacker.id, 1)
-                                }
-                                SheetDeltaChip("+5", enabled = canEdit) {
-                                    onAdjustCommanderDamage(selectedSeat.id, attacker.id, 5)
-                                }
+                            Text(
+                                text = damage.toString(),
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontFeatureSettings = "tnum"
+                                ),
+                                fontWeight = FontWeight.Bold,
+                                color = if (lethal) CommanderCrimson else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            SheetDeltaChip("-5", enabled = canEdit && damage > 0) {
+                                onAdjustCommanderDamage(selectedSeat.id, attacker.id, -5)
+                            }
+                            SheetDeltaChip("-1", enabled = canEdit && damage > 0) {
+                                onAdjustCommanderDamage(selectedSeat.id, attacker.id, -1)
+                            }
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(5.dp)
+                                    .clip(CircleShape),
+                                color = if (lethal) CommanderCrimson else Color(attacker.colorHex),
+                                trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                            )
+                            SheetDeltaChip("+1", enabled = canEdit) {
+                                onAdjustCommanderDamage(selectedSeat.id, attacker.id, 1)
+                            }
+                            SheetDeltaChip("+5", enabled = canEdit) {
+                                onAdjustCommanderDamage(selectedSeat.id, attacker.id, 5)
                             }
                         }
-                        LinearProgressIndicator(
-                            progress = { progress },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(5.dp)
-                                .clip(CircleShape),
-                            color = if (lethal) CommanderCrimson else Color(attacker.colorHex),
-                            trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                        )
                     }
                 }
             }
@@ -2014,7 +2030,10 @@ private fun CommanderHubSheetContent(
                         stringResource(R.string.commander_survivors_badge, match.standingPlayers().size, match.players.size)
                     }",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             IconButton(onClick = onClose) {
@@ -2055,25 +2074,27 @@ private fun CommanderHubSheetContent(
 
         // 4-player seating orientation switch
         if (canEdit && match.players.size == 4) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(R.string.commander_layout_label),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
-                SelectablePillChip(
-                    label = stringResource(R.string.commander_layout_side),
-                    selected = match.tableLayout == CommanderTableLayout.SIDE_BY_SIDE,
-                    onClick = { onSetTableLayout(CommanderTableLayout.SIDE_BY_SIDE) }
-                )
-                SelectablePillChip(
-                    label = stringResource(R.string.commander_layout_face),
-                    selected = match.tableLayout == CommanderTableLayout.FACE_TO_FACE,
-                    onClick = { onSetTableLayout(CommanderTableLayout.FACE_TO_FACE) }
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SelectablePillChip(
+                        label = stringResource(R.string.commander_layout_side),
+                        selected = match.tableLayout == CommanderTableLayout.SIDE_BY_SIDE,
+                        onClick = { onSetTableLayout(CommanderTableLayout.SIDE_BY_SIDE) }
+                    )
+                    SelectablePillChip(
+                        label = stringResource(R.string.commander_layout_face),
+                        selected = match.tableLayout == CommanderTableLayout.FACE_TO_FACE,
+                        onClick = { onSetTableLayout(CommanderTableLayout.FACE_TO_FACE) }
+                    )
+                }
             }
         }
 

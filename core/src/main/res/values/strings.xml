@@ -24,6 +24,7 @@
     <string name="game_target_none">Unlimited</string>
     <string name="game_start_button">Start Game</string>
     <string name="game_round_label">Round %1$d</string>
+    <string name="game_turn_label">Turn %1$d</string>
     <string name="game_target_badge">Goal: %1$d</string>
     <string name="game_player_range_badge">%1$d–%2$d players</string>
     <string name="game_lowest_wins">Lowest Wins</string>
@@ -140,6 +141,19 @@
     <string name="sync_banner_collab">Synced with %1$s • Collaborative</string>
     <string name="sync_banner_view_only">Synced with %1$s • View-Only</string>
     <string name="sync_banner_manage">Manage</string>
+
+    <!-- Shared Player Order Menu -->
+    <string name="player_order_title">Player Order</string>
+    <string name="player_order_reorder_button">Reorder</string>
+    <string name="player_order_sheet_title">Player Order</string>
+    <string name="player_order_sheet_subtitle">Drag or use arrows to set the order. Saved to %1$s.</string>
+    <string name="player_order_shuffle">Shuffle</string>
+    <string name="player_order_reset">Reset</string>
+    <string name="player_order_save">Save Order</string>
+    <string name="player_order_move_up">Move %1$s up</string>
+    <string name="player_order_move_down">Move %1$s down</string>
+    <string name="player_order_drag_handle">Drag %1$s</string>
+    <string name="player_order_first_badge">1st</string>
 
     <!-- Common Actions -->
     <string name="action_cancel">Cancel</string>

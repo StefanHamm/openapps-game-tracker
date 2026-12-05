@@ -150,7 +150,8 @@ class SyncedAppChromeTest {
             onGoToGroups: () -> Unit,
             onSwitchGame: (() -> Unit)?,
             onCompleteMatch: (CompletedMatchRecord) -> Unit,
-            onOpenLiveStats: (() -> Unit)?
+            onOpenLiveStats: (() -> Unit)?,
+            onUpdateGroupOrder: (String, List<String>) -> Unit
         ) = Unit
     }
 }

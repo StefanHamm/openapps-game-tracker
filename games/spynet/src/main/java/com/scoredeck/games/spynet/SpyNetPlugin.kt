@@ -41,7 +41,8 @@ object SpyNetPlugin : GameTrackerPlugin {
         onGoToGroups: () -> Unit,
         onSwitchGame: (() -> Unit)?,
         onCompleteMatch: (CompletedMatchRecord) -> Unit,
-        onOpenLiveStats: (() -> Unit)?
+        onOpenLiveStats: (() -> Unit)?,
+        onUpdateGroupOrder: (String, List<String>) -> Unit
     ) {
         val spynetController = controller as? SpyNetController ?: return
         val match by spynetController.match.collectAsStateWithLifecycle()

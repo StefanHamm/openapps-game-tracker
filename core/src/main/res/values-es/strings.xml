@@ -24,6 +24,7 @@
     <string name="game_target_none">Ilimitado</string>
     <string name="game_start_button">Iniciar partida</string>
     <string name="game_round_label">Ronda %1$d</string>
+    <string name="game_turn_label">Turno %1$d</string>
     <string name="game_target_badge">Meta: %1$d</string>
     <string name="game_player_range_badge">%1$d–%2$d jugadores</string>
     <string name="game_lowest_wins">Gana el menor</string>
@@ -138,6 +139,19 @@
     <string name="sync_banner_collab">Sincronizado con %1$s • Colaborativo</string>
     <string name="sync_banner_view_only">Sincronizado con %1$s • Solo lectura</string>
     <string name="sync_banner_manage">Gestionar</string>
+
+    <!-- Shared Player Order Menu -->
+    <string name="player_order_title">Orden</string>
+    <string name="player_order_reorder_button">Ordenar</string>
+    <string name="player_order_sheet_title">Orden de jugadores</string>
+    <string name="player_order_sheet_subtitle">Arrastra o usa las flechas para fijar el orden. Se guarda en %1$s.</string>
+    <string name="player_order_shuffle">Mezclar</string>
+    <string name="player_order_reset">Restablecer</string>
+    <string name="player_order_save">Guardar orden</string>
+    <string name="player_order_move_up">Subir a %1$s</string>
+    <string name="player_order_move_down">Bajar a %1$s</string>
+    <string name="player_order_drag_handle">Arrastrar a %1$s</string>
+    <string name="player_order_first_badge">1.º</string>
 
     <!-- Common Actions -->
     <string name="action_cancel">Cancelar</string>

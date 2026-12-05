@@ -71,6 +71,7 @@ import com.scoredeck.core.ui.components.LiveStatsChip
 import com.scoredeck.core.ui.components.MetaPillBadge
 import com.scoredeck.core.ui.components.OutlinedPillButton
 import com.scoredeck.core.ui.components.PlayerAvatarBadge
+import com.scoredeck.core.ui.components.PlayerOrderPreviewSection
 import com.scoredeck.core.ui.components.PrimaryPillButton
 import com.scoredeck.core.ui.components.SelectablePillChip
 import com.scoredeck.core.ui.components.TonalPillButton
@@ -91,14 +92,16 @@ fun KniffelScreen(
     onOpenLiveStats: (() -> Unit)? = null,
     onOpenLocalSync: () -> Unit,
     onGoToGroups: () -> Unit,
-    onSwitchGame: (() -> Unit)? = null
+    onSwitchGame: (() -> Unit)? = null,
+    onUpdateGroupOrder: (String, List<String>) -> Unit = { _, _ -> }
 ) {
     if (match == null) {
         KniffelLauncherView(
             groups = groups,
             onStartMatch = onStartMatch,
             onGoToGroups = onGoToGroups,
-            onSwitchGame = onSwitchGame
+            onSwitchGame = onSwitchGame,
+            onUpdateGroupOrder = onUpdateGroupOrder
         )
     } else {
         KniffelLiveView(
@@ -123,7 +126,8 @@ private fun KniffelLauncherView(
     groups: List<PlayerGroup>,
     onStartMatch: (PlayerGroup) -> Unit,
     onGoToGroups: () -> Unit,
-    onSwitchGame: (() -> Unit)?
+    onSwitchGame: (() -> Unit)?,
+    onUpdateGroupOrder: (String, List<String>) -> Unit
 ) {
     var selectedGroupId by remember(groups) { mutableStateOf(groups.firstOrNull()?.id) }
     var guideExpanded by remember { mutableStateOf(false) }
@@ -211,41 +215,13 @@ private fun KniffelLauncherView(
                         }
 
                         selectedGroup?.let { grp ->
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                grp.players.forEach { player ->
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(
-                                                start = 4.dp,
-                                                end = 10.dp,
-                                                top = 3.dp,
-                                                bottom = 3.dp
-                                            ),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            PlayerAvatarBadge(
-                                                name = player.name,
-                                                colorHex = player.colorHex,
-                                                size = 20.dp
-                                            )
-                                            Text(
-                                                text = player.name,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
+                            PlayerOrderPreviewSection(
+                                group = grp,
+                                onSaveOrder = { orderedIds -> onUpdateGroupOrder(grp.id, orderedIds) },
+                                roleLabelForIndex = { index, _ ->
+                                    if (index == 0) stringResource(CoreR.string.player_order_first_badge) else null
                                 }
-                            }
+                            )
                             Text(
                                 text = stringResource(R.string.kniffel_order_hint),
                                 style = MaterialTheme.typography.bodySmall,

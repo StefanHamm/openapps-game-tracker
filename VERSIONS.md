@@ -10,26 +10,26 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| `:apps:commander` | App | `0.1.1` | 2 | `commander/v0.1.1` |
-| `:apps:flipseven` | App | `0.1.6` | 7 | `flipseven/v0.1.6` |
-| `:apps:hub` | App | `0.4.0` | 10 | `hub/v0.4.0` |
-| `:apps:kniffel` | App | `0.1.0` | 1 | `kniffel/v0.1.0` |
-| `:apps:scrabble` | App | `0.1.5` | 6 | `scrabble/v0.1.5` |
-| `:apps:spynet` | App | `0.1.5` | 6 | `spynet/v0.1.5` |
-| `:apps:sushigo` | App | `0.1.5` | 6 | `sushigo/v0.1.5` |
-| `:apps:template` | App | `0.1.6` | 7 | `template/v0.1.6` |
-| `:apps:wizard` | App | `0.1.6` | 7 | `wizard/v0.1.6` |
-| `:games:commander` | Tracker | `0.1.0` | — | `games/commander/v0.1.0` |
-| `:games:flipseven` | Tracker | `0.1.4` | — | `games/flipseven/v0.1.4` |
-| `:games:kniffel` | Tracker | `0.1.0` | — | `games/kniffel/v0.1.0` |
-| `:games:scrabble` | Tracker | `0.1.3` | — | `games/scrabble/v0.1.3` |
-| `:games:spynet` | Tracker | `0.2.2` | — | `games/spynet/v0.2.2` |
-| `:games:sushigo` | Tracker | `0.1.3` | — | `games/sushigo/v0.1.3` |
-| `:games:wizard` | Tracker | `0.2.2` | — | `games/wizard/v0.2.2` |
+| `:apps:commander` | App | `0.1.2` | 3 | `commander/v0.1.2` |
+| `:apps:flipseven` | App | `0.1.7` | 8 | `flipseven/v0.1.7` |
+| `:apps:hub` | App | `0.4.1` | 11 | `hub/v0.4.1` |
+| `:apps:kniffel` | App | `0.1.1` | 2 | `kniffel/v0.1.1` |
+| `:apps:scrabble` | App | `0.1.6` | 7 | `scrabble/v0.1.6` |
+| `:apps:spynet` | App | `0.1.6` | 7 | `spynet/v0.1.6` |
+| `:apps:sushigo` | App | `0.1.6` | 7 | `sushigo/v0.1.6` |
+| `:apps:template` | App | `0.1.7` | 8 | `template/v0.1.7` |
+| `:apps:wizard` | App | `0.1.7` | 8 | `wizard/v0.1.7` |
+| `:games:commander` | Tracker | `0.2.0` | — | `games/commander/v0.2.0` |
+| `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
+| `:games:kniffel` | Tracker | `0.2.0` | — | `games/kniffel/v0.2.0` |
+| `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
+| `:games:spynet` | Tracker | `0.2.3` | — | `games/spynet/v0.2.3` |
+| `:games:sushigo` | Tracker | `0.1.4` | — | `games/sushigo/v0.1.4` |
+| `:games:wizard` | Tracker | `0.3.0` | — | `games/wizard/v0.3.0` |
 | `:cast` | Platform | `0.1.3` | — | `cast/v0.1.3` |
-| `:core` | Platform | `0.1.4` | — | `core/v0.1.4` |
+| `:core` | Platform | `0.2.0` | — | `core/v0.2.0` |
 | `:stats` | Platform | `0.1.2` | — | `stats/v0.1.2` |
-| `:sync` | Platform | `0.1.3` | — | `sync/v0.1.3` |
+| `:sync` | Platform | `0.1.4` | — | `sync/v0.1.4` |
 <!-- VERSIONS_TABLE_END -->
 
 ## Managing Versions
@@ -105,6 +105,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-05** — `v0.4.1` (code `11`): Rearrange player order on game start for Wizard, Scrabble, Kniffel, and Commander, saving the new order to the group
 - **2026-12-05** — `v0.4.0` (code `10`): Add Kniffel 5-dice score pad with 13 categories, upper bonus tracking, extra Kniffels, TV scoreboard, and local sync
 - **2026-12-05** — `v0.3.2` (code `9`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.3.1` (code `8`): Wizard: show all bid numbers directly during bidding and use ± stepper with grid dropdown for tricks in every round
@@ -117,6 +118,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck All-in-One Hub app release with Game Picker, Flip 7 tracker, and local multiplayer sync.
 
 ### `:apps:flipseven`
+- **2026-12-05** — `v0.1.7` (code `8`): Update shared ScoreDeck core and sync modules
 - **2026-12-05** — `v0.1.6` (code `7`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.5` (code `6`): Rework Flip 7 TV scoreboard into a responsive multi-column grid that fits all players
 - **2026-12-05** — `v0.1.4` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
@@ -126,6 +128,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
 
 ### `:apps:wizard`
+- **2026-12-05** — `v0.1.7` (code `8`): Rearrange player order on game start and save the new order to the group
 - **2026-12-05** — `v0.1.6` (code `7`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.5` (code `6`): Show all bid numbers directly during bidding and use ± stepper with grid dropdown for tricks in every round
 - **2026-12-05** — `v0.1.4` (code `5`): Rework Wizard TV scoreboard with proportional columns and automatic earlier-round folding
@@ -135,6 +138,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Wizard Score app release built on `:core`, `:sync`, and `:games:wizard`.
 
 ### `:apps:scrabble`
+- **2026-12-05** — `v0.1.6` (code `7`): Rearrange player order on game start and save the new order to the group
 - **2026-12-05** — `v0.1.5` (code `6`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.4` (code `5`): Rework Scrabble TV scoreboard into a split standings and bounded recent-plays layout
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
@@ -143,6 +147,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Scrabble Score app release built on `:core`, `:sync`, and `:games:scrabble`.
 
 ### `:apps:template`
+- **2026-12-05** — `v0.1.7` (code `8`): Update shared ScoreDeck core module
 - **2026-12-05** — `v0.1.6` (code `7`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.5` (code `6`): Rework Template TV scoreboard with proportional columns and automatic earlier-round folding
 - **2026-12-05** — `v0.1.4` (code `5`): Improve TV casting sync reliability and prevent brief black flickers
@@ -152,6 +157,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck starter template app release.
 
 ### `:games:flipseven`
+- **2026-12-05** — `v0.1.5`: Align GameContent signature with shared plugin contract
 - **2026-12-05** — `v0.1.4`: Rework Flip 7 TV scoreboard into responsive ranked multi-column grid
 - **2026-12-05** — `v0.1.3`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.1.2`: Use the Flip 7 icon artwork without the launcher background
@@ -159,6 +165,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0`: Initial Flip 7 reusable game tracker (`Flip7Plugin`, card scoring rules, and sync codec).
 
 ### `:games:wizard`
+- **2026-12-05** — `v0.3.0`: Add player-order rearrangement menu on game start that overwrites group order
 - **2026-12-05** — `v0.2.2`: Show full number grid for bidding and stepper with dropdown for tricks in all rounds
 - **2026-12-05** — `v0.2.1`: Rework Wizard TV scoreboard with proportional columns and folded earlier-rounds windowing
 - **2026-12-05** — `v0.2.0`: Add Wizard Extended (Bomb & Cloud), Wizard Extreme (seals & Black Magician), custom max rounds, and hide repeated game name on setup and live cards
@@ -166,12 +173,14 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0`: Initial Wizard reusable game tracker (`WizardPlugin`, trick-taking bidding/scoring rules, TV scoreboard, and sync codec).
 
 ### `:games:scrabble`
+- **2026-12-05** — `v0.2.0`: Add player-order rearrangement menu on game start that overwrites group order
 - **2026-12-05** — `v0.1.3`: Rework Scrabble TV scoreboard into adaptive split layout with bounded recent plays
 - **2026-12-05** — `v0.1.2`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.1.1`: Use the Scrabble icon artwork without the launcher background
 - **2026-12-04** — `v0.1.0`: Initial Scrabble reusable game tracker (`ScrabblePlugin`, EN/DE/ES/FR tile sets, interactive Word Calculator, official end-game rack tally, TV scoreboard, and sync codec).
 
 ### `:core`
+- **2026-12-05** — `v0.2.0`: Add shared player-order rearrangement menu and group order persistence
 - **2026-12-05** — `v0.1.4`: Add responsive TV viewport layout planner and multi-column ranked TV scoreboard
 - **2026-12-05** — `v0.1.3`: Draw in-app launcher artwork at full size so it stays sharp
 - **2026-12-05** — `v0.1.2`: Show the scoreboard on Cast TVs
@@ -184,12 +193,14 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0`: Initial cross-app Score Stats module (match history persistence, score progression line charts, wins distribution chart, player profiles, and auto-computed + game-specific match highlights).
 
 ### `:sync`
+- **2026-12-05** — `v0.1.4`: Wire group player-order updates from SyncedScoreDeckActivity into game plugins
 - **2026-12-05** — `v0.1.3`: The live game button shows the group name
 - **2026-12-05** — `v0.1.2`: Show the selected game icon in the top bar without the launcher background
 - **2026-12-04** — `v0.1.1`: Upgrade LocalSyncSheet cards and typography to Material 3 Expressive
 - **2026-12-04** — `v0.1.0`: Initial Local Sync module (Google Nearby Connections Bluetooth/WLAN co-op protocol and UI sheet).
 
 ### `:games:spynet`
+- **2026-12-05** — `v0.2.3`: Align GameContent signature with shared plugin contract
 - **2026-12-05** — `v0.2.2`: Rework SpyNet TV scoreboard into responsive grid layout with clean team breakdowns
 - **2026-12-05** — `v0.2.1`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.2.0`: Score missions by stars, with team totals and a funding tiebreak
@@ -202,6 +213,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1` (code `2`): Score SpyNet by mission stars, team totals, and a funding tiebreak
 
 ### `:apps:sushigo`
+- **2026-12-05** — `v0.1.6` (code `7`): Update shared ScoreDeck core and sync modules
 - **2026-12-05** — `v0.1.5` (code `6`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
 - **2026-12-05** — `v0.1.4` (code `5`): Rework Sushi Go TV scoreboard with proportional columns and a pinned Pudding summary row
 - **2026-12-05** — `v0.1.3` (code `4`): Improve TV casting sync reliability and prevent brief black flickers
@@ -209,6 +221,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Sushi Go icon without the dark launcher background
 
 ### `:games:sushigo`
+- **2026-12-05** — `v0.1.4`: Align GameContent signature with shared plugin contract
 - **2026-12-05** — `v0.1.3`: Rework Sushi Go TV scoreboard with proportional columns and pinned Pudding footer
 - **2026-12-05** — `v0.1.2`: Hide the repeated game name on setup and the live score card
 - **2026-12-05** — `v0.1.1`: Use the Sushi Go icon artwork without the launcher background
@@ -219,4 +232,14 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1`: Fix TV cast sync drops and brief black flickers
 
 ### `:apps:commander`
+- **2026-12-05** — `v0.1.2` (code `3`): Rearrange player order from the shared menu and save seating order to the group on game start
 - **2026-12-05** — `v0.1.1` (code `2`): Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker
+
+### `:games:kniffel`
+- **2026-12-05** — `v0.2.0`: Add player-order rearrangement menu on game start that overwrites group order
+
+### `:games:commander`
+- **2026-12-05** — `v0.2.0`: Add shared player-order menu and overwrite group order with seating on game start
+
+### `:apps:kniffel`
+- **2026-12-05** — `v0.1.1` (code `2`): Rearrange player order on game start and save the new order to the group

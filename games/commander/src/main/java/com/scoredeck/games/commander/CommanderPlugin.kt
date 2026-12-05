@@ -30,6 +30,7 @@ object CommanderPlugin : GameTrackerPlugin {
         minPlayers = CommanderController.MIN_PLAYERS,
         maxPlayers = CommanderController.MAX_PLAYERS,
         lowestScoreWins = false,
+        playerOrderMatters = true,
         iconDrawableRes = R.drawable.ic_commander_icon
     )
 
@@ -45,7 +46,8 @@ object CommanderPlugin : GameTrackerPlugin {
         onGoToGroups: () -> Unit,
         onSwitchGame: (() -> Unit)?,
         onCompleteMatch: (CompletedMatchRecord) -> Unit,
-        onOpenLiveStats: (() -> Unit)?
+        onOpenLiveStats: (() -> Unit)?,
+        onUpdateGroupOrder: (String, List<String>) -> Unit
     ) {
         val commanderController = controller as? CommanderController ?: return
         val match by commanderController.match.collectAsStateWithLifecycle()
@@ -67,6 +69,7 @@ object CommanderPlugin : GameTrackerPlugin {
             groups = groups,
             syncState = syncState,
             onStartMatch = { group, startingLife, seatOrderIds, layout, linkCommanderLife ->
+                onUpdateGroupOrder(group.id, seatOrderIds)
                 commanderController.startMatch(
                     group = group,
                     startingLife = startingLife,
@@ -194,7 +197,8 @@ object CommanderPlugin : GameTrackerPlugin {
             onOpenLiveStats = onOpenLiveStats,
             onOpenLocalSync = onOpenLocalSync,
             onGoToGroups = onGoToGroups,
-            onSwitchGame = onSwitchGame
+            onSwitchGame = onSwitchGame,
+            onUpdateGroupOrder = onUpdateGroupOrder
         )
     }
 

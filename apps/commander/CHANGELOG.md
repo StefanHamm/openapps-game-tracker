@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:commander`. Updated by `bumpVersion`.
 
+## [0.1.2] - 2026-12-05
+
+- Rearrange player order from the shared menu and save seating order to the group on game start
+
 ## [0.1.1] - 2026-12-05
 
 - Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker

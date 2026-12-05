@@ -36,6 +36,11 @@ data class GameDescriptor(
     val maxPlayers: Int? = null,
     val lowestScoreWins: Boolean = false,
     /**
+     * True when seating, dealer rotation, or turn order depends on the order of players in a group.
+     * Order-sensitive games surface the shared player-order rearrangement menu on game start.
+     */
+    val playerOrderMatters: Boolean = false,
+    /**
      * In-app mark, artwork only. Lives in the game module as `ic_<game>_icon`
      * so the hub and the solo app show the same picture.
      */
@@ -116,7 +121,8 @@ interface GameTrackerPlugin {
         onGoToGroups: () -> Unit,
         onSwitchGame: (() -> Unit)?,
         onCompleteMatch: (CompletedMatchRecord) -> Unit,
-        onOpenLiveStats: (() -> Unit)?
+        onOpenLiveStats: (() -> Unit)?,
+        onUpdateGroupOrder: (groupId: String, orderedPlayerIds: List<String>) -> Unit = { _, _ -> }
     )
 
     /**

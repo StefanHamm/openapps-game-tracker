@@ -540,7 +540,8 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
                 controller.buildLiveMatchSnapshot()?.let { live ->
                     statsViewModel.inspectMatch(live)
                 }
-            }
+            },
+            onUpdateGroupOrder = coreViewModel::reorderGroupPlayers
         )
     }
 

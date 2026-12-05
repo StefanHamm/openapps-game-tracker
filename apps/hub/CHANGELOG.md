@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.4.1] - 2026-12-05
+
+- Rearrange player order on game start for Wizard, Scrabble, Kniffel, and Commander, saving the new order to the group
+
 ## [0.4.0] - 2026-12-05
 
 - Add Kniffel 5-dice score pad with 13 categories, upper bonus tracking, extra Kniffels, TV scoreboard, and local sync

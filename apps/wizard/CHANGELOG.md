@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:wizard`. Updated by `bumpVersion`.
 
+## [0.1.7] - 2026-12-05
+
+- Rearrange player order on game start and save the new order to the group
+
 ## [0.1.6] - 2026-12-05
 
 - Batch rapid Google Cast scoreboard updates to reduce Default Media Receiver reload flicker

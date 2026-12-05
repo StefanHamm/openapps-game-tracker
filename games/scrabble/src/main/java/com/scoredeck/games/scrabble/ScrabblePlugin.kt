@@ -29,6 +29,7 @@ object ScrabblePlugin : GameTrackerPlugin {
         minPlayers = ScrabbleController.MIN_PLAYERS,
         maxPlayers = ScrabbleController.MAX_PLAYERS,
         lowestScoreWins = false,
+        playerOrderMatters = true,
         iconDrawableRes = R.drawable.ic_scrabble_icon
     )
 
@@ -44,7 +45,8 @@ object ScrabblePlugin : GameTrackerPlugin {
         onGoToGroups: () -> Unit,
         onSwitchGame: (() -> Unit)?,
         onCompleteMatch: (CompletedMatchRecord) -> Unit,
-        onOpenLiveStats: (() -> Unit)?
+        onOpenLiveStats: (() -> Unit)?,
+        onUpdateGroupOrder: (String, List<String>) -> Unit
     ) {
         val scrabbleController = controller as? ScrabbleController ?: return
         val match by scrabbleController.match.collectAsStateWithLifecycle()
@@ -153,7 +155,8 @@ object ScrabblePlugin : GameTrackerPlugin {
             onOpenLiveStats = onOpenLiveStats,
             onOpenLocalSync = onOpenLocalSync,
             onGoToGroups = onGoToGroups,
-            onSwitchGame = onSwitchGame
+            onSwitchGame = onSwitchGame,
+            onUpdateGroupOrder = onUpdateGroupOrder
         )
     }
 

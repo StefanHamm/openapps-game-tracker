@@ -29,6 +29,7 @@ object KniffelPlugin : GameTrackerPlugin {
         minPlayers = KniffelController.MIN_PLAYERS,
         maxPlayers = null,
         lowestScoreWins = false,
+        playerOrderMatters = true,
         iconDrawableRes = R.drawable.ic_kniffel_icon
     )
 
@@ -44,7 +45,8 @@ object KniffelPlugin : GameTrackerPlugin {
         onGoToGroups: () -> Unit,
         onSwitchGame: (() -> Unit)?,
         onCompleteMatch: (CompletedMatchRecord) -> Unit,
-        onOpenLiveStats: (() -> Unit)?
+        onOpenLiveStats: (() -> Unit)?,
+        onUpdateGroupOrder: (String, List<String>) -> Unit
     ) {
         val kniffelController = controller as? KniffelController ?: return
         val match by kniffelController.match.collectAsStateWithLifecycle()
@@ -112,7 +114,8 @@ object KniffelPlugin : GameTrackerPlugin {
             onOpenLiveStats = onOpenLiveStats,
             onOpenLocalSync = onOpenLocalSync,
             onGoToGroups = onGoToGroups,
-            onSwitchGame = onSwitchGame
+            onSwitchGame = onSwitchGame,
+            onUpdateGroupOrder = onUpdateGroupOrder
         )
     }
 

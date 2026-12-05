@@ -29,6 +29,7 @@ object WizardPlugin : GameTrackerPlugin {
         minPlayers = WizardController.MIN_PLAYERS,
         maxPlayers = WizardController.MAX_PLAYERS,
         lowestScoreWins = false,
+        playerOrderMatters = true,
         iconDrawableRes = R.drawable.ic_wizard_icon
     )
 
@@ -44,7 +45,8 @@ object WizardPlugin : GameTrackerPlugin {
         onGoToGroups: () -> Unit,
         onSwitchGame: (() -> Unit)?,
         onCompleteMatch: (CompletedMatchRecord) -> Unit,
-        onOpenLiveStats: (() -> Unit)?
+        onOpenLiveStats: (() -> Unit)?,
+        onUpdateGroupOrder: (String, List<String>) -> Unit
     ) {
         val wizardController = controller as? WizardController ?: return
         val match by wizardController.match.collectAsStateWithLifecycle()
@@ -158,7 +160,8 @@ object WizardPlugin : GameTrackerPlugin {
             onOpenLiveStats = onOpenLiveStats,
             onOpenLocalSync = onOpenLocalSync,
             onGoToGroups = onGoToGroups,
-            onSwitchGame = onSwitchGame
+            onSwitchGame = onSwitchGame,
+            onUpdateGroupOrder = onUpdateGroupOrder
         )
     }
 

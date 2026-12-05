@@ -91,6 +91,7 @@ import com.scoredeck.core.ui.components.MetaPillBadge
 import com.scoredeck.core.ui.components.OutlinedPillButton
 import com.scoredeck.core.ui.components.PillSegmentedControl
 import com.scoredeck.core.ui.components.PlayerAvatarBadge
+import com.scoredeck.core.ui.components.PlayerOrderPreviewSection
 import com.scoredeck.core.ui.components.PrimaryPillButton
 import com.scoredeck.core.ui.components.ScoreGuardDialog
 import com.scoredeck.core.ui.components.SelectablePillChip
@@ -129,14 +130,16 @@ fun WizardScreen(
     onOpenLiveStats: (() -> Unit)? = null,
     onOpenLocalSync: () -> Unit,
     onGoToGroups: () -> Unit,
-    onSwitchGame: (() -> Unit)? = null
+    onSwitchGame: (() -> Unit)? = null,
+    onUpdateGroupOrder: (String, List<String>) -> Unit = { _, _ -> }
 ) {
     if (match == null) {
         WizardLauncherView(
             groups = groups,
             onStartMatch = onStartMatch,
             onGoToGroups = onGoToGroups,
-            onSwitchGame = onSwitchGame
+            onSwitchGame = onSwitchGame,
+            onUpdateGroupOrder = onUpdateGroupOrder
         )
     } else {
         WizardLiveView(
@@ -166,7 +169,8 @@ private fun WizardLauncherView(
     groups: List<PlayerGroup>,
     onStartMatch: (PlayerGroup, Int, WizardBidRule, WizardGameMode) -> Unit,
     onGoToGroups: () -> Unit,
-    onSwitchGame: (() -> Unit)?
+    onSwitchGame: (() -> Unit)?,
+    onUpdateGroupOrder: (String, List<String>) -> Unit
 ) {
     var selectedGroupId by remember(groups) { mutableStateOf(groups.firstOrNull()?.id) }
     var gameMode by remember { mutableStateOf(WizardGameMode.STANDARD) }
@@ -267,41 +271,17 @@ private fun WizardLauncherView(
                         }
 
                         selectedGroup?.let { grp ->
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                grp.players.forEach { player ->
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(
-                                                start = 4.dp,
-                                                end = 10.dp,
-                                                top = 3.dp,
-                                                bottom = 3.dp
-                                            ),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            PlayerAvatarBadge(
-                                                name = player.name,
-                                                colorHex = player.colorHex,
-                                                size = 20.dp
-                                            )
-                                            Text(
-                                                text = player.name,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
+                            PlayerOrderPreviewSection(
+                                group = grp,
+                                onSaveOrder = { orderedIds -> onUpdateGroupOrder(grp.id, orderedIds) },
+                                roleLabelForIndex = { index, total ->
+                                    when {
+                                        index == 0 -> stringResource(R.string.wizard_dealer_badge)
+                                        index == 1 && total >= 2 -> stringResource(R.string.wizard_first_bidder_badge)
+                                        else -> null
                                     }
                                 }
-                            }
+                            )
 
                             if (grp.players.size !in WizardController.MIN_PLAYERS..WizardController.MAX_PLAYERS) {
                                 Text(
