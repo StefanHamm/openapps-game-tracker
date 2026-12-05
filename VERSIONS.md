@@ -10,16 +10,16 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| `:apps:commander` | App | `0.1.4` | 5 | `commander/v0.1.4` |
+| `:apps:commander` | App | `0.1.5` | 6 | `commander/v0.1.5` |
 | `:apps:flipseven` | App | `0.1.8` | 9 | `flipseven/v0.1.8` |
-| `:apps:hub` | App | `0.4.4` | 14 | `hub/v0.4.4` |
+| `:apps:hub` | App | `0.4.5` | 15 | `hub/v0.4.5` |
 | `:apps:kniffel` | App | `0.1.3` | 4 | `kniffel/v0.1.3` |
 | `:apps:scrabble` | App | `0.1.7` | 8 | `scrabble/v0.1.7` |
 | `:apps:spynet` | App | `0.1.7` | 8 | `spynet/v0.1.7` |
 | `:apps:sushigo` | App | `0.1.8` | 9 | `sushigo/v0.1.8` |
 | `:apps:template` | App | `0.1.8` | 9 | `template/v0.1.8` |
 | `:apps:wizard` | App | `0.1.8` | 9 | `wizard/v0.1.8` |
-| `:games:commander` | Tracker | `0.2.2` | — | `games/commander/v0.2.2` |
+| `:games:commander` | Tracker | `0.2.3` | — | `games/commander/v0.2.3` |
 | `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
 | `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
@@ -105,6 +105,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-05** — `v0.4.5` (code `15`): Clean up MTG Commander tabletop layout so life totals stay prominent and enlarge the per-player Counters button
 - **2026-12-05** — `v0.4.4` (code `14`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.4.3` (code `13`): Commander life totals stay put, and -1 and +1 are real buttons
 - **2026-12-05** — `v0.4.2` (code `12`): Show the dice game under its local name: Yahtzee, Yams, or Generala
@@ -245,6 +246,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1`: Fix TV cast sync drops and brief black flickers
 
 ### `:apps:commander`
+- **2026-12-05** — `v0.1.5` (code `6`): Clean up MTG Commander tabletop layout so life totals stay prominent and enlarge the per-player Counters button
 - **2026-12-05** — `v0.1.4` (code `5`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.1.3` (code `4`): Life totals stay put, and -1 and +1 are real buttons
 - **2026-12-05** — `v0.1.2` (code `3`): Rearrange player order from the shared menu and save seating order to the group on game start
@@ -255,6 +257,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.2.0`: Add player-order rearrangement menu on game start that overwrites group order
 
 ### `:games:commander`
+- **2026-12-05** — `v0.2.3`: Clean up MTG Commander tabletop seat layout so life totals stay prominent and enlarge the per-player Counters button
 - **2026-12-05** — `v0.2.2`: Record Commander turns as life changes and rank the last player standing
 - **2026-12-05** — `v0.2.1`: Keep life totals still and use explicit life buttons
 - **2026-12-05** — `v0.2.0`: Add shared player-order menu and overwrite group order with seating on game start

@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -56,6 +58,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -64,6 +67,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -84,6 +88,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -1067,174 +1072,353 @@ private fun CommanderSeatPanel(
                     .fillMaxSize()
                     .alpha(if (seat.isEliminated) 0.72f else 1f)
             ) {
-                val compactHeight = maxHeight < 190.dp || dense
-                val squeezeControls = compactHeight || maxWidth < 230.dp
+                val panelWidth = maxWidth
+                val panelHeight = maxHeight
+                val isWide = panelWidth > panelHeight
+                val compactHeight = panelHeight < 185.dp || dense
+                val narrowWide = isWide && panelWidth < 250.dp
+                val spacious = panelWidth >= 310.dp && panelHeight >= 220.dp
+
                 val lifeFontSize = when {
-                    maxHeight < 160.dp -> 36.sp
-                    squeezeControls -> 46.sp
-                    maxWidth < 240.dp -> 54.sp
-                    else -> 64.sp
+                    narrowWide -> 42.sp
+                    isWide && panelHeight < 175.dp -> 52.sp
+                    isWide && panelHeight < 210.dp -> 58.sp
+                    spacious -> 68.sp
+                    panelWidth < 180.dp -> 54.sp
+                    else -> 62.sp
                 }
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(
-                            horizontal = if (compactHeight) 8.dp else 12.dp,
-                            vertical = if (compactHeight) 6.dp else 8.dp
-                        ),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    // Top player selector bar (tap to open per-player sheet)
-                    Surface(
-                        onClick = onOpenPlayerSheet,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = CircleShape,
-                        color = baseSurface.copy(alpha = 0.76f),
-                        border = BorderStroke(1.dp, playerAccent.copy(alpha = 0.55f))
-                    ) {
+                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                    if (isWide) {
+                        val stepColWidth = when {
+                            narrowWide -> 50.dp
+                            spacious -> 78.dp
+                            panelWidth < 310.dp -> 62.dp
+                            else -> 68.dp
+                        }
+                        val showCountersLabel = !narrowWide
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(
+                                    horizontal = if (narrowWide) 8.dp else 10.dp,
+                                    vertical = if (compactHeight) 6.dp else 10.dp
+                                ),
+                            verticalArrangement = Arrangement.spacedBy(if (compactHeight) 4.dp else 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            SeatPlayerHeaderPill(
+                                seat = seat,
+                                match = match,
+                                playerAccent = playerAccent,
+                                baseSurface = baseSurface,
+                                compact = compactHeight,
+                                onClick = onOpenPlayerSheet,
+                                modifier = Modifier
+                                    .wrapContentWidth()
+                                    .widthIn(max = (panelWidth - 72.dp).coerceAtLeast(112.dp))
+                            )
+
                             Row(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(
-                                        horizontal = if (compactHeight) 8.dp else 10.dp,
-                                        vertical = if (compactHeight) 3.dp else 4.dp
-                                    ),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(if (narrowWide) 6.dp else 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                PlayerAvatarBadge(
-                                    name = seat.name,
-                                    colorHex = seat.colorHex,
-                                    size = if (compactHeight) 18.dp else 22.dp
-                                )
-                                Text(
-                                    text = seat.name,
-                                    style = if (compactHeight) {
-                                        MaterialTheme.typography.labelLarge
-                                    } else {
-                                        MaterialTheme.typography.titleSmall
-                                    },
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                if (match.firstPlayerId == seat.id) {
-                                    SeatMiniBadge(
-                                        text = stringResource(R.string.commander_first_badge),
-                                        color = playerAccent
+                                if (canEdit) {
+                                    Column(
+                                        modifier = Modifier
+                                            .width(stepColWidth)
+                                            .fillMaxHeight(),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        QuickStepPill(
+                                            text = "−1",
+                                            compact = narrowWide,
+                                            onClick = { applyDelta(-1) },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxWidth()
+                                        )
+                                        QuickStepPill(
+                                            text = "−5",
+                                            compact = narrowWide,
+                                            onClick = { applyDelta(-5) },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxWidth()
+                                        )
+                                    }
+                                }
+
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxWidth(),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        LifeTotalDisplay(
+                                            life = seat.life,
+                                            pendingDelta = pendingDelta,
+                                            fontSize = lifeFontSize,
+                                            deltaSlotHeight = if (compactHeight) 14.dp else 18.dp
+                                        )
+                                    }
+
+                                    CommanderCountersChip(
+                                        seat = seat,
+                                        showLabel = showCountersLabel,
+                                        compact = narrowWide,
+                                        onClick = onOpenPlayerSheet
                                     )
                                 }
-                                if (match.monarchPlayerId == seat.id) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.EmojiEvents,
-                                        contentDescription = stringResource(R.string.commander_monarch),
-                                        tint = CommanderGold,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                }
-                                if (match.initiativePlayerId == seat.id) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Explore,
-                                        contentDescription = stringResource(R.string.commander_initiative),
-                                        tint = CommanderEmerald,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                }
-                                if (seat.isEliminated) {
-                                    SeatMiniBadge(
-                                        text = stringResource(R.string.commander_ko),
-                                        color = CommanderCrimson
-                                    )
+
+                                if (canEdit) {
+                                    Column(
+                                        modifier = Modifier
+                                            .width(stepColWidth)
+                                            .fillMaxHeight(),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        QuickStepPill(
+                                            text = "+1",
+                                            compact = narrowWide,
+                                            onClick = { applyDelta(1) },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxWidth()
+                                        )
+                                        QuickStepPill(
+                                            text = "+5",
+                                            compact = narrowWide,
+                                            onClick = { applyDelta(5) },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxWidth()
+                                        )
+                                    }
                                 }
                             }
-                    }
+                        }
+                    } else {
+                        // Portrait / tall seat (e.g. 4-player Face-to-Face)
+                        val narrowPortrait = panelWidth < 180.dp
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(
+                                    horizontal = if (narrowPortrait) 8.dp else 12.dp,
+                                    vertical = 10.dp
+                                ),
+                            verticalArrangement = Arrangement.SpaceBetween,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            SeatPlayerHeaderPill(
+                                seat = seat,
+                                match = match,
+                                playerAccent = playerAccent,
+                                baseSurface = baseSurface,
+                                compact = narrowPortrait,
+                                onClick = onOpenPlayerSheet,
+                                modifier = Modifier.wrapContentWidth()
+                            )
 
-                    // Life stays put: the delta occupies a fixed slot above the digits.
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(
                                 modifier = Modifier
-                                    .height(18.dp)
+                                    .weight(1f)
                                     .fillMaxWidth(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (pendingDelta != 0) {
-                                    Text(
-                                        text = if (pendingDelta > 0) "+$pendingDelta" else "$pendingDelta",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        color = if (pendingDelta > 0) CommanderEmerald else CommanderCrimson
-                                    )
-                                }
-                            }
-                            Text(
-                                text = seat.life.toString(),
-                                fontSize = lifeFontSize,
-                                fontWeight = FontWeight.Black,
-                                lineHeight = lifeFontSize,
-                                color = if (seat.life <= 0) CommanderCrimson else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                softWrap = false,
-                                style = MaterialTheme.typography.displayLarge.copy(
-                                    fontFeatureSettings = "tnum"
+                                LifeTotalDisplay(
+                                    life = seat.life,
+                                    pendingDelta = pendingDelta,
+                                    fontSize = lifeFontSize,
+                                    deltaSlotHeight = 18.dp
                                 )
+                            }
+
+                            if (canEdit) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        QuickStepPill(
+                                            text = "−1",
+                                            compact = narrowPortrait,
+                                            onClick = { applyDelta(-1) },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(42.dp)
+                                        )
+                                        QuickStepPill(
+                                            text = "+1",
+                                            compact = narrowPortrait,
+                                            onClick = { applyDelta(1) },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(42.dp)
+                                        )
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        QuickStepPill(
+                                            text = "−5",
+                                            compact = narrowPortrait,
+                                            onClick = { applyDelta(-5) },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(42.dp)
+                                        )
+                                        QuickStepPill(
+                                            text = "+5",
+                                            compact = narrowPortrait,
+                                            onClick = { applyDelta(5) },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(42.dp)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                            }
+
+                            CommanderCountersChip(
+                                seat = seat,
+                                showLabel = true,
+                                compact = false,
+                                onClick = onOpenPlayerSheet
                             )
                         }
                     }
-
-                    if (canEdit) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(if (squeezeControls) 4.dp else 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            QuickStepPill(
-                                text = "−5",
-                                compact = squeezeControls,
-                                onClick = { applyDelta(-5) },
-                                modifier = Modifier.weight(1f)
-                            )
-                            QuickStepPill(
-                                text = "−1",
-                                compact = squeezeControls,
-                                onClick = { applyDelta(-1) },
-                                modifier = Modifier.weight(1f)
-                            )
-                            QuickStepPill(
-                                text = "+1",
-                                compact = squeezeControls,
-                                onClick = { applyDelta(1) },
-                                modifier = Modifier.weight(1f)
-                            )
-                            QuickStepPill(
-                                text = "+5",
-                                compact = squeezeControls,
-                                onClick = { applyDelta(5) },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-
-                    CommanderCountersChip(
-                        seat = seat,
-                        compact = compactHeight,
-                        onClick = onOpenPlayerSheet
-                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SeatPlayerHeaderPill(
+    seat: CommanderSeat,
+    match: CommanderMatch,
+    playerAccent: Color,
+    baseSurface: Color,
+    compact: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = CircleShape,
+        color = baseSurface.copy(alpha = 0.78f),
+        border = BorderStroke(1.dp, playerAccent.copy(alpha = 0.55f))
+    ) {
+        Row(
+            modifier = Modifier.padding(
+                horizontal = if (compact) 8.dp else 10.dp,
+                vertical = if (compact) 4.dp else 5.dp
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            PlayerAvatarBadge(
+                name = seat.name,
+                colorHex = seat.colorHex,
+                size = if (compact) 18.dp else 22.dp
+            )
+            Text(
+                text = seat.name,
+                style = if (compact) {
+                    MaterialTheme.typography.labelLarge
+                } else {
+                    MaterialTheme.typography.titleSmall
+                },
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (match.firstPlayerId == seat.id) {
+                SeatMiniBadge(
+                    text = stringResource(R.string.commander_first_badge),
+                    color = playerAccent
+                )
+            }
+            if (match.monarchPlayerId == seat.id) {
+                Icon(
+                    imageVector = Icons.Rounded.EmojiEvents,
+                    contentDescription = stringResource(R.string.commander_monarch),
+                    tint = CommanderGold,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+            if (match.initiativePlayerId == seat.id) {
+                Icon(
+                    imageVector = Icons.Rounded.Explore,
+                    contentDescription = stringResource(R.string.commander_initiative),
+                    tint = CommanderEmerald,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+            if (seat.isEliminated) {
+                SeatMiniBadge(
+                    text = stringResource(R.string.commander_ko),
+                    color = CommanderCrimson
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LifeTotalDisplay(
+    life: Int,
+    pendingDelta: Int,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+    deltaSlotHeight: Dp
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier.height(deltaSlotHeight),
+            contentAlignment = Alignment.Center
+        ) {
+            if (pendingDelta != 0) {
+                Text(
+                    text = if (pendingDelta > 0) "+$pendingDelta" else "$pendingDelta",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
+                    color = if (pendingDelta > 0) CommanderEmerald else CommanderCrimson
+                )
+            }
+        }
+        Text(
+            text = life.toString(),
+            fontSize = fontSize,
+            fontWeight = FontWeight.Black,
+            lineHeight = fontSize,
+            color = if (life <= 0) CommanderCrimson else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            softWrap = false,
+            style = MaterialTheme.typography.displayLarge.copy(
+                fontFeatureSettings = "tnum"
+            )
+        )
     }
 }
 
@@ -1249,10 +1433,10 @@ private fun QuickStepPill(
     val accent = if (negative) CommanderCrimson else CommanderEmerald
     Surface(
         onClick = onClick,
-        modifier = modifier.height(if (compact) 40.dp else 46.dp),
-        shape = CircleShape,
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
         color = accent.copy(alpha = 0.16f).compositeOver(MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
             Text(
@@ -1260,7 +1444,7 @@ private fun QuickStepPill(
                 style = if (compact) {
                     MaterialTheme.typography.labelLarge
                 } else {
-                    MaterialTheme.typography.titleSmall
+                    MaterialTheme.typography.titleMedium
                 },
                 fontWeight = FontWeight.Bold,
                 color = accent,
@@ -1274,6 +1458,7 @@ private fun QuickStepPill(
 @Composable
 private fun CommanderCountersChip(
     seat: CommanderSeat,
+    showLabel: Boolean,
     compact: Boolean,
     onClick: () -> Unit
 ) {
@@ -1282,24 +1467,36 @@ private fun CommanderCountersChip(
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
             modifier = Modifier
-                .height(if (compact) 28.dp else 32.dp)
+                .height(if (compact) 34.dp else 38.dp)
+                .widthIn(min = if (compact) 52.dp else 104.dp)
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = if (compact) 8.dp else 10.dp),
+                .padding(horizontal = if (compact) 10.dp else 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
         ) {
+            Icon(
+                imageVector = Icons.Rounded.Tune,
+                contentDescription = stringResource(R.string.commander_counters_button),
+                modifier = Modifier.size(if (compact) 18.dp else 20.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             if (!hasAnySecondary) {
-                Icon(
-                    imageVector = Icons.Rounded.Tune,
-                    contentDescription = stringResource(R.string.commander_counters_button),
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (showLabel) {
+                    Text(
+                        text = stringResource(R.string.commander_counters_button),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             } else {
                 if (maxCmdr > 0) {
                     SeatMiniBadge(
