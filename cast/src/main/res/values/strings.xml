@@ -9,8 +9,12 @@
     <string name="cast_accept_on_tv">Accept connection on your TV…</string>
     <string name="cast_transport_google_cast">Google Cast</string>
     <string name="cast_transport_lg_webos">LG WebOS TV</string>
+    <string name="cast_transport_samsung_tizen">Samsung TV</string>
     <string name="cast_transport_dlna">DLNA TV</string>
     <string name="cast_transport_display">Wireless Display</string>
+    <string name="cast_wireless_display_title">Wireless Display</string>
+    <string name="cast_wireless_display_subtitle">Miracast, Smart View, Roku &amp; Fire TV</string>
+    <string name="cast_wireless_display_open">Open</string>
     <string name="cast_web_title">Web Browser</string>
     <string name="cast_web_subtitle">Open on any TV, PC, or tablet browser on this Wi-Fi</string>
     <string name="cast_web_start">Start</string>

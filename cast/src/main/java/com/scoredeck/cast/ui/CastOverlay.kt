@@ -3,6 +3,8 @@ package com.scoredeck.cast.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -23,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -223,6 +226,8 @@ fun CastControlSheet(
                 onStartWebCast = onStartWebCast,
                 onStopWebCast = onStopWebCast
             )
+
+            WirelessDisplaySettingsCard(onDismissSheet = onDismiss)
 
             TonalPillButton(
                 text = stringResource(R.string.cast_preview_tv),
@@ -552,10 +557,78 @@ private fun QrCodeCanvas(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun WirelessDisplaySettingsCard(
+    onDismissSheet: () -> Unit
+) {
+    val context = LocalContext.current
+    val castSettingsIntent = remember {
+        Intent(Settings.ACTION_CAST_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    val canOpen = remember(context) {
+        runCatching {
+            castSettingsIntent.resolveActivity(context.packageManager) != null
+        }.getOrDefault(false)
+    }
+    if (!canOpen) return
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.largeIncreased,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 10.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Cast,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.cast_wireless_display_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = stringResource(R.string.cast_wireless_display_subtitle),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            TonalPillButton(
+                text = stringResource(R.string.cast_wireless_display_open),
+                onClick = {
+                    onDismissSheet()
+                    runCatching { context.startActivity(castSettingsIntent) }
+                },
+                height = 38.dp
+            )
+        }
+    }
+}
+
 @Composable
 private fun transportLabel(transport: CastTransport): String = when (transport) {
     CastTransport.GOOGLE_CAST -> stringResource(R.string.cast_transport_google_cast)
     CastTransport.LG_WEBOS -> stringResource(R.string.cast_transport_lg_webos)
+    CastTransport.SAMSUNG_TIZEN -> stringResource(R.string.cast_transport_samsung_tizen)
     CastTransport.DLNA -> stringResource(R.string.cast_transport_dlna)
     CastTransport.PRESENTATION -> stringResource(R.string.cast_transport_display)
 }

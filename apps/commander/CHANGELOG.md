@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:commander`. Updated by `bumpVersion`.
 
+## [0.1.7] - 2026-12-07
+
+- Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
+
 ## [0.1.6] - 2026-12-06
 
 - Keep running matches when closing the app

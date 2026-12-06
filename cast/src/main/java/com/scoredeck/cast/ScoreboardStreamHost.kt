@@ -37,7 +37,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Shared offscreen renderer and LAN HTTP server for network-based TV casting
- * (Google Cast, DLNA/UPnP, LG WebOS, and Web Browser).
+ * (Google Cast, DLNA/UPnP, LG WebOS, Samsung Tizen, and Web Browser).
  *
  * Renders the Compose TV scoreboard onto a private 1080p VirtualDisplay, encodes
  * changed frames to JPEG, serves both `/scoreboard.jpg` and a live fullscreen
@@ -423,7 +423,7 @@ private class ScoreboardHttpServer(
     private val currentImage: () -> ByteArray?,
     private val currentVersionToken: () -> String
 ) {
-    private val socket = ServerSocket()
+    private val socket = bindPreferredServerSocket()
     private val clients = Executors.newCachedThreadPool()
     private val sseClients = CopyOnWriteArrayList<SseClient>()
     private val keepAlive: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
@@ -431,8 +431,6 @@ private class ScoreboardHttpServer(
     val port: Int
 
     init {
-        socket.reuseAddress = true
-        socket.bind(InetSocketAddress(0))
         port = socket.localPort
         keepAlive.scheduleWithFixedDelay({
             broadcastSse(": keepalive\n\n")
@@ -647,5 +645,31 @@ private class ScoreboardHttpServer(
             "transferMode.dlna.org" to "Interactive",
             "contentFeatures.dlna.org" to "DLNA.ORG_PN=JPEG_LRG;DLNA.ORG_OP=00;DLNA.ORG_CI=0"
         )
+    }
+}
+
+internal val PREFERRED_STREAM_HTTP_PORTS = intArrayOf(8484, 8485, 8486)
+
+/**
+ * Binds the local scoreboard HTTP server to a short, bookmarkable port (e.g. `8484`) so TV
+ * browsers can easily open or bookmark `http://<phone-ip>:8484`, falling back to an
+ * OS-assigned ephemeral port if every preferred port is already occupied.
+ */
+internal fun bindPreferredServerSocket(
+    preferredPorts: IntArray = PREFERRED_STREAM_HTTP_PORTS
+): ServerSocket {
+    for (candidate in preferredPorts) {
+        val serverSocket = ServerSocket()
+        try {
+            serverSocket.reuseAddress = true
+            serverSocket.bind(InetSocketAddress(candidate))
+            return serverSocket
+        } catch (_: Exception) {
+            runCatching { serverSocket.close() }
+        }
+    }
+    return ServerSocket().apply {
+        reuseAddress = true
+        bind(InetSocketAddress(0))
     }
 }

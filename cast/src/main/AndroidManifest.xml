@@ -8,6 +8,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
 
+    <!-- Lets CastOverlay check whether the device exposes Android's Wireless Display / Cast settings. -->
+    <queries>
+        <intent>
+            <action android:name="android.settings.CAST_SETTINGS" />
+        </intent>
+    </queries>
+
     <!-- LAN UPnP/DLNA device descriptions and AVTransport SOAP endpoints use local HTTP. -->
     <application android:usesCleartextTraffic="true">
         <meta-data

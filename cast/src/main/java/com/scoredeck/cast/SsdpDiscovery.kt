@@ -5,6 +5,10 @@ import android.net.wifi.WifiManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.BufferedInputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -46,9 +50,17 @@ internal data class UpnpDeviceDescription(
     val connectionManagerControlUrl: String? = null
 )
 
+internal data class SamsungApiInfo(
+    val name: String?,
+    val id: String?,
+    val os: String?,
+    val tokenAuthSupport: Boolean = false
+)
+
 /**
- * Discovers DLNA / UPnP MediaRenderers (AVTransport:1) and LG WebOS Smart TVs
- * (webos-second-screen:1) on the local Wi-Fi using SSDP M-SEARCH.
+ * Discovers DLNA / UPnP MediaRenderers (AVTransport:1), LG WebOS Smart TVs
+ * (webos-second-screen:1), and Samsung Tizen Smart TVs (RemoteControlReceiver:1 / DIAL)
+ * on the local Wi-Fi using SSDP M-SEARCH.
  */
 internal class SsdpDiscovery(
     private val context: Context,
@@ -91,8 +103,10 @@ internal class SsdpDiscovery(
             val group = InetAddress.getByName(SSDP_HOST)
             val targets = listOf(
                 ST_LG_WEBOS,
+                ST_SAMSUNG_TIZEN,
                 ST_AV_TRANSPORT,
-                ST_MEDIA_RENDERER
+                ST_MEDIA_RENDERER,
+                ST_DIAL
             )
             // Send two bursts spaced 450ms apart for UDP reliability
             for (burst in 0 until 2) {
@@ -138,20 +152,32 @@ internal class SsdpDiscovery(
         if (host.isBlank()) return
 
         val isWebOs = isLgWebOs(response, desc)
+        val samsungInfo = if (!isWebOs && isSamsungTizenCandidate(response, desc)) {
+            fetchSamsungApiInfo(host)
+        } else {
+            null
+        }
+        val isSamsungTizen = samsungInfo != null && isSamsungTizenApiInfo(samsungInfo)
         val dlnaUrl = desc?.avTransportControlUrl
-        if (!isWebOs && dlnaUrl == null) return
-        if (!isWebOs) {
+        if (!isWebOs && !isSamsungTizen && dlnaUrl == null) return
+        if (!isWebOs && !isSamsungTizen) {
             val sinkProtocols = desc?.connectionManagerControlUrl?.let(::fetchSinkProtocols)
             if (!supportsImagePlayback(sinkProtocols, desc)) return
         }
 
-        val friendlyName = desc?.friendlyName?.trim()?.takeIf { it.isNotEmpty() }
+        val friendlyName = samsungInfo?.name?.trim()?.takeIf { it.isNotEmpty() }
+            ?: desc?.friendlyName?.trim()?.takeIf { it.isNotEmpty() }
             ?: desc?.modelName?.trim()?.takeIf { it.isNotEmpty() }
-            ?: if (isWebOs) "LG WebOS TV ($host)" else "TV ($host)"
+            ?: when {
+                isWebOs -> "LG WebOS TV ($host)"
+                isSamsungTizen -> "Samsung TV ($host)"
+                else -> "TV ($host)"
+            }
 
-        // Deduplicate by UPnP UDN (or IP fallback) so the same TV advertising both SSAP and
-        // DLNA—or reachable on multiple interfaces—appears once, preferring LG WebOS.
-        val udnKey = desc?.udn?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+        // Deduplicate by UPnP UDN (or IP fallback) so the same TV advertising both a native
+        // brand protocol and DLNA—or reachable on multiple interfaces—appears once, preferring
+        // LG WebOS / Samsung Tizen while preserving DLNA for automatic fallback.
+        val udnKey = (desc?.udn ?: samsungInfo?.id)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
         val key = udnKey ?: host
         val existing = devicesByKey[key]
             ?: if (udnKey != null) devicesByKey.remove(host) else null
@@ -166,6 +192,19 @@ internal class SsdpDiscovery(
             )
 
             existing != null && existing.transport == CastTransport.LG_WEBOS -> existing.copy(
+                dlnaControlUrl = dlnaUrl ?: existing.dlnaControlUrl
+            )
+
+            isSamsungTizen -> NetworkTvDevice(
+                id = "samsungtizen:$host",
+                name = friendlyName,
+                host = host,
+                transport = CastTransport.SAMSUNG_TIZEN,
+                dlnaControlUrl = dlnaUrl ?: existing?.dlnaControlUrl,
+                locationUrl = response.location
+            )
+
+            existing != null && existing.transport == CastTransport.SAMSUNG_TIZEN -> existing.copy(
                 dlnaControlUrl = dlnaUrl ?: existing.dlnaControlUrl
             )
 
@@ -185,12 +224,18 @@ internal class SsdpDiscovery(
         }
     }
 
-    private fun fetchText(location: String): String? {
+    private fun fetchSamsungApiInfo(host: String): SamsungApiInfo? {
+        val body = fetchText("http://$host:${SamsungTizenCastClient.PORT_WS}/api/v2/", timeoutMs = 1_500)
+            ?: return null
+        return parseSamsungApiInfo(body)
+    }
+
+    private fun fetchText(location: String, timeoutMs: Int = 2_500): String? {
         var conn: HttpURLConnection? = null
         return try {
             conn = (URL(location).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 2_500
-                readTimeout = 2_500
+                connectTimeout = timeoutMs
+                readTimeout = timeoutMs
                 requestMethod = "GET"
             }
             if (conn.responseCode !in 200..299) return null
@@ -254,6 +299,8 @@ internal class SsdpDiscovery(
         const val ST_AV_TRANSPORT = "urn:schemas-upnp-org:service:AVTransport:1"
         const val ST_MEDIA_RENDERER = "urn:schemas-upnp-org:device:MediaRenderer:1"
         const val ST_LG_WEBOS = "urn:lge-com:service:webos-second-screen:1"
+        const val ST_SAMSUNG_TIZEN = "urn:samsung.com:device:RemoteControlReceiver:1"
+        const val ST_DIAL = "urn:dial-multiscreen-org:service:dial:1"
 
         fun buildMSearch(st: String): String = buildString {
             append("M-SEARCH * HTTP/1.1\r\n")
@@ -346,6 +393,46 @@ internal class SsdpDiscovery(
             val mfg = desc?.manufacturer.orEmpty()
             val model = "${desc?.modelName.orEmpty()} ${desc?.modelDescription.orEmpty()}"
             return mfg.contains("LG", ignoreCase = true) && model.contains("webOS", ignoreCase = true)
+        }
+
+        fun isSamsungTizenCandidate(response: SsdpResponse, desc: UpnpDeviceDescription?): Boolean {
+            if (response.st.contains("samsung.com:device:RemoteControlReceiver", ignoreCase = true)) return true
+            if (response.usn.contains("samsung.com", ignoreCase = true)) return true
+            if (response.server.contains("Tizen", ignoreCase = true)) return true
+            if (response.server.contains("Samsung", ignoreCase = true)) return true
+            val mfg = desc?.manufacturer.orEmpty()
+            if (mfg.contains("Samsung", ignoreCase = true)) {
+                return !isLikelyAudioOnlyUpnpDevice(desc)
+            }
+            return false
+        }
+
+        fun parseSamsungApiInfo(json: String): SamsungApiInfo? {
+            val root = runCatching { Json.parseToJsonElement(json) as? JsonObject }.getOrNull()
+                ?: return null
+            val device = root["device"] as? JsonObject
+            val rawName = device?.get("name")?.jsonPrimitive?.contentOrNull
+                ?: root["name"]?.jsonPrimitive?.contentOrNull
+            val cleanedName = rawName?.trim()?.removePrefix("[TV]")?.trim()?.takeIf { it.isNotEmpty() }
+            val id = device?.get("duid")?.jsonPrimitive?.contentOrNull
+                ?: device?.get("id")?.jsonPrimitive?.contentOrNull
+                ?: root["id"]?.jsonPrimitive?.contentOrNull
+            val os = device?.get("OS")?.jsonPrimitive?.contentOrNull
+            val tokenSupport = device?.get("TokenAuthSupport")?.jsonPrimitive?.contentOrNull
+                ?.equals("true", ignoreCase = true) == true
+            if (cleanedName == null && os == null && id == null) return null
+            return SamsungApiInfo(
+                name = cleanedName,
+                id = id,
+                os = os,
+                tokenAuthSupport = tokenSupport
+            )
+        }
+
+        fun isSamsungTizenApiInfo(info: SamsungApiInfo): Boolean {
+            val os = info.os?.trim().orEmpty()
+            if (os.contains("tizen", ignoreCase = true)) return true
+            return info.tokenAuthSupport || (!info.name.isNullOrBlank() && !info.id.isNullOrBlank())
         }
 
         internal fun resolveRelativeUrl(baseLocation: String, relativeOrAbsolute: String): String? {

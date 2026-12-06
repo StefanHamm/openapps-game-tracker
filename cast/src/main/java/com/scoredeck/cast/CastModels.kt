@@ -4,6 +4,7 @@ enum class CastTransport {
     PRESENTATION,
     GOOGLE_CAST,
     LG_WEBOS,
+    SAMSUNG_TIZEN,
     DLNA
 }
 
@@ -99,8 +100,9 @@ internal fun normalizeTvDisplayName(name: String): String {
 private fun transportPriority(transport: CastTransport): Int = when (transport) {
     CastTransport.GOOGLE_CAST -> 0
     CastTransport.LG_WEBOS -> 1
-    CastTransport.PRESENTATION -> 2
-    CastTransport.DLNA -> 3
+    CastTransport.SAMSUNG_TIZEN -> 2
+    CastTransport.PRESENTATION -> 3
+    CastTransport.DLNA -> 4
 }
 
 data class CastUiState(

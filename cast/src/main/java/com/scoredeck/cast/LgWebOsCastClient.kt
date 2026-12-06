@@ -252,7 +252,8 @@ internal class LgWebOsCastClient(
 }
 
 /**
- * Minimal RFC 6455 WebSocket client for local LAN LG WebOS SSAP sockets.
+ * Minimal RFC 6455 WebSocket client for local LAN Smart TV sockets (LG WebOS SSAP and
+ * Samsung Tizen Remote Control channels).
  */
 internal class MinimalWebSocket private constructor(
     private val socket: Socket,
@@ -344,9 +345,16 @@ internal class MinimalWebSocket private constructor(
     }
 
     companion object {
-        fun connect(host: String, port: Int, useTls: Boolean): MinimalWebSocket {
+        fun connect(
+            host: String,
+            port: Int,
+            useTls: Boolean,
+            path: String = "/",
+            initialReadTimeoutMs: Int = 30_000,
+            idleReadTimeoutMs: Int = 0
+        ): MinimalWebSocket {
             val rawSocket: Socket = if (useTls) {
-                // Local LG WebOS TVs present a self-signed certificate on port 3001.
+                // Local Smart TVs present a self-signed certificate on LAN WebSocket ports.
                 val trustLocalTv = arrayOf<TrustManager>(object : X509TrustManager {
                     override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) = Unit
                     override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) = Unit
@@ -356,20 +364,21 @@ internal class MinimalWebSocket private constructor(
                 ctx.init(null, trustLocalTv, SecureRandom())
                 val ssl = ctx.socketFactory.createSocket() as SSLSocket
                 ssl.connect(InetSocketAddress(host, port), 3_000)
-                ssl.soTimeout = 30_000
+                ssl.soTimeout = initialReadTimeoutMs
                 ssl.startHandshake()
                 ssl
             } else {
                 Socket().apply {
                     connect(InetSocketAddress(host, port), 3_000)
-                    soTimeout = 30_000
+                    soTimeout = initialReadTimeoutMs
                 }
             }
 
+            val normalizedPath = if (path.startsWith("/")) path else "/$path"
             val keyBytes = ByteArray(16).also { SecureRandom().nextBytes(it) }
             val wsKey = Base64.getEncoder().encodeToString(keyBytes)
             val handshake = buildString {
-                append("GET / HTTP/1.1\r\n")
+                append("GET ").append(normalizedPath).append(" HTTP/1.1\r\n")
                 append("Host: ").append(host).append(':').append(port).append("\r\n")
                 append("Upgrade: websocket\r\n")
                 append("Connection: Upgrade\r\n")
@@ -388,7 +397,7 @@ internal class MinimalWebSocket private constructor(
                 error("WebSocket upgrade rejected: ${responseHead.lineSequence().firstOrNull()}")
             }
             // Allow idle reads while TV stays open on scoreboard
-            rawSocket.soTimeout = 0
+            rawSocket.soTimeout = idleReadTimeoutMs
             return MinimalWebSocket(rawSocket, input, out)
         }
 

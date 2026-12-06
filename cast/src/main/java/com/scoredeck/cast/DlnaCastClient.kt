@@ -2,6 +2,7 @@ package com.scoredeck.cast
 
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import java.net.HttpURLConnection
 import java.net.InetAddress
@@ -34,6 +35,10 @@ internal class DlnaCastClient(
     private var pendingVersion = 0
     private var lastPushedVersion = 0
     private var pushRetries = 0
+    private var firstPendingAtMs = 0L
+    private var deferredPushRunnable: Runnable? = null
+    @Volatile
+    private var preferredMetadataMode: DlnaMetadataMode = DlnaMetadataMode.FULL_DLNA
     @Volatile
     private var connected = false
 
@@ -49,6 +54,7 @@ internal class DlnaCastClient(
         }
         targetControlUrl = controlUrl
         targetHost = host
+        preferredMetadataMode = DlnaMetadataMode.FULL_DLNA
         running.set(true)
         connected = false
         notifyState(connected = false, connecting = true)
@@ -69,6 +75,8 @@ internal class DlnaCastClient(
             pendingVersion = 0
             lastPushedVersion = 0
             pushRetries = 0
+            firstPendingAtMs = 0L
+            deferredPushRunnable = null
             pushInFlight = false
         }
         val wasConnected = connected
@@ -85,6 +93,7 @@ internal class DlnaCastClient(
 
     private fun schedulePush(version: Int, force: Boolean = false) {
         if (!running.get() || version <= 0) return
+        val delayMs: Long
         synchronized(pushLock) {
             if (!force && version == lastPushedVersion && !pushInFlight) return
             if (pushInFlight) {
@@ -93,6 +102,38 @@ internal class DlnaCastClient(
                 }
                 return
             }
+            val now = SystemClock.uptimeMillis()
+            if (firstPendingAtMs == 0L) {
+                firstPendingAtMs = now
+            }
+            delayMs = computePhotoReloadDelayMs(
+                hasLoadedInitialFrame = lastPushedVersion > 0,
+                force = force,
+                elapsedSinceFirstPendingMs = now - firstPendingAtMs,
+                settleMs = UPDATE_SETTLE_MS,
+                maxWaitMs = MAX_UPDATE_WAIT_MS
+            )
+            deferredPushRunnable?.let { mainHandler.removeCallbacks(it) }
+            deferredPushRunnable = null
+            if (delayMs > 0L) {
+                pendingVersion = maxOf(pendingVersion, version)
+                val task = Runnable {
+                    val targetVersion: Int
+                    synchronized(pushLock) {
+                        deferredPushRunnable = null
+                        firstPendingAtMs = 0L
+                        targetVersion = maxOf(pendingVersion, streamHost.currentVersion)
+                        pendingVersion = 0
+                    }
+                    if (running.get() && targetVersion > 0) {
+                        schedulePush(targetVersion, force = true)
+                    }
+                }
+                deferredPushRunnable = task
+                mainHandler.postDelayed(task, delayMs)
+                return
+            }
+            firstPendingAtMs = 0L
             pushInFlight = true
             if (version > lastPushedVersion) {
                 pushRetries = 0
@@ -145,17 +186,15 @@ internal class DlnaCastClient(
         val peer = runCatching { InetAddress.getByName(host) }.getOrNull()
         val imageUrl = streamHost.imageUrl(peer = peer, version = version) ?: return false
 
-        var ok = sendSoap(
-            controlUrl,
-            "SetAVTransportURI",
-            buildSetUriEnvelope(imageUrl, richMetadata = true)
-        )
-        if (!ok && running.get()) {
-            ok = sendSoap(
-                controlUrl,
-                "SetAVTransportURI",
-                buildSetUriEnvelope(imageUrl, richMetadata = false)
-            )
+        val modesToTry = DlnaMetadataMode.fallbackOrder(preferredMetadataMode)
+        var ok = false
+        for (mode in modesToTry) {
+            if (!running.get()) return false
+            if (sendSoap(controlUrl, "SetAVTransportURI", buildSetUriEnvelope(imageUrl, mode))) {
+                preferredMetadataMode = mode
+                ok = true
+                break
+            }
         }
         if (ok && running.get()) {
             sendSoap(controlUrl, "Play", buildPlayEnvelope())
@@ -203,31 +242,53 @@ internal class DlnaCastClient(
         mainHandler.post { onStateChanged(connected, connecting) }
     }
 
+    internal enum class DlnaMetadataMode {
+        FULL_DLNA,
+        SIMPLE_DIDL,
+        EMPTY;
+
+        companion object {
+            fun fallbackOrder(preferred: DlnaMetadataMode): List<DlnaMetadataMode> = when (preferred) {
+                FULL_DLNA -> listOf(FULL_DLNA, SIMPLE_DIDL, EMPTY)
+                SIMPLE_DIDL -> listOf(SIMPLE_DIDL, EMPTY, FULL_DLNA)
+                EMPTY -> listOf(EMPTY, SIMPLE_DIDL)
+            }
+        }
+    }
+
     internal companion object {
         private const val TAG = "ScoreDeckDlna"
         private const val RETRY_BASE_MS = 600L
         private const val MAX_PUSH_RETRIES = 3
+        private const val UPDATE_SETTLE_MS = 650L
+        private const val MAX_UPDATE_WAIT_MS = 1_800L
         const val SERVICE_TYPE = "urn:schemas-upnp-org:service:AVTransport:1"
 
-        fun buildSetUriEnvelope(imageUrl: String, richMetadata: Boolean = true): String {
+        fun buildSetUriEnvelope(
+            imageUrl: String,
+            richMetadata: Boolean = true
+        ): String = buildSetUriEnvelope(
+            imageUrl = imageUrl,
+            metadataMode = if (richMetadata) DlnaMetadataMode.FULL_DLNA else DlnaMetadataMode.EMPTY
+        )
+
+        fun buildSetUriEnvelope(
+            imageUrl: String,
+            metadataMode: DlnaMetadataMode
+        ): String {
             val escapedUrl = escapeXml(imageUrl)
-            val didl = if (richMetadata) {
-                val inner = buildString {
-                    append("<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" ")
-                    append("xmlns:dc=\"http://purl.org/dc/elements/1.1/\" ")
-                    append("xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\">")
-                    append("<item id=\"scoredeck\" parentID=\"0\" restricted=\"1\">")
-                    append("<dc:title>ScoreDeck</dc:title>")
-                    append("<upnp:class>object.item.imageItem.photo</upnp:class>")
-                    append("<res protocolInfo=\"http-get:*:image/jpeg:DLNA.ORG_PN=JPEG_LRG;DLNA.ORG_OP=00;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=00D00000000000000000000000000000\">")
-                    append(escapedUrl)
-                    append("</res>")
-                    append("</item>")
-                    append("</DIDL-Lite>")
-                }
-                escapeXml(inner)
-            } else {
-                ""
+            val didl = when (metadataMode) {
+                DlnaMetadataMode.FULL_DLNA -> buildDidlXml(
+                    escapedUrl = escapedUrl,
+                    protocolInfo = "http-get:*:image/jpeg:DLNA.ORG_PN=JPEG_LRG;DLNA.ORG_OP=00;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=00D00000000000000000000000000000"
+                )
+
+                DlnaMetadataMode.SIMPLE_DIDL -> buildDidlXml(
+                    escapedUrl = escapedUrl,
+                    protocolInfo = "http-get:*:image/jpeg:*"
+                )
+
+                DlnaMetadataMode.EMPTY -> ""
             }
             return """
                 <?xml version="1.0" encoding="utf-8"?>
@@ -241,6 +302,23 @@ internal class DlnaCastClient(
                   </s:Body>
                 </s:Envelope>
             """.trimIndent()
+        }
+
+        private fun buildDidlXml(escapedUrl: String, protocolInfo: String): String {
+            val inner = buildString {
+                append("<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" ")
+                append("xmlns:dc=\"http://purl.org/dc/elements/1.1/\" ")
+                append("xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\">")
+                append("<item id=\"scoredeck\" parentID=\"0\" restricted=\"1\">")
+                append("<dc:title>ScoreDeck</dc:title>")
+                append("<upnp:class>object.item.imageItem.photo</upnp:class>")
+                append("<res protocolInfo=\"").append(protocolInfo).append("\">")
+                append(escapedUrl)
+                append("</res>")
+                append("</item>")
+                append("</DIDL-Lite>")
+            }
+            return escapeXml(inner)
         }
 
         fun buildPlayEnvelope(): String = """

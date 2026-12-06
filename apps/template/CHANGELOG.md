@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:template`. Updated by `bumpVersion`.
 
+## [0.1.9] - 2026-12-07
+
+- Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
+
 ## [0.1.8] - 2026-12-05
 
 - Commander stats follow life and the winner, not starting life as points

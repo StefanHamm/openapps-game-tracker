@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.update
  * - Wireless / wired secondary displays via [android.app.Presentation]
  * - Google Cast receivers via [CastScoreboardMirror]
  * - LG WebOS Smart TVs via SSAP WebSocket (launches the live web scoreboard)
+ * - Samsung Tizen Smart TVs via Remote Control WebSocket (launches Samsung Internet)
  * - DLNA / UPnP MediaRenderers via AVTransport SOAP
  * - Web Browser / Companion URL (LAN HTTP + SSE + QR code for any TV, PC, or tablet)
  */
@@ -118,6 +119,34 @@ class CastDisplayController(
         }
     )
 
+    private val samsungTizenClient = SamsungTizenCastClient(
+        context = activity,
+        streamHost = streamHost,
+        onStateChanged = { connected, connecting, awaitingPairing ->
+            samsungTizenConnected = connected
+            samsungTizenConnecting = connecting
+            samsungTizenAwaitingPairing = awaitingPairing
+            publish()
+        },
+        onFailed = {
+            val failed = activeSamsungTizenDevice
+            activeSamsungTizenDevice = null
+            samsungTizenConnected = false
+            samsungTizenConnecting = false
+            samsungTizenAwaitingPairing = false
+            // If the Samsung TV also exposes DLNA AVTransport, fall back cleanly.
+            val fallbackUrl = failed?.dlnaControlUrl
+            if (failed != null && fallbackUrl != null && wantsCast) {
+                activeDlnaDevice = failed
+                dlnaClient.start(fallbackUrl, failed.host)
+            } else {
+                wantsCast = false
+                stopStreamHostIfUnused()
+            }
+            publish()
+        }
+    )
+
     private var savedStateRestored = false
     private var listening = false
     private var activeScan = false
@@ -128,6 +157,7 @@ class CastDisplayController(
     private var connectedDisplayId: Int? = null
     private var activeDlnaDevice: NetworkTvDevice? = null
     private var activeWebOsDevice: NetworkTvDevice? = null
+    private var activeSamsungTizenDevice: NetworkTvDevice? = null
     private var ssdpDevices: List<NetworkTvDevice> = emptyList()
     private var presentation: ScoreboardPresentation? = null
     private var dismissingPresentation = false
@@ -138,6 +168,9 @@ class CastDisplayController(
     private var webOsConnected = false
     private var webOsConnecting = false
     private var webOsAwaitingPairing = false
+    private var samsungTizenConnected = false
+    private var samsungTizenConnecting = false
+    private var samsungTizenAwaitingPairing = false
 
     init {
         runCatching {
@@ -381,6 +414,7 @@ class CastDisplayController(
         messageChannel.detach()
         dlnaClient.stop()
         webOsClient.stop()
+        samsungTizenClient.stop()
         streamHost.stop()
         dismissPresentation()
         displayManager.unregisterDisplayListener(displayListener)
@@ -427,6 +461,18 @@ class CastDisplayController(
                 webOsClient.start(device.host)
             }
 
+            screenId.startsWith(SAMSUNG_TIZEN_PREFIX) -> {
+                val device = ssdpDevices.firstOrNull { it.id == screenId } ?: return
+                unselectActiveMediaRoute()
+                stopNetworkTvClients()
+                dismissPresentation()
+                wantsCast = true
+                connectedRouteId = null
+                connectedDisplayId = null
+                activeSamsungTizenDevice = device
+                samsungTizenClient.start(device.host)
+            }
+
             screenId.startsWith(DLNA_PREFIX) -> {
                 val device = ssdpDevices.firstOrNull { it.id == screenId } ?: return
                 val controlUrl = device.dlnaControlUrl ?: return
@@ -469,19 +515,29 @@ class CastDisplayController(
     private fun stopNetworkTvClients() {
         activeDlnaDevice = null
         activeWebOsDevice = null
+        activeSamsungTizenDevice = null
         dlnaConnected = false
         dlnaConnecting = false
         webOsConnected = false
         webOsConnecting = false
         webOsAwaitingPairing = false
+        samsungTizenConnected = false
+        samsungTizenConnecting = false
+        samsungTizenAwaitingPairing = false
         dlnaClient.stop()
         webOsClient.stop()
+        samsungTizenClient.stop()
     }
 
     private fun stopStreamHostIfUnused() {
         val castNeedsStream = !useCustomCastReceiver && connectedCastSession() != null
         val needsStream = wantsWebCast ||
-            (wantsCast && (castNeedsStream || activeDlnaDevice != null || activeWebOsDevice != null))
+            (wantsCast && (
+                castNeedsStream ||
+                    activeDlnaDevice != null ||
+                    activeWebOsDevice != null ||
+                    activeSamsungTizenDevice != null
+                ))
         if (!needsStream) {
             streamHost.stop()
         }
@@ -531,7 +587,7 @@ class CastDisplayController(
             publish()
             return
         }
-        if (activeWebOsDevice != null || activeDlnaDevice != null) {
+        if (activeWebOsDevice != null || activeSamsungTizenDevice != null || activeDlnaDevice != null) {
             dismissPresentation()
             mirror.stop()
             messageChannel.detach()
@@ -647,7 +703,8 @@ class CastDisplayController(
             presentation?.isShowing == true ||
                 hasGoogleCastSession ||
                 dlnaConnected ||
-                webOsConnected
+                webOsConnected ||
+                samsungTizenConnected
             )
         val webUrl = if (wantsWebCast && streamHost.isRunning) streamHost.baseUrl() else null
         _uiState.update { current ->
@@ -723,14 +780,20 @@ class CastDisplayController(
 
         val networkScreens = ssdpDevices.map { device ->
             val isWebOsSelected = activeWebOsDevice?.id == device.id
+            val isSamsungSelected = activeSamsungTizenDevice?.id == device.id
             val isDlnaSelected = activeDlnaDevice?.id == device.id
             ExternalDisplayInfo(
                 id = device.id,
                 name = device.name,
-                isConnected = (isWebOsSelected && webOsConnected) || (isDlnaSelected && dlnaConnected),
-                isConnecting = (isWebOsSelected && webOsConnecting) || (isDlnaSelected && dlnaConnecting),
+                isConnected = (isWebOsSelected && webOsConnected) ||
+                    (isSamsungSelected && samsungTizenConnected) ||
+                    (isDlnaSelected && dlnaConnected),
+                isConnecting = (isWebOsSelected && webOsConnecting) ||
+                    (isSamsungSelected && samsungTizenConnecting) ||
+                    (isDlnaSelected && dlnaConnecting),
                 transport = device.transport,
-                isAwaitingPairing = isWebOsSelected && webOsAwaitingPairing,
+                isAwaitingPairing = (isWebOsSelected && webOsAwaitingPairing) ||
+                    (isSamsungSelected && samsungTizenAwaitingPairing),
                 hostAddress = device.host
             )
         }
@@ -802,6 +865,7 @@ class CastDisplayController(
         const val ROUTE_PREFIX = "route:"
         const val DISPLAY_PREFIX = "display:"
         const val LG_WEBOS_PREFIX = "lgwebos:"
+        const val SAMSUNG_TIZEN_PREFIX = "samsungtizen:"
         const val DLNA_PREFIX = "dlna:"
         const val SAVED_STATE_KEY = "scoredeck_cast_state"
         const val KEY_PREVIEW_OPEN = "preview_open"

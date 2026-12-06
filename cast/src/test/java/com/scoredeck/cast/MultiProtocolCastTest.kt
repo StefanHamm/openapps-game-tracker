@@ -362,4 +362,165 @@ class MultiProtocolCastTest {
         assertEquals(1, groups[2].options.size)
         assertEquals("Office TV", groups[2].name)
     }
+
+    @Test
+    fun samsungTizenMessagesAndEventParsing_workForPairingAndBrowserLaunch() {
+        val pathNoToken = SamsungTizenCastClient.buildWebSocketPath("ScoreDeck", null)
+        assertTrue(pathNoToken.startsWith("/api/v2/channels/samsung.remote.control?name="))
+        assertFalse(pathNoToken.contains("token="))
+
+        val pathWithToken = SamsungTizenCastClient.buildWebSocketPath("ScoreDeck", "98765432")
+        assertTrue(pathWithToken.contains("&token=98765432"))
+
+        val launch = SamsungTizenCastClient.buildLaunchBrowserMessage("http://192.168.1.40:8484")
+        assertTrue(launch.contains("\"event\":\"ed.apps.launch\""))
+        assertTrue(launch.contains("\"appId\":\"org.tizen.browser\""))
+        assertTrue(launch.contains("\"action_type\":\"NATIVE_LAUNCH\""))
+        assertTrue(launch.contains("\"metaTag\":\"http://192.168.1.40:8484\""))
+
+        val connected = SamsungTizenCastClient.parseChannelEvent(
+            """{"event":"ms.channel.connect","data":{"id":"abc","token":"12345678"}}"""
+        )
+        assertEquals(SamsungTizenCastClient.ChannelEventType.CONNECTED, connected?.type)
+        assertEquals("12345678", connected?.token)
+
+        val unauthorized = SamsungTizenCastClient.parseChannelEvent(
+            """{"event":"ms.channel.unauthorized"}"""
+        )
+        assertEquals(SamsungTizenCastClient.ChannelEventType.UNAUTHORIZED, unauthorized?.type)
+
+        val timeout = SamsungTizenCastClient.parseChannelEvent(
+            """{"event":"ms.channel.timeOut"}"""
+        )
+        assertEquals(SamsungTizenCastClient.ChannelEventType.TIMEOUT, timeout?.type)
+
+        val error = SamsungTizenCastClient.parseChannelEvent(
+            """{"event":"ms.error","data":{"message":"denied"}}"""
+        )
+        assertEquals(SamsungTizenCastClient.ChannelEventType.ERROR, error?.type)
+        assertEquals("denied", error?.detail)
+    }
+
+    @Test
+    fun samsungTizenDiscovery_identifiesCandidateAndParsesApiV2Json() {
+        val response = SsdpResponse(
+            location = "http://192.168.1.80:7676/smp_3_",
+            st = SsdpDiscovery.ST_SAMSUNG_TIZEN,
+            usn = "uuid:sam-1::urn:samsung.com:device:RemoteControlReceiver:1",
+            server = "Tizen/6.5 UPnP/1.0",
+            sourceHost = "192.168.1.80"
+        )
+        assertTrue(SsdpDiscovery.isSamsungTizenCandidate(response, null))
+
+        val apiJson = """
+            {
+              "device": {
+                "OS": "Tizen",
+                "TokenAuthSupport": "true",
+                "duid": "uuid:sam-1",
+                "name": "[TV] Samsung QLED 65"
+              }
+            }
+        """.trimIndent()
+        val info = SsdpDiscovery.parseSamsungApiInfo(apiJson)
+        assertNotNull(info)
+        assertEquals("Samsung QLED 65", info!!.name)
+        assertEquals("uuid:sam-1", info.id)
+        assertEquals("Tizen", info.os)
+        assertTrue(info.tokenAuthSupport)
+        assertTrue(SsdpDiscovery.isSamsungTizenApiInfo(info))
+
+        val soundbarDesc = UpnpDeviceDescription(
+            friendlyName = "Samsung Q990C Soundbar",
+            manufacturer = "Samsung Electronics",
+            modelName = "HW-Q990C",
+            modelDescription = "Wireless Soundbar",
+            udn = "uuid:sb-1",
+            avTransportControlUrl = null
+        )
+        val dlnaOnlyResponse = SsdpResponse(
+            location = "http://192.168.1.81:9197/dmr",
+            st = SsdpDiscovery.ST_AV_TRANSPORT,
+            usn = "uuid:sb-1",
+            server = "Linux UPnP/1.0",
+            sourceHost = "192.168.1.81"
+        )
+        assertFalse(SsdpDiscovery.isSamsungTizenCandidate(dlnaOnlyResponse, soundbarDesc))
+    }
+
+    @Test
+    fun dlnaMetadataModes_includeSimpleDidlFallbackAndPreserveOrder() {
+        val simple = DlnaCastClient.buildSetUriEnvelope(
+            imageUrl = "http://192.168.1.10:8484/scoreboard.jpg?v=2",
+            metadataMode = DlnaCastClient.DlnaMetadataMode.SIMPLE_DIDL
+        )
+        assertTrue(simple.contains("object.item.imageItem.photo"))
+        assertTrue(simple.contains("http-get:*:image/jpeg:*"))
+        assertFalse(simple.contains("DLNA.ORG_PN=JPEG_LRG"))
+
+        assertEquals(
+            listOf(
+                DlnaCastClient.DlnaMetadataMode.FULL_DLNA,
+                DlnaCastClient.DlnaMetadataMode.SIMPLE_DIDL,
+                DlnaCastClient.DlnaMetadataMode.EMPTY
+            ),
+            DlnaCastClient.DlnaMetadataMode.fallbackOrder(DlnaCastClient.DlnaMetadataMode.FULL_DLNA)
+        )
+    }
+
+    @Test
+    fun groupDisplaysByTv_prioritizesSamsungTizenBeforePresentationAndDlna() {
+        val displays = listOf(
+            ExternalDisplayInfo(
+                id = "dlna:192.168.1.90",
+                name = "Family Room QLED",
+                transport = CastTransport.DLNA,
+                hostAddress = "192.168.1.90"
+            ),
+            ExternalDisplayInfo(
+                id = "route:wfd-90",
+                name = "Family Room QLED",
+                transport = CastTransport.PRESENTATION
+            ),
+            ExternalDisplayInfo(
+                id = "samsungtizen:192.168.1.90",
+                name = "Family Room QLED",
+                transport = CastTransport.SAMSUNG_TIZEN,
+                hostAddress = "192.168.1.90"
+            )
+        )
+        val groups = groupDisplaysByTv(displays)
+        assertEquals(1, groups.size)
+        assertEquals(
+            listOf(CastTransport.SAMSUNG_TIZEN, CastTransport.PRESENTATION, CastTransport.DLNA),
+            groups[0].options.map { it.transport }
+        )
+    }
+
+    @Test
+    fun bindPreferredServerSocket_picksAvailablePreferredPortOrFallsBack() {
+        val occupied = java.net.ServerSocket(0)
+        try {
+            val probe = java.net.ServerSocket(0)
+            val freePort = probe.localPort
+            probe.close()
+
+            val bound = bindPreferredServerSocket(intArrayOf(occupied.localPort, freePort))
+            try {
+                assertEquals(freePort, bound.localPort)
+            } finally {
+                bound.close()
+            }
+
+            val ephemeral = bindPreferredServerSocket(intArrayOf(occupied.localPort))
+            try {
+                assertTrue(ephemeral.localPort > 0)
+                assertTrue(ephemeral.localPort != occupied.localPort)
+            } finally {
+                ephemeral.close()
+            }
+        } finally {
+            occupied.close()
+        }
+    }
 }
