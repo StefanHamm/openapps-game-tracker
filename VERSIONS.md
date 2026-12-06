@@ -12,8 +12,9 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | :--- | :--- | :--- | :--- | :--- |
 | `:apps:commander` | App | `0.1.6` | 7 | `commander/v0.1.6` |
 | `:apps:flipseven` | App | `0.1.9` | 10 | `flipseven/v0.1.9` |
-| `:apps:hub` | App | `0.4.7` | 17 | `hub/v0.4.7` |
+| `:apps:hub` | App | `0.5.0` | 18 | `hub/v0.5.0` |
 | `:apps:kniffel` | App | `0.1.4` | 5 | `kniffel/v0.1.4` |
+| `:apps:poker` | App | `0.1.0` | 1 | `poker/v0.1.0` |
 | `:apps:scrabble` | App | `0.1.8` | 9 | `scrabble/v0.1.8` |
 | `:apps:sushigo` | App | `0.1.9` | 10 | `sushigo/v0.1.9` |
 | `:apps:template` | App | `0.1.8` | 9 | `template/v0.1.8` |
@@ -21,6 +22,7 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:games:commander` | Tracker | `0.2.3` | — | `games/commander/v0.2.3` |
 | `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
+| `:games:poker` | Tracker | `0.1.0` | — | `games/poker/v0.1.0` |
 | `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
 | `:games:sushigo` | Tracker | `0.1.5` | — | `games/sushigo/v0.1.5` |
 | `:games:wizard` | Tracker | `0.3.0` | — | `games/wizard/v0.3.0` |
@@ -103,6 +105,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-07** — `v0.5.0` (code `18`): Add Poker chip tracker and side/split-pot calculator
 - **2026-12-06** — `v0.4.7` (code `17`): Keep running matches when closing the app
 - **2026-12-06** — `v0.4.6` (code `16`): Disable SpyNet game counter
 - **2026-12-05** — `v0.4.5` (code `15`): Clean up MTG Commander tabletop layout so life totals stay prominent and enlarge the per-player Counters button

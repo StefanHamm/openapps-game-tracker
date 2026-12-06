@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Back stacked casino teal poker chip -->
+    <group
+        android:pivotX="42"
+        android:pivotY="48"
+        android:rotation="-14">
+        <path
+            android:fillColor="#3A000000"
+            android:pathData="M41,49 m-19,0 a19,19 0 1,0 38,0 a19,19 0 1,0 -38,0" />
+        <path android:pathData="M40,47 m-19,0 a19,19 0 1,0 38,0 a19,19 0 1,0 -38,0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="59"
+                    android:endY="66"
+                    android:startX="21"
+                    android:startY="28"
+                    android:type="linear">
+                    <item android:color="#2DD4BF" android:offset="0.0" />
+                    <item android:color="#0F766E" android:offset="0.65" />
+                    <item android:color="#115E59" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- Outer edge stripes -->
+        <path android:fillColor="#F0FDFA" android:pathData="M37.5,28 h5 v5.5 h-5 z" />
+        <path android:fillColor="#F0FDFA" android:pathData="M37.5,60.5 h5 v5.5 h-5 z" />
+        <path android:fillColor="#F0FDFA" android:pathData="M21,44.5 h5.5 v5 h-5.5 z" />
+        <path android:fillColor="#F0FDFA" android:pathData="M53.5,44.5 h5.5 v5 h-5.5 z" />
+        <path
+            android:fillColor="#0F766E"
+            android:strokeColor="#CCFBF1"
+            android:strokeWidth="1.6"
+            android:pathData="M40,47 m-11.5,0 a11.5,11.5 0 1,0 23,0 a11.5,11.5 0 1,0 -23,0" />
+    </group>
+
+    <!-- Front hero crimson & ivory poker chip with spade emblem -->
+    <group>
+        <!-- Soft drop shadow -->
+        <path
+            android:fillColor="#48000000"
+            android:pathData="M61,59 m-22,0 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0" />
+        <!-- Crimson chip body -->
+        <path android:pathData="M60,57 m-22,0 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="82"
+                    android:endY="79"
+                    android:startX="38"
+                    android:startY="35"
+                    android:type="linear">
+                    <item android:color="#EF4444" android:offset="0.0" />
+                    <item android:color="#DC2626" android:offset="0.55" />
+                    <item android:color="#991B1B" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- 4 cardinal ivory chip edge inlays -->
+        <path android:fillColor="#FFFBEB" android:pathData="M57,35 h6 v5.8 h-6 z" />
+        <path android:fillColor="#FFFBEB" android:pathData="M57,73.2 h6 v5.8 h-6 z" />
+        <path android:fillColor="#FFFBEB" android:pathData="M38,54 h5.8 v6 h-5.8 z" />
+        <path android:fillColor="#FFFBEB" android:pathData="M76.2,54 h5.8 v6 h-5.8 z" />
+        <!-- 4 diagonal gold accent inlays -->
+        <group android:pivotX="60" android:pivotY="57" android:rotation="45">
+            <path android:fillColor="#FBBF24" android:pathData="M57.6,35.4 h4.8 v5.2 h-4.8 z" />
+            <path android:fillColor="#FBBF24" android:pathData="M57.6,73.4 h4.8 v5.2 h-4.8 z" />
+            <path android:fillColor="#FBBF24" android:pathData="M38.4,54.6 h5.2 v4.8 h-5.2 z" />
+            <path android:fillColor="#FBBF24" android:pathData="M76.4,54.6 h5.2 v4.8 h-5.2 z" />
+        </group>
+        <!-- Crisp ivory inner medallion -->
+        <path android:pathData="M60,57 m-14.2,0 a14.2,14.2 0 1,0 28.4,0 a14.2,14.2 0 1,0 -28.4,0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="74"
+                    android:endY="71"
+                    android:startX="46"
+                    android:startY="43"
+                    android:type="linear">
+                    <item android:color="#FFFFFF" android:offset="0.0" />
+                    <item android:color="#FEF2F2" android:offset="0.7" />
+                    <item android:color="#FEE2E2" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- Gold inner ring hairline -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#D97706"
+            android:strokeWidth="1.2"
+            android:pathData="M60,57 m-12.2,0 a12.2,12.2 0 1,0 24.4,0 a12.2,12.2 0 1,0 -24.4,0" />
+        <!-- Center Spade emblem -->
+        <path
+            android:fillColor="#111827"
+            android:pathData="M60,48.2 C60,48.2 52.8,54.4 52.8,58.6 C52.8,61.2 54.8,62.8 57.1,62.8 C58.3,62.8 59.3,62.2 60,61.3 C60.7,62.2 61.7,62.8 62.9,62.8 C65.2,62.8 67.2,61.2 67.2,58.6 C67.2,54.4 60,48.2 60,48.2 Z M58.9,61.4 L57.4,65.6 L62.6,65.6 L61.1,61.4 Z" />
+    </group>
+</vector>

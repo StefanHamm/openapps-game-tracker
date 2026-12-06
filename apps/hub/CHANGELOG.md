@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.5.0] - 2026-12-07
+
+- Add Poker chip tracker and side/split-pot calculator
+
 ## [0.4.7] - 2026-12-06
 
 - Keep running matches when closing the app

@@ -4,6 +4,7 @@ import com.scoredeck.core.game.GameTrackerPlugin
 import com.scoredeck.games.commander.CommanderPlugin
 import com.scoredeck.games.flipseven.Flip7Plugin
 import com.scoredeck.games.kniffel.KniffelPlugin
+import com.scoredeck.games.poker.PokerPlugin
 import com.scoredeck.games.scrabble.ScrabblePlugin
 import com.scoredeck.games.sushigo.SushiGoPlugin
 import com.scoredeck.games.wizard.WizardPlugin
@@ -22,6 +23,7 @@ object GameRegistry {
         ScrabblePlugin,
         SushiGoPlugin,
         CommanderPlugin,
-        KniffelPlugin
+        KniffelPlugin,
+        PokerPlugin
     )
 }

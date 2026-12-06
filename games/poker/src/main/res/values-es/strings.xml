@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="poker_game_title">Póker</string>
+    <string name="poker_tagline">Contador de fichas y botes divididos</string>
+    <string name="poker_launcher_subtitle">Controla fichas, recompras, victorias y calcula botes paralelos o divididos</string>
+    <string name="poker_all_games">Todos los juegos</string>
+    <string name="poker_player_count">Póker admite de 2 a 10 jugadores. Este grupo tiene %1$d.</string>
+
+    <!-- Launcher Setup -->
+    <string name="poker_stack_badge">Stack %1$d</string>
+    <string name="poker_blinds_badge">Ciegas %1$d / %2$d</string>
+    <string name="poker_blinds_ante_badge">%1$d / %2$d · Ante %3$d</string>
+    <string name="poker_seating_order_title">Orden en mesa</string>
+    <string name="poker_seating_order_hint">Define Dealer (D), Ciega Pequeña (SB), Ciega Grande (BB) y prioridad de ficha impar.</string>
+    <string name="poker_starting_stack_title">Fichas iniciales (Buy-in)</string>
+    <string name="poker_custom_stack_label">Fichas iniciales personalizadas</string>
+    <string name="poker_blinds_section_title">Ciegas</string>
+    <string name="poker_chip_unit_label">Ficha mínima</string>
+
+    <!-- Seat Roles -->
+    <string name="poker_role_dealer_short">D</string>
+    <string name="poker_role_dealer_sb_short">D / SB</string>
+    <string name="poker_role_sb_short">SB</string>
+    <string name="poker_role_bb_short">BB</string>
+
+    <!-- Live Tracker -->
+    <string name="poker_table_total_badge">Mesa %1$d</string>
+    <string name="poker_table_mismatch_badge">Mesa %1$d (%2$s)</string>
+    <string name="poker_open_pot_calc">Calculadora de botes</string>
+    <string name="poker_next_dealer">Sig. Dealer</string>
+    <string name="poker_cash_out_button">Liquidar</string>
+    <string name="poker_tools_button">Utilidades</string>
+    <string name="poker_buyin_count_inline">%1$d× Buy-in · %2$d</string>
+    <string name="poker_buyin_and_net_inline">Buy-in %1$d · Neto %2$s</string>
+    <string name="poker_sitting_out_badge">Fuera</string>
+    <string name="poker_wins_label">Botes ganados</string>
+    <string name="poker_net_even">Par</string>
+    <string name="poker_net_short">Neto %1$s</string>
+    <string name="poker_edit_player_cd">Editar fichas y opciones del jugador</string>
+    <string name="poker_rebuy_quick">Recompra +%1$d</string>
+    <string name="poker_recent_pots_title">Botes registrados (%1$d)</string>
+    <string name="poker_pots_count_short">%1$d botes</string>
+
+    <!-- Pot Calculator Sheet -->
+    <string name="poker_pot_calc_title">Calculadora de botes</string>
+    <string name="poker_calc_mode_side_pots">Botes paralelos</string>
+    <string name="poker_calc_mode_quick_split">División rápida</string>
+    <string name="poker_contributions_title">Aportes al bote</string>
+    <string name="poker_contributions_hint">Introduce lo que aportó cada jugador. Marca Fold para conservar fichas muertas.</string>
+    <string name="poker_clear_inputs">Limpiar</string>
+    <string name="poker_stack_inline">Stack: %1$d</string>
+    <string name="poker_all_in_short">All-in</string>
+    <string name="poker_fold_short">Fold</string>
+    <string name="poker_dead_chips_label">Fichas muertas / Antes</string>
+    <string name="poker_dead_chips_hint">Ciegas o antes extra para el bote principal</string>
+    <string name="poker_pot_breakdown_title">Desglose de botes</string>
+    <string name="poker_total_pot_badge">Bote %1$d</string>
+    <string name="poker_main_pot_title">Bote principal</string>
+    <string name="poker_side_pot_title">Bote paralelo %1$d</string>
+    <string name="poker_uncalled_bet_title">Apuesta no igualada</string>
+    <string name="poker_uncalled_return_desc">Devuelta directamente a %1$s</string>
+    <string name="poker_auto_winner_desc">Ganado automáticamente por %1$s</string>
+    <string name="poker_no_eligible_players">Se necesita al menos un jugador activo.</string>
+    <string name="poker_select_winners_hint">Toca 1 ganador o varios para dividir:</string>
+    <string name="poker_split_ways_badge">Dividido %1$d×</string>
+    <string name="poker_quick_split_hint">Introduce un bote total y toca los ganadores para repartirlo sin registrar apuestas.</string>
+    <string name="poker_total_pot_input_label">Bote total</string>
+    <string name="poker_payout_summary_title">Reparto</string>
+    <string name="poker_odd_chip_note">Incluye +%1$d ficha impar (izq. del dealer)</string>
+    <string name="poker_rotate_dealer_after_apply">Mover botón de Dealer al aplicar</string>
+    <string name="poker_apply_to_tracker">Aplicar a stacks</string>
+    <string name="poker_award_pot_button">Acreditar ganador(es)</string>
+
+    <!-- Settlement / Cash-Out Sheet -->
+    <string name="poker_settlement_title">Cierre y cuentas</string>
+    <string name="poker_chips_balanced">Cuadrado · %1$d fichas en mesa</string>
+    <string name="poker_chips_mismatch">Contadas %1$d vs. Buy-ins %2$d (%3$s)</string>
+    <string name="poker_settlement_hint">Puedes introducir aquí el conteo final de fichas de cada jugador al terminar.</string>
+    <string name="poker_final_stacks_title">Conteo final</string>
+    <string name="poker_transfers_title">Transferencias sugeridas</string>
+    <string name="poker_transfers_even">Todos están a cero — sin pagos pendientes.</string>
+
+    <!-- Tools Sheet -->
+    <string name="poker_tools_title">Utilidades de mesa</string>
+    <string name="poker_blind_timer_title">Reloj de ciegas</string>
+    <string name="poker_timer_minutes_short">%1$d min</string>
+    <string name="poker_timer_start">Iniciar</string>
+    <string name="poker_timer_pause">Pausar</string>
+    <string name="poker_timer_reset">Reiniciar</string>
+    <string name="poker_blinds_double">2× Ciegas</string>
+    <string name="poker_sb_short">SB</string>
+    <string name="poker_bb_short">BB</string>
+    <string name="poker_ante_short">Ante</string>
+    <string name="poker_save_blinds">Guardar ciegas</string>
+    <string name="poker_hand_rankings_title">Jerarquía de manos</string>
+    <string name="poker_hand_royal_flush">Escalera Real</string>
+    <string name="poker_hand_straight_flush">Escalera de Color</string>
+    <string name="poker_hand_four_kind">Póker</string>
+    <string name="poker_hand_full_house">Full</string>
+    <string name="poker_hand_flush">Color</string>
+    <string name="poker_hand_straight">Escalera</string>
+    <string name="poker_hand_three_kind">Trío</string>
+    <string name="poker_hand_two_pair">Doble Pareja</string>
+    <string name="poker_hand_one_pair">Pareja</string>
+    <string name="poker_hand_high_card">Carta Alta</string>
+
+    <!-- Player Edit Dialog -->
+    <string name="poker_exact_chips_label">Fichas actuales</string>
+    <string name="poker_rebuy_amount_label">Recompra / Add-on</string>
+    <string name="poker_rebuy_button">Recompra</string>
+    <string name="poker_make_dealer">Hacer Dealer</string>
+    <string name="poker_sit_out">Ausentarse</string>
+    <string name="poker_rejoin_table">Volver</string>
+    <string name="poker_save_chips">Guardar</string>
+</resources>
