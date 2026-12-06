@@ -195,7 +195,7 @@ function Invoke-DevAdb {
 
 function Get-DiscoveredGames {
     $content = Get-Content -Path $SettingsFile -Raw
-    $matches = [regex]::Matches($content, 'include\(\s*":games:([A-Za-z0-9_-]+)"\s*\)')
+    $matches = [regex]::Matches($content, '(?m)^\s*include\(\s*":games:([A-Za-z0-9_-]+)"\s*\)')
     $games = New-Object System.Collections.Generic.List[string]
     foreach ($m in $matches) {
         $name = $m.Groups[1].Value

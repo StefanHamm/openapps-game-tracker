@@ -58,7 +58,8 @@ dependencies {
     implementation(project(":games:wizard"))
     implementation(project(":games:scrabble"))
     implementation(project(":games:sushigo"))
-    implementation(project(":games:spynet"))
+    // Disabled: SpyNet
+    // implementation(project(":games:spynet"))
     implementation(project(":games:commander"))
     implementation(project(":games:kniffel"))
 

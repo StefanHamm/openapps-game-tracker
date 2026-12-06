@@ -12,10 +12,9 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | :--- | :--- | :--- | :--- | :--- |
 | `:apps:commander` | App | `0.1.5` | 6 | `commander/v0.1.5` |
 | `:apps:flipseven` | App | `0.1.8` | 9 | `flipseven/v0.1.8` |
-| `:apps:hub` | App | `0.4.5` | 15 | `hub/v0.4.5` |
+| `:apps:hub` | App | `0.4.6` | 16 | `hub/v0.4.6` |
 | `:apps:kniffel` | App | `0.1.3` | 4 | `kniffel/v0.1.3` |
 | `:apps:scrabble` | App | `0.1.7` | 8 | `scrabble/v0.1.7` |
-| `:apps:spynet` | App | `0.1.7` | 8 | `spynet/v0.1.7` |
 | `:apps:sushigo` | App | `0.1.8` | 9 | `sushigo/v0.1.8` |
 | `:apps:template` | App | `0.1.8` | 9 | `template/v0.1.8` |
 | `:apps:wizard` | App | `0.1.8` | 9 | `wizard/v0.1.8` |
@@ -23,7 +22,6 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
 | `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
-| `:games:spynet` | Tracker | `0.2.3` | — | `games/spynet/v0.2.3` |
 | `:games:sushigo` | Tracker | `0.1.5` | — | `games/sushigo/v0.1.5` |
 | `:games:wizard` | Tracker | `0.3.0` | — | `games/wizard/v0.3.0` |
 | `:cast` | Platform | `0.1.3` | — | `cast/v0.1.3` |
@@ -105,6 +103,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-06** — `v0.4.6` (code `16`): Disable SpyNet game counter
 - **2026-12-05** — `v0.4.5` (code `15`): Clean up MTG Commander tabletop layout so life totals stay prominent and enlarge the per-player Counters button
 - **2026-12-05** — `v0.4.4` (code `14`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.4.3` (code `13`): Commander life totals stay put, and -1 and +1 are real buttons

@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.4.6] - 2026-12-06
+
+- Disable SpyNet game counter
+
 ## [0.4.5] - 2026-12-05
 
 - Clean up MTG Commander tabletop layout so life totals stay prominent and enlarge the per-player Counters button
