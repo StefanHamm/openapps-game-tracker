@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:commander`. Updated by `bumpVersion`.
 
+## [0.1.6] - 2026-12-06
+
+- Keep running matches when closing the app
+
 ## [0.1.5] - 2026-12-05
 
 - Clean up MTG Commander tabletop layout so life totals stay prominent and enlarge the per-player Counters button

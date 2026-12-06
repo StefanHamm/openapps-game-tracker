@@ -41,12 +41,15 @@ import com.scoredeck.stats.ui.StatsOverlaySheets
 import com.scoredeck.stats.ui.StatsScreen
 import com.scoredeck.stats.viewmodel.StatsViewModel
 import com.scoredeck.sync.ui.LocalSyncSheet
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Holds active [GameController] instances and the [NearbyLocalSyncManager] across
@@ -54,10 +57,16 @@ import kotlinx.coroutines.launch
  */
 class SyncedGameSessionViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val activeMatchStore = ActiveMatchStore(application.applicationContext)
     private val controllers = mutableMapOf<String, GameController>()
+    private val observedGameIds = mutableSetOf<String>()
     private val _selectedGameId = MutableStateFlow<String?>(null)
     val selectedGameId: StateFlow<String?> = _selectedGameId.asStateFlow()
 
+    private val _isRestored = MutableStateFlow(false)
+    val isRestored: StateFlow<Boolean> = _isRestored.asStateFlow()
+
+    private var hasStartedRestore = false
     private var hostBroadcastJob: Job? = null
 
     val syncManager: NearbyLocalSyncManager = NearbyLocalSyncManager(
@@ -80,10 +89,41 @@ class SyncedGameSessionViewModel(application: Application) : AndroidViewModel(ap
 
     fun registerPlugins(plugins: List<GameTrackerPlugin>, autoSelectSingle: Boolean) {
         plugins.forEach { plugin ->
-            controllers.getOrPut(plugin.descriptor.id) { plugin.createController() }
+            val controller = controllers.getOrPut(plugin.descriptor.id) { plugin.createController() }
+            if (observedGameIds.add(controller.gameId)) {
+                observePersistence(controller)
+            }
         }
         if (autoSelectSingle && _selectedGameId.value == null && plugins.size == 1) {
             _selectedGameId.value = plugins.first().descriptor.id
+        }
+        if (!hasStartedRestore) {
+            hasStartedRestore = true
+            viewModelScope.launch {
+                val persisted = withContext(Dispatchers.IO) { activeMatchStore.load() }
+                val restoredSelection = ActiveMatchPersistence.restore(
+                    persisted = persisted,
+                    controllers = controllers,
+                    currentSelectedGameId = _selectedGameId.value,
+                    autoSelectSingle = autoSelectSingle
+                )
+                if (_selectedGameId.value == null && restoredSelection != null) {
+                    _selectedGameId.value = restoredSelection
+                }
+                _isRestored.value = true
+            }
+        }
+    }
+
+    private fun observePersistence(controller: GameController) {
+        viewModelScope.launch {
+            controller.stateVersion.drop(1).collect {
+                if (syncManager.state.value.role == SyncRole.GUEST) return@collect
+                activeMatchStore.saveSnapshotAsync(
+                    gameId = controller.gameId,
+                    snapshotJson = controller.exportSyncSnapshotJson()
+                )
+            }
         }
     }
 
@@ -91,6 +131,9 @@ class SyncedGameSessionViewModel(application: Application) : AndroidViewModel(ap
 
     fun selectGame(gameId: String?) {
         _selectedGameId.value = gameId
+        if (syncManager.state.value.role != SyncRole.GUEST) {
+            activeMatchStore.saveSelectedGameIdAsync(gameId)
+        }
     }
 
     fun startHosting(gameId: String, gameTitle: String) {
@@ -435,8 +478,65 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
         showLocalSyncSheet = true
     }
 
+    @Composable
+    override fun rememberPlayableGames(): List<GameDescriptor> =
+        gamePlugins.map { it.descriptor }
+
+    @Composable
+    override fun rememberActiveMatchesByGame(): Map<String, ActiveGroupPlayMatch> {
+        val syncState by sessionViewModel.syncState.collectAsStateWithLifecycle()
+        return gamePlugins.mapNotNull { plugin ->
+            val controller = checkNotNull(sessionViewModel.controllerFor(plugin.descriptor.id)) {
+                "Missing controller for ${plugin.descriptor.id}"
+            }
+            val running by controller.hasActiveMatch.collectAsStateWithLifecycle()
+            val activeGroup by controller.activeGroupName.collectAsStateWithLifecycle()
+            val stateVersion by controller.stateVersion.collectAsStateWithLifecycle()
+            val title = stringResource(plugin.descriptor.titleRes)
+            val gameId = plugin.descriptor.id
+            val isSyncedGuest = syncState.isGuest && syncState.activeGameId == gameId
+            val canSaveProgress = remember(controller, stateVersion, isSyncedGuest, running) {
+                running && !isSyncedGuest && controller.buildCompletedMatchRecord() != null
+            }
+            if (!running) return@mapNotNull null
+            gameId to ActiveGroupPlayMatch(
+                gameTitle = title,
+                activeGroupName = activeGroup?.takeIf { it.isNotBlank() },
+                canSaveProgress = canSaveProgress,
+                isSyncedGuest = isSyncedGuest
+            )
+        }.toMap()
+    }
+
     override fun onPlayWithGroup(group: PlayerGroup) {
         val gameId = resolveGroupPlayGameId() ?: return
+        startGroupOnGame(group, gameId)
+    }
+
+    override fun onPlayGroupWithGame(group: PlayerGroup, game: GameDescriptor) {
+        startGroupOnGame(group, game.id)
+    }
+
+    override fun onReplaceGameWithGroup(group: PlayerGroup, savePrevious: Boolean) {
+        val gameId = resolveGroupPlayGameId() ?: return
+        replaceGroupOnGame(group, gameId, savePrevious)
+    }
+
+    override fun onReplaceGroupWithGame(group: PlayerGroup, game: GameDescriptor, savePrevious: Boolean) {
+        replaceGroupOnGame(group, game.id, savePrevious)
+    }
+
+    override fun onResumeGroupPlayGame() {
+        val gameId = resolveGroupPlayGameId() ?: return
+        sessionViewModel.selectGame(gameId)
+    }
+
+    override fun onResumeGroupGame(game: GameDescriptor) {
+        if (sessionViewModel.controllerFor(game.id) == null) return
+        sessionViewModel.selectGame(game.id)
+    }
+
+    private fun startGroupOnGame(group: PlayerGroup, gameId: String) {
         val controller = sessionViewModel.controllerFor(gameId) ?: return
         val syncState = sessionViewModel.syncState.value
         val isSyncedGuest = syncState.isGuest && syncState.activeGameId == gameId
@@ -449,8 +549,7 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
         )
     }
 
-    override fun onReplaceGameWithGroup(group: PlayerGroup, savePrevious: Boolean) {
-        val gameId = resolveGroupPlayGameId() ?: return
+    private fun replaceGroupOnGame(group: PlayerGroup, gameId: String, savePrevious: Boolean) {
         val controller = sessionViewModel.controllerFor(gameId) ?: return
         val syncState = sessionViewModel.syncState.value
         val isSyncedGuest = syncState.isGuest && syncState.activeGameId == gameId
@@ -465,11 +564,6 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
             },
             onDisconnectSync = sessionViewModel::disconnectSync
         )
-    }
-
-    override fun onResumeGroupPlayGame() {
-        val gameId = resolveGroupPlayGameId() ?: return
-        sessionViewModel.selectGame(gameId)
     }
 
     /**
@@ -488,6 +582,9 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
         groups: List<PlayerGroup>,
         onGoToGroups: () -> Unit
     ) {
+        val isRestored by sessionViewModel.isRestored.collectAsStateWithLifecycle()
+        if (!isRestored) return
+
         val coreState by coreViewModel.uiState.collectAsStateWithLifecycle()
         val selectedId by sessionViewModel.selectedGameId.collectAsStateWithLifecycle()
         val syncState by sessionViewModel.syncState.collectAsStateWithLifecycle()

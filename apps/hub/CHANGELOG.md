@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.4.7] - 2026-12-06
+
+- Keep running matches when closing the app
+
 ## [0.4.6] - 2026-12-06
 
 - Disable SpyNet game counter

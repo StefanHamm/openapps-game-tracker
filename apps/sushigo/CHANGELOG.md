@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:sushigo`. Updated by `bumpVersion`.
 
+## [0.1.9] - 2026-12-06
+
+- Keep running matches when closing the app
+
 ## [0.1.8] - 2026-12-05
 
 - Release builds of Sushi Go can be packaged

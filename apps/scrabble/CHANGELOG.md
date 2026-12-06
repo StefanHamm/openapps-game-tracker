@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:scrabble`. Updated by `bumpVersion`.
 
+## [0.1.8] - 2026-12-06
+
+- Keep running matches when closing the app
+
 ## [0.1.7] - 2026-12-05
 
 - Commander stats follow life and the winner, not starting life as points
