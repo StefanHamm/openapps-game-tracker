@@ -39,7 +39,7 @@ Canonical rule & full rubric: [`.cursor/rules/module-versioning.mdc`](.cursor/ru
 
 ## 3. Dual-Ship Game Architecture
 
-Every game counter / score tracker must ship **both** as a reusable library (`:games:<game>`, bundled in `:apps:hub`) and as a standalone app (`:apps:<game>`). See [`.cursor/rules/game-app-architecture.mdc`](.cursor/rules/game-app-architecture.mdc) for the complete checklist.
+Every game counter / score tracker must ship **both** as a reusable library (`:games:<game>`, bundled in `:apps:hub`) and as a standalone app (`:apps:<game>`). Use the `create-game` skill ([`.agents/skills/create-game/SKILL.md`](.agents/skills/create-game/SKILL.md)) and its scaffolding script (`.agents/skills/create-game/scripts/scaffold-game.ps1`) when adding a new game. See [`.cursor/rules/game-app-architecture.mdc`](.cursor/rules/game-app-architecture.mdc) for the complete checklist.
 
 ## 4. Visual Screenshot Capture & Layout Audit
 
