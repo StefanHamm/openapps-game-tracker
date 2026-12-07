@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.9.0] - 2026-12-08
+
+- Add 6 nimmt! score tracker (Classic & Tactics) with Quick Keypad and Bullhead Card Tally
+
 ## [0.8.0] - 2026-12-08
 
 - Add Skyjo score tracker (Classic & Action) with Quick Score keypad, color-coded Card Tally, and automatic doubling

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sixnimmt_game_title">¡Toma 6!</string>
+    <string name="sixnimmt_tagline">Contador de cabezas de buey</string>
+    <string name="sixnimmt_launcher_subtitle">Fin al llegar a 66</string>
+    <string name="sixnimmt_all_games">Todos</string>
+
+    <!-- Launcher setup -->
+    <string name="sixnimmt_rules_section">Modo y mazo</string>
+    <string name="sixnimmt_variant_classic">Clásico</string>
+    <string name="sixnimmt_variant_tactics">Táctico</string>
+    <string name="sixnimmt_variant_classic_desc">Mazo completo 1–104. Gana quien tenga menos bueyes al llegar al límite.</string>
+    <string name="sixnimmt_variant_tactics_desc">Modo profesional: solo cartas 1–%1$d (%2$d jugadores), todas conocidas.</string>
+    <string name="sixnimmt_variant_tactics_generic_desc">Modo profesional: solo cartas 1–(jugadores × 10 + 4).</string>
+    <string name="sixnimmt_tactics_deck_badge">Cartas 1–%1$d</string>
+    <string name="sixnimmt_target_section">Límite de bueyes</string>
+    <string name="sixnimmt_target_custom_hint">La partida termina cuando alguien llega a este límite</string>
+    <string name="sixnimmt_player_count_note">¡Toma 6! oficial admite 2–10 jugadores (actual: %1$d).</string>
+
+    <!-- Bullhead quick reference -->
+    <string name="sixnimmt_guide_title">Valor de bueyes</string>
+    <string name="sixnimmt_tier_1_hint">Resto</string>
+    <string name="sixnimmt_tier_2_hint">×5</string>
+    <string name="sixnimmt_tier_3_hint">×10</string>
+    <string name="sixnimmt_tier_5_hint">11–99</string>
+    <string name="sixnimmt_tier_7_hint">Carta 55</string>
+
+    <!-- Live game controls -->
+    <string name="sixnimmt_mode_quick">Teclado</string>
+    <string name="sixnimmt_mode_cards">Cartas</string>
+    <string name="sixnimmt_round_sum_badge">Ronda: +%1$d</string>
+    <string name="sixnimmt_enter_score">Introducir bueyes</string>
+    <string name="sixnimmt_tap_to_score">Toca para puntuar</string>
+    <string name="sixnimmt_clean_zero_short">0 Limpio</string>
+    <string name="sixnimmt_clean_badge">Limpio</string>
+    <string name="sixnimmt_card55_badge">55!</string>
+    <string name="sixnimmt_over_limit_badge">Sobre %1$d</string>
+    <string name="sixnimmt_next_player">Sig.</string>
+    <string name="sixnimmt_done_player">Listo</string>
+    <string name="sixnimmt_clear">Borrar</string>
+    <string name="sixnimmt_undo_card">Atrás</string>
+    <string name="sixnimmt_cards_header">Cartas (%1$d)</string>
+    <string name="sixnimmt_bullheads_unit">%1$d bueyes</string>
+    <string name="sixnimmt_bullhead_singular">1 buey</string>
+
+    <!-- Winner & TV -->
+    <string name="sixnimmt_winner_tie_title">Empate: %1$s</string>
+    <string name="sixnimmt_winner_subtitle">Límite %1$d en ronda %2$d • Mínimo: %3$d</string>
+    <string name="sixnimmt_tv_lowest_wins">Menos gana</string>
+    <string name="sixnimmt_tv_clean">0 Limpio</string>
+    <string name="sixnimmt_tv_card55">Carta 55</string>
+</resources>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+
+    <!-- Shared in-app icon matching apps/sixnimmt/ic_launcher_foreground.xml without adaptive padding -->
+    <group android:translateX="-18" android:translateY="-18">
+        <!-- Back golden bullhead card peeking from the 5-card row -->
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:rotation="-12"
+            android:translateX="-7"
+            android:translateY="-1">
+            <path
+                android:fillColor="#3C000000"
+                android:pathData="M37,28 L71,28 C74.3,28 77,30.7 77,34 L77,78 C77,81.3 74.3,84 71,84 L37,84 C33.7,84 31,81.3 31,78 L31,34 C31,30.7 33.7,28 37,28 Z" />
+            <path android:pathData="M36,26 L70,26 C73.3,26 76,28.7 76,32 L76,76 C76,79.3 73.3,82 70,82 L36,82 C32.7,82 30,79.3 30,76 L30,32 C30,28.7 32.7,26 36,26 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="76"
+                        android:endY="82"
+                        android:startX="30"
+                        android:startY="26"
+                        android:type="linear">
+                        <item android:color="#FDE047" android:offset="0.0" />
+                        <item android:color="#F59E0B" android:offset="0.6" />
+                        <item android:color="#D97706" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#66FFFFFF"
+                android:strokeWidth="1.2"
+                android:pathData="M36.5,28.8 L69.5,28.8 C71.5,28.8 73.2,30.5 73.2,32.5 L73.2,75.5 C73.2,77.5 71.5,79.2 69.5,79.2 L36.5,79.2 C34.5,79.2 32.8,77.5 32.8,75.5 L32.8,32.5 C32.8,30.5 34.5,28.8 36.5,28.8 Z" />
+        </group>
+
+        <!-- Front fiery burnt-orange 6th card with bullhead crest & bold 6 -->
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:rotation="5"
+            android:translateX="4"
+            android:translateY="1">
+            <path
+                android:fillColor="#48000000"
+                android:pathData="M37.5,27.5 L73.5,27.5 C76.8,27.5 79.5,30.2 79.5,33.5 L79.5,79.5 C79.5,82.8 76.8,85.5 73.5,85.5 L37.5,85.5 C34.2,85.5 31.5,82.8 31.5,79.5 L31.5,33.5 C31.5,30.2 34.2,27.5 37.5,27.5 Z" />
+            <path android:pathData="M36,25.5 L72,25.5 C75.3,25.5 78,28.2 78,31.5 L78,77.5 C78,80.8 75.3,83.5 72,83.5 L36,83.5 C32.7,83.5 30,80.8 30,77.5 L30,31.5 C30,28.2 32.7,25.5 36,25.5 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="78"
+                        android:endY="83.5"
+                        android:startX="30"
+                        android:startY="25.5"
+                        android:type="linear">
+                        <item android:color="#FB923C" android:offset="0.0" />
+                        <item android:color="#EA580C" android:offset="0.55" />
+                        <item android:color="#B91C1C" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#60FFFFFF"
+                android:strokeWidth="1.4"
+                android:pathData="M36.5,28.5 L71.5,28.5 C73.5,28.5 75,30 75,32 L75,77 C75,79 73.5,80.5 71.5,80.5 L36.5,80.5 C34.5,80.5 33,79 33,77 L33,32 C33,30 34.5,28.5 36.5,28.5 Z" />
+            <path
+                android:fillColor="#FEF3C7"
+                android:pathData="M39.5,34 C41,38.5 44.5,41.8 47.5,43.2 L49.4,48.6 C50.4,50 57.6,50 58.6,48.6 L60.5,43.2 C63.5,41.8 67,38.5 68.5,34 C66,37.8 63.2,39 60.5,38.8 C58.2,37.6 56.2,37.2 54,37.2 C51.8,37.2 49.8,37.6 47.5,38.8 C44.8,39 42,37.8 39.5,34 Z" />
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#FFFFFF"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round"
+                android:strokeWidth="4.4"
+                android:pathData="M59.2,55.5 C55.2,52.8 48.2,56.2 47.8,66.2 C47.8,70.2 50.6,73.2 54.2,73.2 C57.8,73.2 60.6,70.4 60.6,66.8 C60.6,63.2 57.8,60.5 54.2,60.5 C50.8,60.5 48.2,62.8 47.8,66.2" />
+        </group>
+    </group>
+</vector>

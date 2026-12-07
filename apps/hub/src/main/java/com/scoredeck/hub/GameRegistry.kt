@@ -9,6 +9,7 @@ import com.scoredeck.games.skullking.SkullKingPlugin
 import com.scoredeck.games.skyjo.SkyjoPlugin
 import com.scoredeck.games.sushigo.SushiGoPlugin
 import com.scoredeck.games.wizard.WizardPlugin
+import com.scoredeck.games.sixnimmt.SixNimmtPlugin
 
 /**
  * Central catalog of all reusable `:games:*` plugins bundled in the All-in-One ScoreDeck Hub app.
@@ -26,6 +27,7 @@ object GameRegistry {
         CommanderPlugin,
         KniffelPlugin,
         SkullKingPlugin,
-        SkyjoPlugin
+        SkyjoPlugin,
+        SixNimmtPlugin
     )
 }

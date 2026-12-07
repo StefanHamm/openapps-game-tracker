@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sixnimmt_game_title">6 qui prend !</string>
+    <string name="sixnimmt_tagline">Compteur de têtes de bœuf</string>
+    <string name="sixnimmt_launcher_subtitle">Fin à 66 têtes de bœuf</string>
+    <string name="sixnimmt_all_games">Tous les jeux</string>
+
+    <!-- Launcher setup -->
+    <string name="sixnimmt_rules_section">Mode &amp; Paquet</string>
+    <string name="sixnimmt_variant_classic">Classique</string>
+    <string name="sixnimmt_variant_tactics">Tactique</string>
+    <string name="sixnimmt_variant_classic_desc">Paquet complet 1–104. Le plus petit total gagne dès que la limite est atteinte.</string>
+    <string name="sixnimmt_variant_tactics_desc">Variante pro : cartes 1–%1$d (%2$d joueurs), toutes les cartes sont connues.</string>
+    <string name="sixnimmt_variant_tactics_generic_desc">Variante pro : cartes 1–(joueurs × 10 + 4), toutes connues.</string>
+    <string name="sixnimmt_tactics_deck_badge">Cartes 1–%1$d</string>
+    <string name="sixnimmt_target_section">Limite de bœufs</string>
+    <string name="sixnimmt_target_custom_hint">La partie s\'arrête dès qu\'un joueur atteint cette limite</string>
+    <string name="sixnimmt_player_count_note">6 qui prend ! officiel : 2–10 joueurs (actuel : %1$d).</string>
+
+    <!-- Bullhead quick reference -->
+    <string name="sixnimmt_guide_title">Valeurs des cartes</string>
+    <string name="sixnimmt_tier_1_hint">Autres</string>
+    <string name="sixnimmt_tier_2_hint">×5</string>
+    <string name="sixnimmt_tier_3_hint">×10</string>
+    <string name="sixnimmt_tier_5_hint">11–99</string>
+    <string name="sixnimmt_tier_7_hint">Carte 55</string>
+
+    <!-- Live game controls -->
+    <string name="sixnimmt_mode_quick">Clavier</string>
+    <string name="sixnimmt_mode_cards">Bœufs</string>
+    <string name="sixnimmt_round_sum_badge">Manche : +%1$d</string>
+    <string name="sixnimmt_enter_score">Saisir les bœufs</string>
+    <string name="sixnimmt_tap_to_score">Toucher pour noter</string>
+    <string name="sixnimmt_clean_zero_short">0 Zéro</string>
+    <string name="sixnimmt_clean_badge">Zéro</string>
+    <string name="sixnimmt_card55_badge">55 !</string>
+    <string name="sixnimmt_over_limit_badge">Seuil %1$d</string>
+    <string name="sixnimmt_next_player">Suiv.</string>
+    <string name="sixnimmt_done_player">OK</string>
+    <string name="sixnimmt_clear">Effacer</string>
+    <string name="sixnimmt_undo_card">Annuler</string>
+    <string name="sixnimmt_cards_header">Cartes (%1$d)</string>
+    <string name="sixnimmt_bullheads_unit">%1$d bœufs</string>
+    <string name="sixnimmt_bullhead_singular">1 bœuf</string>
+
+    <!-- Winner & TV -->
+    <string name="sixnimmt_winner_tie_title">Égalité : %1$s</string>
+    <string name="sixnimmt_winner_subtitle">Limite %1$d manche %2$d • Min : %3$d</string>
+    <string name="sixnimmt_tv_lowest_wins">Moins gagne</string>
+    <string name="sixnimmt_tv_clean">0 Zéro</string>
+    <string name="sixnimmt_tv_card55">Carte 55</string>
+</resources>

@@ -12,9 +12,10 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | :--- | :--- | :--- | :--- | :--- |
 | `:apps:commander` | App | `0.1.8` | 9 | `commander/v0.1.8` |
 | `:apps:flipseven` | App | `0.1.11` | 12 | `flipseven/v0.1.11` |
-| `:apps:hub` | App | `0.8.0` | 24 | `hub/v0.8.0` |
+| `:apps:hub` | App | `0.9.0` | 25 | `hub/v0.9.0` |
 | `:apps:kniffel` | App | `0.1.6` | 7 | `kniffel/v0.1.6` |
 | `:apps:scrabble` | App | `0.1.10` | 11 | `scrabble/v0.1.10` |
+| `:apps:sixnimmt` | App | `0.1.0` | 1 | `sixnimmt/v0.1.0` |
 | `:apps:skullking` | App | `0.1.0` | 1 | `skullking/v0.1.0` |
 | `:apps:skyjo` | App | `0.1.0` | 1 | `skyjo/v0.1.0` |
 | `:apps:sushigo` | App | `0.1.12` | 13 | `sushigo/v0.1.12` |
@@ -24,6 +25,7 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
 | `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
+| `:games:sixnimmt` | Tracker | `0.1.0` | — | `games/sixnimmt/v0.1.0` |
 | `:games:skullking` | Tracker | `0.1.0` | — | `games/skullking/v0.1.0` |
 | `:games:skyjo` | Tracker | `0.1.0` | — | `games/skyjo/v0.1.0` |
 | `:games:sushigo` | Tracker | `0.2.0` | — | `games/sushigo/v0.2.0` |
@@ -107,6 +109,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-08** — `v0.9.0` (code `25`): Add 6 nimmt! score tracker (Classic & Tactics) with Quick Keypad and Bullhead Card Tally
 - **2026-12-08** — `v0.8.0` (code `24`): Add Skyjo score tracker (Classic & Action) with Quick Score keypad, color-coded Card Tally, and automatic doubling
 - **2026-12-08** — `v0.7.1` (code `23`): Add Sushi Go Party! mode with 8 official presets, custom menus, and 2-8 player scoring
 - **2026-12-08** — `v0.7.0` (code `22`): Add Skull King pirate trick-taking score tracker
@@ -276,6 +279,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1`: Fix TV cast sync drops and brief black flickers
 
 ### `:apps:commander`
+- **2026-12-08** — `v0.1.9` (code `10`): Align MTG Commander seating preview vertically like a phone screen with single-tap clockwise order
 - **2026-12-08** — `v0.1.8` (code `9`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.7` (code `8`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.6` (code `7`): Keep running matches when closing the app
@@ -290,6 +294,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.2.0`: Add player-order rearrangement menu on game start that overwrites group order
 
 ### `:games:commander`
+- **2026-12-08** — `v0.2.4`: Portrait phone-aligned seating preview and single-tap clockwise seat order
 - **2026-12-05** — `v0.2.3`: Clean up MTG Commander tabletop seat layout so life totals stay prominent and enlarge the per-player Counters button
 - **2026-12-05** — `v0.2.2`: Record Commander turns as life changes and rank the last player standing
 - **2026-12-05** — `v0.2.1`: Keep life totals still and use explicit life buttons

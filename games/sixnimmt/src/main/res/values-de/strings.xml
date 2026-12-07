@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sixnimmt_game_title">6 nimmt!</string>
+    <string name="sixnimmt_tagline">Hornochsen-Punktezähler</string>
+    <string name="sixnimmt_launcher_subtitle">Ende ab 66 Hornochsen</string>
+    <string name="sixnimmt_all_games">Alle Spiele</string>
+
+    <!-- Launcher setup -->
+    <string name="sixnimmt_rules_section">Modus &amp; Kartensatz</string>
+    <string name="sixnimmt_variant_classic">Klassisch</string>
+    <string name="sixnimmt_variant_tactics">Profi</string>
+    <string name="sixnimmt_variant_classic_desc">Voller Kartensatz 1–104. Wenigste Hornochsen gewinnen ab dem Limit.</string>
+    <string name="sixnimmt_variant_tactics_desc">Profi-Variante: Nur Karten 1–%1$d (%2$d Spieler), alle Karten bekannt.</string>
+    <string name="sixnimmt_variant_tactics_generic_desc">Profi-Variante: Nur Karten 1–(Spieler × 10 + 4), alle Karten bekannt.</string>
+    <string name="sixnimmt_tactics_deck_badge">Karten 1–%1$d</string>
+    <string name="sixnimmt_target_section">Hornochsen-Limit</string>
+    <string name="sixnimmt_target_custom_hint">Spiel endet, sobald jemand dieses Limit erreicht</string>
+    <string name="sixnimmt_player_count_note">Offiziell für 2–10 Spieler (aktuell: %1$d).</string>
+
+    <!-- Bullhead quick reference -->
+    <string name="sixnimmt_guide_title">Hornochsen-Werte</string>
+    <string name="sixnimmt_tier_1_hint">Rest</string>
+    <string name="sixnimmt_tier_2_hint">×5</string>
+    <string name="sixnimmt_tier_3_hint">×10</string>
+    <string name="sixnimmt_tier_5_hint">11–99</string>
+    <string name="sixnimmt_tier_7_hint">Karte 55</string>
+
+    <!-- Live game controls -->
+    <string name="sixnimmt_mode_quick">Tasten</string>
+    <string name="sixnimmt_mode_cards">Karten</string>
+    <string name="sixnimmt_round_sum_badge">Runde: +%1$d</string>
+    <string name="sixnimmt_enter_score">Hornochsen eingeben</string>
+    <string name="sixnimmt_tap_to_score">Tippen zum Zählen</string>
+    <string name="sixnimmt_clean_zero_short">0 Frei</string>
+    <string name="sixnimmt_clean_badge">Frei</string>
+    <string name="sixnimmt_card55_badge">55!</string>
+    <string name="sixnimmt_over_limit_badge">Über %1$d</string>
+    <string name="sixnimmt_next_player">Weiter</string>
+    <string name="sixnimmt_done_player">Fertig</string>
+    <string name="sixnimmt_clear">Leeren</string>
+    <string name="sixnimmt_undo_card">Zurück</string>
+    <string name="sixnimmt_cards_header">Karten (%1$d)</string>
+    <string name="sixnimmt_bullheads_unit">%1$d Hornochsen</string>
+    <string name="sixnimmt_bullhead_singular">1 Hornochse</string>
+
+    <!-- Winner & TV -->
+    <string name="sixnimmt_winner_tie_title">Gleichstand: %1$s</string>
+    <string name="sixnimmt_winner_subtitle">Limit %1$d in Runde %2$d • Wenigste: %3$d</string>
+    <string name="sixnimmt_tv_lowest_wins">Wenigste gewinnt</string>
+    <string name="sixnimmt_tv_clean">0 Frei</string>
+    <string name="sixnimmt_tv_card55">Karte 55</string>
+</resources>

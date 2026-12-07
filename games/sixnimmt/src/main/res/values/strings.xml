@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sixnimmt_game_title">6 nimmt!</string>
+    <string name="sixnimmt_tagline">Bullhead card score tracker</string>
+    <string name="sixnimmt_launcher_subtitle">Ends at 66 bullheads</string>
+    <string name="sixnimmt_all_games">All Games</string>
+
+    <!-- Launcher setup -->
+    <string name="sixnimmt_rules_section">Mode &amp; Deck</string>
+    <string name="sixnimmt_variant_classic">Classic</string>
+    <string name="sixnimmt_variant_tactics">Tactics</string>
+    <string name="sixnimmt_variant_classic_desc">Full 1–104 deck. Fewest bullheads wins once any player reaches the limit.</string>
+    <string name="sixnimmt_variant_tactics_desc">Profi variant: uses only cards 1–%1$d (%2$d players) so every card is known.</string>
+    <string name="sixnimmt_variant_tactics_generic_desc">Profi variant: uses only cards 1–(players × 10 + 4) so every card is known.</string>
+    <string name="sixnimmt_tactics_deck_badge">Cards 1–%1$d</string>
+    <string name="sixnimmt_target_section">Bullhead Limit</string>
+    <string name="sixnimmt_target_custom_hint">Game ends when any player hits this limit</string>
+    <string name="sixnimmt_player_count_note">Official 6 nimmt! supports 2–10 players (current: %1$d).</string>
+
+    <!-- Bullhead quick reference -->
+    <string name="sixnimmt_guide_title">Bullhead Values</string>
+    <string name="sixnimmt_tier_1_hint">Other</string>
+    <string name="sixnimmt_tier_2_hint">×5</string>
+    <string name="sixnimmt_tier_3_hint">×10</string>
+    <string name="sixnimmt_tier_5_hint">11–99</string>
+    <string name="sixnimmt_tier_7_hint">Card 55</string>
+
+    <!-- Live game controls -->
+    <string name="sixnimmt_mode_quick">Keypad</string>
+    <string name="sixnimmt_mode_cards">Bullheads</string>
+    <string name="sixnimmt_round_sum_badge">Round: +%1$d</string>
+    <string name="sixnimmt_enter_score">Enter bullheads</string>
+    <string name="sixnimmt_tap_to_score">Tap to score</string>
+    <string name="sixnimmt_clean_zero_short">0 Clean</string>
+    <string name="sixnimmt_clean_badge">Clean</string>
+    <string name="sixnimmt_card55_badge">55!</string>
+    <string name="sixnimmt_over_limit_badge">Over %1$d</string>
+    <string name="sixnimmt_next_player">Next</string>
+    <string name="sixnimmt_done_player">Done</string>
+    <string name="sixnimmt_clear">Clear</string>
+    <string name="sixnimmt_undo_card">Undo</string>
+    <string name="sixnimmt_cards_header">Captured Cards (%1$d)</string>
+    <string name="sixnimmt_bullheads_unit">%1$d bullheads</string>
+    <string name="sixnimmt_bullhead_singular">1 bullhead</string>
+
+    <!-- Winner & TV -->
+    <string name="sixnimmt_winner_tie_title">Tie: %1$s</string>
+    <string name="sixnimmt_winner_subtitle">Limit %1$d hit in round %2$d • Fewest: %3$d</string>
+    <string name="sixnimmt_tv_lowest_wins">Fewest Wins</string>
+    <string name="sixnimmt_tv_clean">Clean 0</string>
+    <string name="sixnimmt_tv_card55">Took 55</string>
+</resources>

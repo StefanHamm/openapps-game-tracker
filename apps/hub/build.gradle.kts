@@ -66,6 +66,7 @@ dependencies {
     // implementation(project(":games:poker"))
     implementation(project(":games:skullking"))
     implementation(project(":games:skyjo"))
+    implementation(project(":games:sixnimmt"))
 
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)
