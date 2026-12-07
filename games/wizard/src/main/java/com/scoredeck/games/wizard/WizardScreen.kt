@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
@@ -36,7 +35,6 @@ import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Cloud
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
@@ -60,7 +58,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,7 +76,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -175,7 +171,6 @@ private fun WizardLauncherView(
     var selectedGroupId by remember(groups) { mutableStateOf(groups.firstOrNull()?.id) }
     var gameMode by remember { mutableStateOf(WizardGameMode.STANDARD) }
     var bidRule by remember { mutableStateOf(WizardBidRule.STANDARD) }
-    var showCustomRoundsDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(groups) {
         if (groups.none { it.id == selectedGroupId }) {
@@ -192,7 +187,6 @@ private fun WizardLauncherView(
         WizardController.roundCountPresets(playerCount, gameMode)
     }
     var selectedRounds by remember(selectedGroupId, defaultRounds) { mutableIntStateOf(defaultRounds) }
-    val isCustomRoundCount = selectedRounds !in roundPresets
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -386,7 +380,7 @@ private fun WizardLauncherView(
             }
         }
 
-        // Match Length Card (Presets + Custom Stepper / Numeric Input)
+        // Match length follows the cards in the deck. Presets are shorter deals that still fit.
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -422,101 +416,6 @@ private fun WizardLauncherView(
                         }
                     }
 
-                    // Custom Max Rounds Stepper + Direct Input Trigger
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = stringResource(R.string.wizard_rounds_custom_label),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            FilledTonalIconButton(
-                                onClick = {
-                                    if (selectedRounds > WizardController.MIN_ROUNDS) {
-                                        selectedRounds -= 1
-                                    }
-                                },
-                                enabled = selectedRounds > WizardController.MIN_ROUNDS,
-                                modifier = Modifier.size(38.dp),
-                                shapes = IconButtonDefaults.shapes()
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Remove,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Surface(
-                                onClick = { showCustomRoundsDialog = true },
-                                modifier = Modifier.height(38.dp),
-                                shape = CircleShape,
-                                color = if (isCustomRoundCount) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
-                                },
-                                contentColor = if (isCustomRoundCount) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                                border = BorderStroke(
-                                    width = if (isCustomRoundCount) 1.5.dp else 1.dp,
-                                    color = if (isCustomRoundCount) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    }
-                                )
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        text = selectedRounds.toString(),
-                                        style = MaterialTheme.typography.titleMediumEmphasized,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Rounded.Edit,
-                                        contentDescription = stringResource(R.string.wizard_rounds_custom_dialog_title),
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                }
-                            }
-                            FilledTonalIconButton(
-                                onClick = {
-                                    if (selectedRounds < WizardController.MAX_CUSTOM_ROUNDS) {
-                                        selectedRounds += 1
-                                    }
-                                },
-                                enabled = selectedRounds < WizardController.MAX_CUSTOM_ROUNDS,
-                                modifier = Modifier.size(38.dp),
-                                shapes = IconButtonDefaults.shapes()
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Add,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
-
                     Text(
                         text = if (gameMode == WizardGameMode.EXTREME) {
                             stringResource(R.string.wizard_rounds_hint_extreme, selectedRounds)
@@ -544,77 +443,6 @@ private fun WizardLauncherView(
             )
         }
     }
-
-    if (showCustomRoundsDialog) {
-        WizardCustomRoundsDialog(
-            initialRounds = selectedRounds,
-            onConfirm = { custom ->
-                selectedRounds = custom
-                showCustomRoundsDialog = false
-            },
-            onDismiss = { showCustomRoundsDialog = false }
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun WizardCustomRoundsDialog(
-    initialRounds: Int,
-    onConfirm: (Int) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var inputText by remember(initialRounds) { mutableStateOf(initialRounds.toString()) }
-    val parsed = inputText.trim().toIntOrNull()
-    val isValid = parsed != null &&
-        parsed in WizardController.MIN_ROUNDS..WizardController.MAX_CUSTOM_ROUNDS
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.wizard_rounds_custom_dialog_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = stringResource(
-                        R.string.wizard_rounds_custom_dialog_hint,
-                        WizardController.MIN_ROUNDS,
-                        WizardController.MAX_CUSTOM_ROUNDS
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                OutlinedTextField(
-                    value = inputText,
-                    onValueChange = { raw ->
-                        val digitsOnly = raw.filter { it.isDigit() }.take(2)
-                        inputText = digitsOnly
-                    },
-                    singleLine = true,
-                    isError = inputText.isNotEmpty() && !isValid,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        },
-        confirmButton = {
-            PrimaryPillButton(
-                text = stringResource(R.string.wizard_rounds_apply),
-                enabled = isValid,
-                onClick = { parsed?.let(onConfirm) }
-            )
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                shapes = ButtonDefaults.shapes()
-            ) {
-                Text(
-                    text = stringResource(CoreR.string.action_cancel),
-                    style = MaterialTheme.typography.labelLargeEmphasized
-                )
-            }
-        }
-    )
 }
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)

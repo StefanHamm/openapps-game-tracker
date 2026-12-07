@@ -12,24 +12,24 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | :--- | :--- | :--- | :--- | :--- |
 | `:apps:commander` | App | `0.1.9` | 10 | `commander/v0.1.9` |
 | `:apps:flipseven` | App | `0.1.11` | 12 | `flipseven/v0.1.11` |
-| `:apps:hub` | App | `0.9.1` | 26 | `hub/v0.9.1` |
+| `:apps:hub` | App | `0.9.2` | 27 | `hub/v0.9.2` |
 | `:apps:kniffel` | App | `0.1.6` | 7 | `kniffel/v0.1.6` |
 | `:apps:scrabble` | App | `0.1.10` | 11 | `scrabble/v0.1.10` |
 | `:apps:sixnimmt` | App | `0.1.0` | 1 | `sixnimmt/v0.1.0` |
-| `:apps:skullking` | App | `0.1.0` | 1 | `skullking/v0.1.0` |
+| `:apps:skullking` | App | `0.1.1` | 2 | `skullking/v0.1.1` |
 | `:apps:skyjo` | App | `0.1.0` | 1 | `skyjo/v0.1.0` |
 | `:apps:sushigo` | App | `0.1.12` | 13 | `sushigo/v0.1.12` |
 | `:apps:template` | App | `0.1.10` | 11 | `template/v0.1.10` |
-| `:apps:wizard` | App | `0.1.11` | 12 | `wizard/v0.1.11` |
+| `:apps:wizard` | App | `0.1.12` | 13 | `wizard/v0.1.12` |
 | `:games:commander` | Tracker | `0.2.4` | — | `games/commander/v0.2.4` |
 | `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
 | `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
 | `:games:sixnimmt` | Tracker | `0.1.0` | — | `games/sixnimmt/v0.1.0` |
-| `:games:skullking` | Tracker | `0.1.0` | — | `games/skullking/v0.1.0` |
+| `:games:skullking` | Tracker | `0.1.1` | — | `games/skullking/v0.1.1` |
 | `:games:skyjo` | Tracker | `0.1.0` | — | `games/skyjo/v0.1.0` |
 | `:games:sushigo` | Tracker | `0.2.0` | — | `games/sushigo/v0.2.0` |
-| `:games:wizard` | Tracker | `0.3.0` | — | `games/wizard/v0.3.0` |
+| `:games:wizard` | Tracker | `0.3.1` | — | `games/wizard/v0.3.1` |
 | `:cast` | Platform | `0.2.0` | — | `cast/v0.2.0` |
 | `:core` | Platform | `0.3.0` | — | `core/v0.3.0` |
 | `:stats` | Platform | `0.1.3` | — | `stats/v0.1.3` |
@@ -109,6 +109,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-08** — `v0.9.2` (code `27`): Wizard and Skull King no longer offer a custom round count
 - **2026-12-08** — `v0.9.1` (code `26`): Align MTG Commander seating preview vertically like a phone screen with single-tap clockwise order
 - **2026-12-08** — `v0.9.0` (code `25`): Add 6 nimmt! score tracker (Classic & Tactics) with Quick Keypad and Bullhead Card Tally
 - **2026-12-08** — `v0.8.0` (code `24`): Add Skyjo score tracker (Classic & Action) with Quick Score keypad, color-coded Card Tally, and automatic doubling
@@ -151,6 +152,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
 
 ### `:apps:wizard`
+- **2026-12-08** — `v0.1.12` (code `13`): Match length follows the cards in the deck
 - **2026-12-08** — `v0.1.11` (code `12`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.10` (code `11`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.9` (code `10`): Keep running matches when closing the app
@@ -199,6 +201,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0`: Initial Flip 7 reusable game tracker (`Flip7Plugin`, card scoring rules, and sync codec).
 
 ### `:games:wizard`
+- **2026-12-08** — `v0.3.1`: Match length follows the cards in the deck
 - **2026-12-05** — `v0.3.0`: Add player-order rearrangement menu on game start that overwrites group order
 - **2026-12-05** — `v0.2.2`: Show full number grid for bidding and stepper with dropdown for tricks in all rounds
 - **2026-12-05** — `v0.2.1`: Rework Wizard TV scoreboard with proportional columns and folded earlier-rounds windowing
@@ -313,3 +316,9 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 
 ### `:apps:poker`
 - **2026-12-07** — `v0.1.1` (code `2`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
+
+### `:games:skullking`
+- **2026-12-08** — `v0.1.1`: Standard voyage stays at 10 rounds
+
+### `:apps:skullking`
+- **2026-12-08** — `v0.1.1` (code `2`): Standard voyage is always 10 rounds

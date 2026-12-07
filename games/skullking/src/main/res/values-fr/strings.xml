@@ -22,11 +22,6 @@
     <string name="skullking_schedule_high_seas_hint">Direct dans l\'action — 5 manches : 6, 7, 8, 9, 10 cartes.</string>
     <string name="skullking_schedule_barrage_hint">5 manches de 10 cartes chacune.</string>
 
-    <string name="skullking_rounds_custom_label">Nombre de manches</string>
-    <string name="skullking_rounds_custom_dialog_title">Manches personnalisées</string>
-    <string name="skullking_rounds_custom_dialog_hint">Saisir le nombre de manches (%1$d–%2$d)</string>
-    <string name="skullking_rounds_apply">Valider</string>
-
     <string name="skullking_round_of_total">M%1$d / %2$d</string>
     <string name="skullking_card_single">1 carte</string>
     <string name="skullking_cards_plural">%1$d cartes</string>

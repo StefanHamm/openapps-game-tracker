@@ -22,11 +22,6 @@
     <string name="skullking_schedule_high_seas_hint">Skip to the Good Part — 5 rounds: 6, 7, 8, 9, 10 cards.</string>
     <string name="skullking_schedule_barrage_hint">5 full-hand rounds of 10 cards each.</string>
 
-    <string name="skullking_rounds_custom_label">Round count</string>
-    <string name="skullking_rounds_custom_dialog_title">Custom Round Count</string>
-    <string name="skullking_rounds_custom_dialog_hint">Enter total rounds (%1$d–%2$d)</string>
-    <string name="skullking_rounds_apply">Set</string>
-
     <string name="skullking_round_of_total">R%1$d / %2$d</string>
     <string name="skullking_card_single">1 card</string>
     <string name="skullking_cards_plural">%1$d cards</string>

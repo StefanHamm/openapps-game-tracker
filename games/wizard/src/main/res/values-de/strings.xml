@@ -63,11 +63,7 @@
     <string name="wizard_mode_extended_desc">Sonderkarten (Jubiläum): Bombe (zerstörte Stiche) &amp; Wolke (±1 Ansage) mitzählen.</string>
     <string name="wizard_mode_extreme_desc">Wizard Extreme: Farbige (2), schwarze (3) &amp; weiße (4) Siegel sowie Schwarzmagier. Wenigste Strafpunkte gewinnen.</string>
 
-    <string name="wizard_rounds_custom_label">Eigene Rundenanzahl</string>
-    <string name="wizard_rounds_custom_dialog_title">Eigene Rundenanzahl</string>
-    <string name="wizard_rounds_custom_dialog_hint">Rundenanzahl eingeben (%1$d–%2$d)</string>
     <string name="wizard_rounds_hint_extreme">%1$d Runden · wenigste Strafpunkte gewinnen</string>
-    <string name="wizard_rounds_apply">Übernehmen</string>
 
     <string name="wizard_bomb_label">Bombe</string>
     <string name="wizard_bomb_count_badge">%1$d Bombe</string>

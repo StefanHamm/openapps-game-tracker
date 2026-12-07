@@ -63,11 +63,7 @@
     <string name="wizard_mode_extended_desc">Special cards (Anniversary): track Bomb destroyed tricks &amp; Cloud ±1 bid shifts.</string>
     <string name="wizard_mode_extreme_desc">Wizard Extreme: track colored (2), black (3) &amp; white (4) seals plus Black Magician. Lowest penalty wins.</string>
 
-    <string name="wizard_rounds_custom_label">Custom max rounds</string>
-    <string name="wizard_rounds_custom_dialog_title">Custom Max Rounds</string>
-    <string name="wizard_rounds_custom_dialog_hint">Enter total rounds (%1$d–%2$d)</string>
     <string name="wizard_rounds_hint_extreme">Plays %1$d rounds · lowest penalty score wins</string>
-    <string name="wizard_rounds_apply">Set</string>
 
     <string name="wizard_bomb_label">Bomb</string>
     <string name="wizard_bomb_count_badge">%1$d bombed</string>

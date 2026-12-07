@@ -22,11 +22,6 @@
     <string name="skullking_schedule_high_seas_hint">Direkt ins Gefecht — 5 Runden: 6, 7, 8, 9, 10 Karten.</string>
     <string name="skullking_schedule_barrage_hint">5 Runden mit je 10 Karten.</string>
 
-    <string name="skullking_rounds_custom_label">Rundenanzahl</string>
-    <string name="skullking_rounds_custom_dialog_title">Eigene Rundenanzahl</string>
-    <string name="skullking_rounds_custom_dialog_hint">Rundenanzahl eingeben (%1$d–%2$d)</string>
-    <string name="skullking_rounds_apply">Übernehmen</string>
-
     <string name="skullking_round_of_total">R%1$d / %2$d</string>
     <string name="skullking_card_single">1 Karte</string>
     <string name="skullking_cards_plural">%1$d Karten</string>

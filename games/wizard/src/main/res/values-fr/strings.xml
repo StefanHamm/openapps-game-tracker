@@ -63,11 +63,7 @@
     <string name="wizard_mode_extended_desc">Cartes spéciales (Anniversaire) : suivez la Bombe (plis détruits) et le Nuage (±1 annonce).</string>
     <string name="wizard_mode_extreme_desc">Wizard Extrême : sceaux couleur (2), noirs (3), blancs (4) et Mage Noir. Le plus petit score gagne.</string>
 
-    <string name="wizard_rounds_custom_label">Manches personnalisées</string>
-    <string name="wizard_rounds_custom_dialog_title">Manches maximum</string>
-    <string name="wizard_rounds_custom_dialog_hint">Saisir le nombre de manches (%1$d–%2$d)</string>
     <string name="wizard_rounds_hint_extreme">%1$d manches · le score le plus bas gagne</string>
-    <string name="wizard_rounds_apply">Valider</string>
 
     <string name="wizard_bomb_label">Bombe</string>
     <string name="wizard_bomb_count_badge">%1$d bombe</string>

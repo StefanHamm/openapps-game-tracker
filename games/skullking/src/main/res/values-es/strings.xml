@@ -22,11 +22,6 @@
     <string name="skullking_schedule_high_seas_hint">Directo a la acción — 5 rondas: 6, 7, 8, 9, 10 cartas.</string>
     <string name="skullking_schedule_barrage_hint">5 rondas de 10 cartas cada una.</string>
 
-    <string name="skullking_rounds_custom_label">Número de rondas</string>
-    <string name="skullking_rounds_custom_dialog_title">Rondas personalizadas</string>
-    <string name="skullking_rounds_custom_dialog_hint">Introduce las rondas (%1$d–%2$d)</string>
-    <string name="skullking_rounds_apply">Aplicar</string>
-
     <string name="skullking_round_of_total">R%1$d / %2$d</string>
     <string name="skullking_card_single">1 carta</string>
     <string name="skullking_cards_plural">%1$d cartas</string>

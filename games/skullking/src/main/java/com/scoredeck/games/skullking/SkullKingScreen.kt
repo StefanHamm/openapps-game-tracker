@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
@@ -34,7 +33,6 @@ import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
@@ -59,14 +57,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -78,7 +74,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -163,8 +158,6 @@ private fun SkullKingLauncherView(
     var selectedGroupId by remember(groups) { mutableStateOf(groups.firstOrNull()?.id) }
     var scoringMode by remember { mutableStateOf(SkullKingScoringMode.CLASSIC) }
     var schedule by remember { mutableStateOf(SkullKingRoundSchedule.STANDARD) }
-    var customStandardRounds by remember { mutableIntStateOf(SkullKingController.DEFAULT_STANDARD_ROUNDS) }
-    var showCustomRoundsDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(groups) {
         if (groups.none { it.id == selectedGroupId }) {
@@ -173,9 +166,6 @@ private fun SkullKingLauncherView(
     }
 
     val selectedGroup = groups.firstOrNull { it.id == selectedGroupId }
-    val isCustomStandardLength =
-        schedule == SkullKingRoundSchedule.STANDARD &&
-            customStandardRounds != SkullKingController.DEFAULT_STANDARD_ROUNDS
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -367,109 +357,11 @@ private fun SkullKingLauncherView(
                         )
                     }
 
-                    if (schedule == SkullKingRoundSchedule.STANDARD) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = stringResource(R.string.skullking_rounds_custom_label),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                FilledTonalIconButton(
-                                    onClick = {
-                                        if (customStandardRounds > SkullKingController.MIN_CUSTOM_ROUNDS) {
-                                            customStandardRounds -= 1
-                                        }
-                                    },
-                                    enabled = customStandardRounds > SkullKingController.MIN_CUSTOM_ROUNDS,
-                                    modifier = Modifier.size(38.dp),
-                                    shapes = IconButtonDefaults.shapes()
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Remove,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                Surface(
-                                    onClick = { showCustomRoundsDialog = true },
-                                    modifier = Modifier.height(38.dp),
-                                    shape = CircleShape,
-                                    color = if (isCustomStandardLength) {
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainerHigh
-                                    },
-                                    contentColor = if (isCustomStandardLength) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                    border = BorderStroke(
-                                        width = if (isCustomStandardLength) 1.5.dp else 1.dp,
-                                        color = if (isCustomStandardLength) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.outlineVariant
-                                        }
-                                    )
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 14.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Text(
-                                            text = customStandardRounds.toString(),
-                                            style = MaterialTheme.typography.titleMediumEmphasized,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                        Icon(
-                                            imageVector = Icons.Rounded.Edit,
-                                            contentDescription = stringResource(
-                                                R.string.skullking_rounds_custom_dialog_title
-                                            ),
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
-                                }
-                                FilledTonalIconButton(
-                                    onClick = {
-                                        if (customStandardRounds < SkullKingController.MAX_CUSTOM_ROUNDS) {
-                                            customStandardRounds += 1
-                                        }
-                                    },
-                                    enabled = customStandardRounds < SkullKingController.MAX_CUSTOM_ROUNDS,
-                                    modifier = Modifier.size(38.dp),
-                                    shapes = IconButtonDefaults.shapes()
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Add,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
                     Text(
                         text = when (schedule) {
                             SkullKingRoundSchedule.STANDARD -> stringResource(
                                 R.string.skullking_schedule_standard_hint,
-                                customStandardRounds
+                                SkullKingController.DEFAULT_STANDARD_ROUNDS
                             )
 
                             SkullKingRoundSchedule.EVEN_KEEL -> stringResource(
@@ -498,83 +390,18 @@ private fun SkullKingLauncherView(
                 enabled = selectedGroup != null,
                 onClick = {
                     selectedGroup?.let { grp ->
-                        onStartMatch(grp, scoringMode, schedule, customStandardRounds)
+                        onStartMatch(
+                            grp,
+                            scoringMode,
+                            schedule,
+                            SkullKingController.DEFAULT_STANDARD_ROUNDS
+                        )
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
             )
         }
     }
-
-    if (showCustomRoundsDialog) {
-        SkullKingCustomRoundsDialog(
-            initialRounds = customStandardRounds,
-            onConfirm = { custom ->
-                customStandardRounds = custom
-                showCustomRoundsDialog = false
-            },
-            onDismiss = { showCustomRoundsDialog = false }
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun SkullKingCustomRoundsDialog(
-    initialRounds: Int,
-    onConfirm: (Int) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var inputText by remember(initialRounds) { mutableStateOf(initialRounds.toString()) }
-    val parsed = inputText.trim().toIntOrNull()
-    val isValid = parsed != null &&
-        parsed in SkullKingController.MIN_CUSTOM_ROUNDS..SkullKingController.MAX_CUSTOM_ROUNDS
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.skullking_rounds_custom_dialog_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = stringResource(
-                        R.string.skullking_rounds_custom_dialog_hint,
-                        SkullKingController.MIN_CUSTOM_ROUNDS,
-                        SkullKingController.MAX_CUSTOM_ROUNDS
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                OutlinedTextField(
-                    value = inputText,
-                    onValueChange = { raw ->
-                        inputText = raw.filter { it.isDigit() }.take(2)
-                    },
-                    singleLine = true,
-                    isError = inputText.isNotEmpty() && !isValid,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        },
-        confirmButton = {
-            PrimaryPillButton(
-                text = stringResource(R.string.skullking_rounds_apply),
-                enabled = isValid,
-                onClick = { parsed?.let(onConfirm) }
-            )
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                shapes = ButtonDefaults.shapes()
-            ) {
-                Text(
-                    text = stringResource(CoreR.string.action_cancel),
-                    style = MaterialTheme.typography.labelLargeEmphasized
-                )
-            }
-        }
-    )
 }
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)

@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:wizard`. Updated by `bumpVersion`.
 
+## [0.1.12] - 2026-12-08
+
+- Match length follows the cards in the deck
+
 ## [0.1.11] - 2026-12-08
 
 - Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering

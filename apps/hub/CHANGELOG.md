@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.9.2] - 2026-12-08
+
+- Wizard and Skull King no longer offer a custom round count
+
 ## [0.9.1] - 2026-12-08
 
 - Align MTG Commander seating preview vertically like a phone screen with single-tap clockwise order
