@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <group android:translateX="-18" android:translateY="-18">
+
+        <!-- Iconic 2x2 Skyjo color-coded card grid, dynamically tilted -->
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:rotation="-6">
+
+            <!-- Top-Left: Sky Blue negative card (-) -->
+            <path
+                android:fillColor="#3C000000"
+                android:pathData="M34.2,28 L48.2,28 C51,28 53.2,30.2 53.2,33 L53.2,49 C53.2,51.8 51,54 48.2,54 L34.2,54 C31.4,54 29.2,51.8 29.2,49 L29.2,33 C29.2,30.2 31.4,28 34.2,28 Z" />
+            <path android:pathData="M33,26 L47,26 C49.8,26 52,28.2 52,31 L52,47 C52,49.8 49.8,52 47,52 L33,52 C30.2,52 28,49.8 28,47 L28,31 C28,28.2 30.2,26 33,26 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="52"
+                        android:endY="52"
+                        android:startX="28"
+                        android:startY="26"
+                        android:type="linear">
+                        <item android:color="#38BDF8" android:offset="0.0" />
+                        <item android:color="#0284C7" android:offset="0.65" />
+                        <item android:color="#0369A1" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#55FFFFFF"
+                android:strokeWidth="1.2"
+                android:pathData="M33.5,28.5 L46.5,28.5 C48.2,28.5 49.5,29.8 49.5,31.5 L49.5,46.5 C49.5,48.2 48.2,49.5 46.5,49.5 L33.5,49.5 C31.8,49.5 30.5,48.2 30.5,46.5 L30.5,31.5 C30.5,29.8 31.8,28.5 33.5,28.5 Z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M35.5,37.4 L44.5,37.4 C45.4,37.4 46.1,38.1 46.1,39 C46.1,39.9 45.4,40.6 44.5,40.6 L35.5,40.6 C34.6,40.6 33.9,39.9 33.9,39 C33.9,38.1 34.6,37.4 35.5,37.4 Z" />
+
+            <!-- Top-Right: Emerald Green zero card (0) -->
+            <path
+                android:fillColor="#3C000000"
+                android:pathData="M62.2,28 L76.2,28 C79,28 81.2,30.2 81.2,33 L81.2,49 C81.2,51.8 79,54 76.2,54 L62.2,54 C59.4,54 57.2,51.8 57.2,49 L57.2,33 C57.2,30.2 59.4,28 62.2,28 Z" />
+            <path android:pathData="M61,26 L75,26 C77.8,26 80,28.2 80,31 L80,47 C80,49.8 77.8,52 75,52 L61,52 C58.2,52 56,49.8 56,47 L56,31 C56,28.2 58.2,26 61,26 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="80"
+                        android:endY="52"
+                        android:startX="56"
+                        android:startY="26"
+                        android:type="linear">
+                        <item android:color="#34D399" android:offset="0.0" />
+                        <item android:color="#059669" android:offset="0.65" />
+                        <item android:color="#047857" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#55FFFFFF"
+                android:strokeWidth="1.2"
+                android:pathData="M61.5,28.5 L74.5,28.5 C76.2,28.5 77.5,29.8 77.5,31.5 L77.5,46.5 C77.5,48.2 76.2,49.5 74.5,49.5 L61.5,49.5 C59.8,49.5 58.5,48.2 58.5,46.5 L58.5,31.5 C58.5,29.8 59.8,28.5 61.5,28.5 Z" />
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="3.0"
+                android:pathData="M68,33.4 C70.5,33.4 72.3,35.6 72.3,39 C72.3,42.4 70.5,44.6 68,44.6 C65.5,44.6 63.7,42.4 63.7,39 C63.7,35.6 65.5,33.4 68,33.4 Z" />
+
+            <!-- Bottom-Left: Sun Amber star card -->
+            <path
+                android:fillColor="#3C000000"
+                android:pathData="M34.2,58 L48.2,58 C51,58 53.2,60.2 53.2,63 L53.2,79 C53.2,81.8 51,84 48.2,84 L34.2,84 C31.4,84 29.2,81.8 29.2,79 L29.2,63 C29.2,60.2 31.4,58 34.2,58 Z" />
+            <path android:pathData="M33,56 L47,56 C49.8,56 52,58.2 52,61 L52,77 C52,79.8 49.8,82 47,82 L33,82 C30.2,82 28,79.8 28,77 L28,61 C28,58.2 30.2,56 33,56 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="52"
+                        android:endY="82"
+                        android:startX="28"
+                        android:startY="56"
+                        android:type="linear">
+                        <item android:color="#FDE047" android:offset="0.0" />
+                        <item android:color="#F59E0B" android:offset="0.6" />
+                        <item android:color="#D97706" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#60FFFFFF"
+                android:strokeWidth="1.2"
+                android:pathData="M33.5,58.5 L46.5,58.5 C48.2,58.5 49.5,59.8 49.5,61.5 L49.5,76.5 C49.5,78.2 48.2,79.5 46.5,79.5 L33.5,79.5 C31.8,79.5 30.5,78.2 30.5,76.5 L30.5,61.5 C30.5,59.8 31.8,58.5 33.5,58.5 Z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M40,62.4 Q40,69 46.6,69 Q40,69 40,75.6 Q40,69 33.4,69 Q40,69 40,62.4 Z" />
+
+            <!-- Bottom-Right: Coral Red high/double card (x) -->
+            <path
+                android:fillColor="#3C000000"
+                android:pathData="M62.2,58 L76.2,58 C79,58 81.2,60.2 81.2,63 L81.2,79 C81.2,81.8 79,84 76.2,84 L62.2,84 C59.4,84 57.2,81.8 57.2,79 L57.2,63 C57.2,60.2 59.4,58 62.2,58 Z" />
+            <path android:pathData="M61,56 L75,56 C77.8,56 80,58.2 80,61 L80,77 C80,79.8 77.8,82 75,82 L61,82 C58.2,82 56,79.8 56,77 L56,61 C56,58.2 58.2,56 61,56 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="80"
+                        android:endY="82"
+                        android:startX="56"
+                        android:startY="56"
+                        android:type="linear">
+                        <item android:color="#FB7185" android:offset="0.0" />
+                        <item android:color="#EF4444" android:offset="0.55" />
+                        <item android:color="#B91C1C" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#55FFFFFF"
+                android:strokeWidth="1.2"
+                android:pathData="M61.5,58.5 L74.5,58.5 C76.2,58.5 77.5,59.8 77.5,61.5 L77.5,76.5 C77.5,78.2 76.2,79.5 74.5,79.5 L61.5,79.5 C59.8,79.5 58.5,78.2 58.5,76.5 L58.5,61.5 C58.5,59.8 59.8,58.5 61.5,58.5 Z" />
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#FFFFFF"
+                android:strokeLineCap="round"
+                android:strokeWidth="3.0"
+                android:pathData="M64,65 L72,73 M72,65 L64,73" />
+
+        </group>
+    </group>
+</vector>

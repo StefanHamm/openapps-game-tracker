@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skyjo_game_title">Skyjo</string>
+    <string name="skyjo_tagline">Marcador • Menor puntuación gana</string>
+    <string name="skyjo_launcher_subtitle">Fin a 100 pts</string>
+    <string name="skyjo_all_games">Todos los juegos</string>
+
+    <!-- Launcher setup -->
+    <string name="skyjo_rules_section">Edición y reglas</string>
+    <string name="skyjo_variant_classic">Clásico</string>
+    <string name="skyjo_variant_action">Action</string>
+    <string name="skyjo_variant_classic_desc">Cartas de -2 a 12. Gana el total más bajo cuando alguien llega al límite.</string>
+    <string name="skyjo_variant_action_desc">Añade líneas de estrellas Skyjo Action: 3★ (-10) y 4★ (-15) en Cartas.</string>
+    <string name="skyjo_double_on_tie">Doblar en empate</string>
+    <string name="skyjo_double_on_tie_desc">Regla oficial: quien cierra necesita el mínimo en solitario o dobla.</string>
+    <string name="skyjo_tie_safe_badge">Empate libre</string>
+    <string name="skyjo_target_section">Límite de fin</string>
+    <string name="skyjo_target_custom_hint">La partida termina al alcanzar esta puntuación</string>
+
+    <!-- Live game controls -->
+    <string name="skyjo_mode_quick">Rápido</string>
+    <string name="skyjo_mode_cards">Cartas</string>
+    <string name="skyjo_finisher_prompt">Cerró la ronda</string>
+    <string name="skyjo_finisher_badge">Cerró</string>
+    <string name="skyjo_finisher_button">Cerró ronda</string>
+    <string name="skyjo_doubled_badge">×2 Doble</string>
+    <string name="skyjo_safe_non_positive">≤0 a salvo</string>
+    <string name="skyjo_enter_score">Introducir puntos</string>
+    <string name="skyjo_tap_to_score">Toca para anotar</string>
+    <string name="skyjo_next_player">Sig.</string>
+    <string name="skyjo_done_player">Listo</string>
+    <string name="skyjo_clear">Borrar</string>
+    <string name="skyjo_undo_card">Deshacer</string>
+    <string name="skyjo_cleared_zero">0 (Vacío)</string>
+    <string name="skyjo_cards_header">Cartas (%1$d/%2$d)</string>
+    <string name="skyjo_star_lines_header">Líneas de estrellas</string>
+
+    <!-- Winner & TV -->
+    <string name="skyjo_winner_tie_title">Empate: %1$s</string>
+    <string name="skyjo_winner_subtitle">Llegó a %1$d en ronda %2$d • Mínimo: %3$d</string>
+    <string name="skyjo_tv_lowest_wins">Menor gana</string>
+</resources>

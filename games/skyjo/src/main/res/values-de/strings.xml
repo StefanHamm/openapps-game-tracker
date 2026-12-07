@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skyjo_game_title">Skyjo</string>
+    <string name="skyjo_tagline">Karten-Zähler • Wenigste Punkte</string>
+    <string name="skyjo_launcher_subtitle">Ende ab 100 Pkt.</string>
+    <string name="skyjo_all_games">Alle Spiele</string>
+
+    <!-- Launcher setup -->
+    <string name="skyjo_rules_section">Edition &amp; Regeln</string>
+    <string name="skyjo_variant_classic">Klassisch</string>
+    <string name="skyjo_variant_action">Action</string>
+    <string name="skyjo_variant_classic_desc">Karten -2 bis 12. Wenigste Gesamtpunkte gewinnen ab der Endgrenze.</string>
+    <string name="skyjo_variant_action_desc">Ergänzt Skyjo Action Stern-Reihen: 3★ (-10) und 4★ (-15) bei Karten.</string>
+    <string name="skyjo_double_on_tie">Bei Gleichstand ×2</string>
+    <string name="skyjo_double_on_tie_desc">Offizielle Regel: Wer beendet, braucht allein den Tiefstwert, sonst ×2.</string>
+    <string name="skyjo_tie_safe_badge">Gleichst. frei</string>
+    <string name="skyjo_target_section">Endgrenze</string>
+    <string name="skyjo_target_custom_hint">Spiel endet, sobald jemand diese Punktzahl erreicht</string>
+
+    <!-- Live game controls -->
+    <string name="skyjo_mode_quick">Schnell</string>
+    <string name="skyjo_mode_cards">Karten</string>
+    <string name="skyjo_finisher_prompt">Runde beendet von</string>
+    <string name="skyjo_finisher_badge">Beendet</string>
+    <string name="skyjo_finisher_button">Hat beendet</string>
+    <string name="skyjo_doubled_badge">×2 Verdoppelt</string>
+    <string name="skyjo_safe_non_positive">≤0 sicher</string>
+    <string name="skyjo_enter_score">Punkte eingeben</string>
+    <string name="skyjo_tap_to_score">Tippen zum Zählen</string>
+    <string name="skyjo_next_player">Weiter</string>
+    <string name="skyjo_done_player">Fertig</string>
+    <string name="skyjo_clear">Leeren</string>
+    <string name="skyjo_undo_card">Zurück</string>
+    <string name="skyjo_cleared_zero">0 (Leer)</string>
+    <string name="skyjo_cards_header">Karten (%1$d/%2$d)</string>
+    <string name="skyjo_star_lines_header">Action Stern-Reihen</string>
+
+    <!-- Winner & TV -->
+    <string name="skyjo_winner_tie_title">Gleichstand: %1$s</string>
+    <string name="skyjo_winner_subtitle">%1$d in Runde %2$d erreicht • Tiefstwert: %3$d</string>
+    <string name="skyjo_tv_lowest_wins">Wenigste gewinnt</string>
+</resources>

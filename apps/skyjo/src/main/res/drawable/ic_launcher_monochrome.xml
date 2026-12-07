@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monochrome 2x2 Skyjo card grid silhouette -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-6">
+        <!-- Top-Left card with minus cutout -->
+        <path
+            android:fillColor="#000000"
+            android:fillType="evenOdd"
+            android:pathData="M33,26 L47,26 C49.8,26 52,28.2 52,31 L52,47 C52,49.8 49.8,52 47,52 L33,52 C30.2,52 28,49.8 28,47 L28,31 C28,28.2 30.2,26 33,26 Z M35.5,37.4 L44.5,37.4 C45.4,37.4 46.1,38.1 46.1,39 C46.1,39.9 45.4,40.6 44.5,40.6 L35.5,40.6 C34.6,40.6 33.9,39.9 33.9,39 C33.9,38.1 34.6,37.4 35.5,37.4 Z" />
+        <!-- Top-Right card with 0 cutout -->
+        <path
+            android:fillColor="#000000"
+            android:fillType="evenOdd"
+            android:pathData="M61,26 L75,26 C77.8,26 80,28.2 80,31 L80,47 C80,49.8 77.8,52 75,52 L61,52 C58.2,52 56,49.8 56,47 L56,31 C56,28.2 58.2,26 61,26 Z M68,32.5 C71.3,32.5 73.6,35.2 73.6,39 C73.6,42.8 71.3,45.5 68,45.5 C64.7,45.5 62.4,42.8 62.4,39 C62.4,35.2 64.7,32.5 68,32.5 Z M68,35.6 C66.5,35.6 65.5,37 65.5,39 C65.5,41 66.5,42.4 68,42.4 C69.5,42.4 70.5,41 70.5,39 C70.5,37 69.5,35.6 68,35.6 Z" />
+        <!-- Bottom-Left card with star cutout -->
+        <path
+            android:fillColor="#000000"
+            android:fillType="evenOdd"
+            android:pathData="M33,56 L47,56 C49.8,56 52,58.2 52,61 L52,77 C52,79.8 49.8,82 47,82 L33,82 C30.2,82 28,79.8 28,77 L28,61 C28,58.2 30.2,56 33,56 Z M40,62.4 Q40,69 46.6,69 Q40,69 40,75.6 Q40,69 33.4,69 Q40,69 40,62.4 Z" />
+        <!-- Bottom-Right card with diamond cutout -->
+        <path
+            android:fillColor="#000000"
+            android:fillType="evenOdd"
+            android:pathData="M61,56 L75,56 C77.8,56 80,58.2 80,61 L80,77 C80,79.8 77.8,82 75,82 L61,82 C58.2,82 56,79.8 56,77 L56,61 C56,58.2 58.2,56 61,56 Z M68,63.2 L73.8,69 L68,74.8 L62.2,69 Z" />
+    </group>
+</vector>

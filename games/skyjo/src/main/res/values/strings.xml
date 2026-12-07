@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skyjo_game_title">Skyjo</string>
+    <string name="skyjo_tagline">Lowest score card tracker</string>
+    <string name="skyjo_launcher_subtitle">Ends at 100 pts</string>
+    <string name="skyjo_all_games">All Games</string>
+
+    <!-- Launcher setup -->
+    <string name="skyjo_rules_section">Edition &amp; Rules</string>
+    <string name="skyjo_variant_classic">Classic</string>
+    <string name="skyjo_variant_action">Action</string>
+    <string name="skyjo_variant_classic_desc">Cards -2 to 12. Lowest total wins once someone reaches the end limit.</string>
+    <string name="skyjo_variant_action_desc">Adds Skyjo Action star lines: 3★ (-10) and 4★ (-15) in Card Tally.</string>
+    <string name="skyjo_double_on_tie">Double on tie</string>
+    <string name="skyjo_double_on_tie_desc">Official rule: finisher needs the sole lowest score or positive points double.</string>
+    <string name="skyjo_tie_safe_badge">Tie safe</string>
+    <string name="skyjo_target_section">End Threshold</string>
+    <string name="skyjo_target_custom_hint">Game ends when any player reaches this score</string>
+
+    <!-- Live game controls -->
+    <string name="skyjo_mode_quick">Quick Score</string>
+    <string name="skyjo_mode_cards">Card Tally</string>
+    <string name="skyjo_finisher_prompt">Round ended by</string>
+    <string name="skyjo_finisher_badge">Ended</string>
+    <string name="skyjo_finisher_button">Ended round</string>
+    <string name="skyjo_doubled_badge">×2 Doubled</string>
+    <string name="skyjo_safe_non_positive">≤0 safe</string>
+    <string name="skyjo_enter_score">Enter score</string>
+    <string name="skyjo_tap_to_score">Tap to score</string>
+    <string name="skyjo_next_player">Next</string>
+    <string name="skyjo_done_player">Done</string>
+    <string name="skyjo_clear">Clear</string>
+    <string name="skyjo_undo_card">Undo</string>
+    <string name="skyjo_cleared_zero">0 (Cleared)</string>
+    <string name="skyjo_cards_header">Cards (%1$d/%2$d)</string>
+    <string name="skyjo_star_lines_header">Action Star Lines</string>
+    <string name="skyjo_star_line_3" translatable="false">3★ (-10)</string>
+    <string name="skyjo_star_line_4" translatable="false">4★ (-15)</string>
+
+    <!-- Winner & TV -->
+    <string name="skyjo_winner_tie_title">Tie: %1$s</string>
+    <string name="skyjo_winner_subtitle">Reached %1$d in round %2$d • Lowest: %3$d</string>
+    <string name="skyjo_tv_lowest_wins">Lowest Wins</string>
+</resources>
