@@ -212,7 +212,7 @@ function Get-DiscoveredApps {
     $versions = Read-VersionsProperties
     $discovered = New-Object System.Collections.Generic.List[object]
     $content = Get-Content -Path $SettingsFile -Raw
-    $matches = [regex]::Matches($content, 'include\(\s*":apps:([A-Za-z0-9_-]+)"\s*\)')
+    $matches = [regex]::Matches($content, '(?m)^\s*include\(\s*":apps:([A-Za-z0-9_-]+)"\s*\)')
 
     foreach ($m in $matches) {
         $name = $m.Groups[1].Value

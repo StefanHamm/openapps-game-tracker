@@ -176,7 +176,7 @@ contains_item() {
 }
 
 # Discover apps from settings.gradle.kts
-mapfile -t ALL_APPS < <(sed -nE 's/.*include\([[:space:]]*":apps:([A-Za-z0-9_-]+)"[[:space:]]*\).*/\1/p' "${SETTINGS_FILE}" | tr -d '\r')
+mapfile -t ALL_APPS < <(sed -nE 's/^[[:space:]]*include\([[:space:]]*":apps:([A-Za-z0-9_-]+)"[[:space:]]*\).*/\1/p' "${SETTINGS_FILE}" | tr -d '\r')
 if [[ ${#ALL_APPS[@]} -eq 0 ]]; then
   echo "No ':apps:*' modules found in ${SETTINGS_FILE}." >&2
   exit 1
