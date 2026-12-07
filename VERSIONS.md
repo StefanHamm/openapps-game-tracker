@@ -12,9 +12,8 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | :--- | :--- | :--- | :--- | :--- |
 | `:apps:commander` | App | `0.1.7` | 8 | `commander/v0.1.7` |
 | `:apps:flipseven` | App | `0.1.10` | 11 | `flipseven/v0.1.10` |
-| `:apps:hub` | App | `0.5.1` | 19 | `hub/v0.5.1` |
+| `:apps:hub` | App | `0.5.2` | 20 | `hub/v0.5.2` |
 | `:apps:kniffel` | App | `0.1.5` | 6 | `kniffel/v0.1.5` |
-| `:apps:poker` | App | `0.1.1` | 2 | `poker/v0.1.1` |
 | `:apps:scrabble` | App | `0.1.9` | 10 | `scrabble/v0.1.9` |
 | `:apps:sushigo` | App | `0.1.10` | 11 | `sushigo/v0.1.10` |
 | `:apps:template` | App | `0.1.9` | 10 | `template/v0.1.9` |
@@ -22,7 +21,6 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:games:commander` | Tracker | `0.2.3` | — | `games/commander/v0.2.3` |
 | `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
-| `:games:poker` | Tracker | `0.1.0` | — | `games/poker/v0.1.0` |
 | `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
 | `:games:sushigo` | Tracker | `0.1.5` | — | `games/sushigo/v0.1.5` |
 | `:games:wizard` | Tracker | `0.3.0` | — | `games/wizard/v0.3.0` |
@@ -105,6 +103,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-07** — `v0.5.2` (code `20`): Disable Poker calculator tracker
 - **2026-12-07** — `v0.5.1` (code `19`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-07** — `v0.5.0` (code `18`): Add Poker chip tracker and side/split-pot calculator
 - **2026-12-06** — `v0.4.7` (code `17`): Keep running matches when closing the app

@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.5.2] - 2026-12-07
+
+- Disable Poker calculator tracker
+
 ## [0.5.1] - 2026-12-07
 
 - Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
