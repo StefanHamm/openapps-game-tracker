@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:wizard`. Updated by `bumpVersion`.
 
+## [0.1.11] - 2026-12-08
+
+- Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
+
 ## [0.1.10] - 2026-12-07
 
 - Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port

@@ -7,6 +7,7 @@
     <string name="nav_live_badge">LIVE</string>
     <string name="nav_stats">Estadísticas</string>
     <string name="nav_settings">Ajustes</string>
+    <string name="nav_expand_bar">Mostrar navegación</string>
 
     <!-- Cast Top Bar & Shared TV Labels -->
     <string name="cast_button">Enviar</string>
@@ -68,6 +69,10 @@
     <string name="groups_player_count">%1$d jugadores</string>
     <string name="groups_play_button">Jugar</string>
     <string name="groups_play_named">Jugar a %1$s</string>
+    <string name="groups_select_game">Elegir juego</string>
+    <string name="groups_select_game_title">Elegir un juego</string>
+    <string name="groups_done_editing">Listo</string>
+    <string name="groups_reorder">Reordenar %1$s</string>
     <string name="groups_running_title">%1$s ya está en curso</string>
     <string name="groups_running_title_generic">Partida en curso</string>
     <string name="groups_running_body_same_group">Ya hay una partida en curso con %1$s. ¿Volver a ella o empezar de nuevo?</string>
@@ -107,6 +112,19 @@
     <string name="theme_dark">Oscuro</string>
     <string name="settings_dynamic_color">Material You</string>
     <string name="settings_dynamic_color_desc">Colores del fondo</string>
+    <string name="settings_navigation_section">Navegación</string>
+    <string name="settings_swipe_tabs">Deslizar entre menús</string>
+    <string name="settings_swipe_tabs_desc">Desliza fuera de partidas</string>
+    <string name="settings_collapse_nav">Ocultar barra</string>
+    <string name="settings_collapse_nav_desc">Se reduce a un asa</string>
+    <string name="settings_nav_position">Posición del botón</string>
+    <string name="nav_position_left">Izquierda</string>
+    <string name="nav_position_center">Centro</string>
+    <string name="nav_position_right">Derecha</string>
+    <string name="settings_nav_auto_hide_delay">Ocultar tras</string>
+    <string name="settings_nav_auto_hide_seconds">%1$ds</string>
+    <string name="settings_swipe_nav_bubble">Deslizar la burbuja</string>
+    <string name="settings_swipe_nav_bubble_desc">Desliza el botón para cambiar</string>
     <string name="settings_language_section">Idioma</string>
     <string name="settings_language_desc">Cambia el idioma al instante.</string>
     <string name="lang_system">Sistema</string>

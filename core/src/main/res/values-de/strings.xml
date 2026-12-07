@@ -7,6 +7,7 @@
     <string name="nav_live_badge">LIVE</string>
     <string name="nav_stats">Statistik</string>
     <string name="nav_settings">Einstellungen</string>
+    <string name="nav_expand_bar">Navigation zeigen</string>
 
     <!-- Cast Top Bar & Shared TV Labels -->
     <string name="cast_button">Casten</string>
@@ -68,6 +69,10 @@
     <string name="groups_player_count">%1$d Spieler</string>
     <string name="groups_play_button">Spielen</string>
     <string name="groups_play_named">%1$s spielen</string>
+    <string name="groups_select_game">Spiel wählen</string>
+    <string name="groups_select_game_title">Spiel wählen</string>
+    <string name="groups_done_editing">Fertig</string>
+    <string name="groups_reorder">%1$s neu anordnen</string>
     <string name="groups_running_title">%1$s läuft bereits</string>
     <string name="groups_running_title_generic">Spiel läuft bereits</string>
     <string name="groups_running_body_same_group">Ein Spiel mit %1$s läuft bereits. Zurückkehren oder neu starten?</string>
@@ -107,6 +112,19 @@
     <string name="theme_dark">Dunkel</string>
     <string name="settings_dynamic_color">Material You</string>
     <string name="settings_dynamic_color_desc">Farben vom Hintergrundbild</string>
+    <string name="settings_navigation_section">Navigation</string>
+    <string name="settings_swipe_tabs">Menüs wischen</string>
+    <string name="settings_swipe_tabs_desc">Außerhalb von Spielen wischen</string>
+    <string name="settings_collapse_nav">Leiste einklappen</string>
+    <string name="settings_collapse_nav_desc">Wird bei Ruhe zum Griff</string>
+    <string name="settings_nav_position">Menü-Position</string>
+    <string name="nav_position_left">Links</string>
+    <string name="nav_position_center">Mitte</string>
+    <string name="nav_position_right">Rechts</string>
+    <string name="settings_nav_auto_hide_delay">Einklappen nach</string>
+    <string name="settings_nav_auto_hide_seconds">%1$ds</string>
+    <string name="settings_swipe_nav_bubble">Menü-Blase wischen</string>
+    <string name="settings_swipe_nav_bubble_desc">Seitlich wischen zum Wechseln</string>
     <string name="settings_language_section">Sprache</string>
     <string name="settings_language_desc">App-Sprache sofort wechseln.</string>
     <string name="lang_system">System</string>

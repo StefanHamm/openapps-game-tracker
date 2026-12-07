@@ -10,14 +10,14 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| `:apps:commander` | App | `0.1.7` | 8 | `commander/v0.1.7` |
-| `:apps:flipseven` | App | `0.1.10` | 11 | `flipseven/v0.1.10` |
-| `:apps:hub` | App | `0.5.2` | 20 | `hub/v0.5.2` |
-| `:apps:kniffel` | App | `0.1.5` | 6 | `kniffel/v0.1.5` |
-| `:apps:scrabble` | App | `0.1.9` | 10 | `scrabble/v0.1.9` |
-| `:apps:sushigo` | App | `0.1.10` | 11 | `sushigo/v0.1.10` |
-| `:apps:template` | App | `0.1.9` | 10 | `template/v0.1.9` |
-| `:apps:wizard` | App | `0.1.10` | 11 | `wizard/v0.1.10` |
+| `:apps:commander` | App | `0.1.8` | 9 | `commander/v0.1.8` |
+| `:apps:flipseven` | App | `0.1.11` | 12 | `flipseven/v0.1.11` |
+| `:apps:hub` | App | `0.6.0` | 21 | `hub/v0.6.0` |
+| `:apps:kniffel` | App | `0.1.6` | 7 | `kniffel/v0.1.6` |
+| `:apps:scrabble` | App | `0.1.10` | 11 | `scrabble/v0.1.10` |
+| `:apps:sushigo` | App | `0.1.11` | 12 | `sushigo/v0.1.11` |
+| `:apps:template` | App | `0.1.10` | 11 | `template/v0.1.10` |
+| `:apps:wizard` | App | `0.1.11` | 12 | `wizard/v0.1.11` |
 | `:games:commander` | Tracker | `0.2.3` | — | `games/commander/v0.2.3` |
 | `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
@@ -25,7 +25,7 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:games:sushigo` | Tracker | `0.1.5` | — | `games/sushigo/v0.1.5` |
 | `:games:wizard` | Tracker | `0.3.0` | — | `games/wizard/v0.3.0` |
 | `:cast` | Platform | `0.2.0` | — | `cast/v0.2.0` |
-| `:core` | Platform | `0.2.1` | — | `core/v0.2.1` |
+| `:core` | Platform | `0.3.0` | — | `core/v0.3.0` |
 | `:stats` | Platform | `0.1.3` | — | `stats/v0.1.3` |
 | `:sync` | Platform | `0.1.5` | — | `sync/v0.1.5` |
 <!-- VERSIONS_TABLE_END -->
@@ -103,6 +103,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-08** — `v0.6.0` (code `21`): Add configurable menu swipe and collapsed bubble swipe navigation, inline game search, nav bar placement, and group reordering
 - **2026-12-07** — `v0.5.2` (code `20`): Disable Poker calculator tracker
 - **2026-12-07** — `v0.5.1` (code `19`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-07** — `v0.5.0` (code `18`): Add Poker chip tracker and side/split-pot calculator
@@ -125,6 +126,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck All-in-One Hub app release with Game Picker, Flip 7 tracker, and local multiplayer sync.
 
 ### `:apps:flipseven`
+- **2026-12-08** — `v0.1.11` (code `12`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.10` (code `11`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.9` (code `10`): Keep running matches when closing the app
 - **2026-12-05** — `v0.1.8` (code `9`): Commander stats follow life and the winner, not starting life as points
@@ -138,6 +140,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
 
 ### `:apps:wizard`
+- **2026-12-08** — `v0.1.11` (code `12`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.10` (code `11`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.9` (code `10`): Keep running matches when closing the app
 - **2026-12-05** — `v0.1.8` (code `9`): Commander stats follow life and the winner, not starting life as points
@@ -151,6 +154,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Wizard Score app release built on `:core`, `:sync`, and `:games:wizard`.
 
 ### `:apps:scrabble`
+- **2026-12-08** — `v0.1.10` (code `11`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.9` (code `10`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.8` (code `9`): Keep running matches when closing the app
 - **2026-12-05** — `v0.1.7` (code `8`): Commander stats follow life and the winner, not starting life as points
@@ -163,6 +167,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Scrabble Score app release built on `:core`, `:sync`, and `:games:scrabble`.
 
 ### `:apps:template`
+- **2026-12-08** — `v0.1.10` (code `11`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.9` (code `10`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-05** — `v0.1.8` (code `9`): Commander stats follow life and the winner, not starting life as points
 - **2026-12-05** — `v0.1.7` (code `8`): Update shared ScoreDeck core module
@@ -198,6 +203,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0`: Initial Scrabble reusable game tracker (`ScrabblePlugin`, EN/DE/ES/FR tile sets, interactive Word Calculator, official end-game rack tally, TV scoreboard, and sync codec).
 
 ### `:core`
+- **2026-12-08** — `v0.3.0`: Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-05** — `v0.2.1`: Separate life-total match stats from points games
 - **2026-12-05** — `v0.2.0`: Add shared player-order rearrangement menu and group order persistence
 - **2026-12-05** — `v0.1.4`: Add responsive TV viewport layout planner and multi-column ranked TV scoreboard
@@ -235,6 +241,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1` (code `2`): Score SpyNet by mission stars, team totals, and a funding tiebreak
 
 ### `:apps:sushigo`
+- **2026-12-08** — `v0.1.11` (code `12`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.10` (code `11`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.9` (code `10`): Keep running matches when closing the app
 - **2026-12-05** — `v0.1.8` (code `9`): Release builds of Sushi Go can be packaged
@@ -260,6 +267,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1`: Fix TV cast sync drops and brief black flickers
 
 ### `:apps:commander`
+- **2026-12-08** — `v0.1.8` (code `9`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.7` (code `8`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.6` (code `7`): Keep running matches when closing the app
 - **2026-12-05** — `v0.1.5` (code `6`): Clean up MTG Commander tabletop layout so life totals stay prominent and enlarge the per-player Counters button
@@ -279,6 +287,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.2.0`: Add shared player-order menu and overwrite group order with seating on game start
 
 ### `:apps:kniffel`
+- **2026-12-08** — `v0.1.6` (code `7`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.5` (code `6`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.4` (code `5`): Keep running matches when closing the app
 - **2026-12-05** — `v0.1.3` (code `4`): Commander stats follow life and the winner, not starting life as points

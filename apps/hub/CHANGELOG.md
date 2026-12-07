@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.6.0] - 2026-12-08
+
+- Add configurable menu swipe and collapsed bubble swipe navigation, inline game search, nav bar placement, and group reordering
+
 ## [0.5.2] - 2026-12-07
 
 - Disable Poker calculator tracker

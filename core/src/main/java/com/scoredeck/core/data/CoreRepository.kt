@@ -5,13 +5,17 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.scoredeck.core.model.AppLanguage
 import com.scoredeck.core.model.CoreSettings
+import com.scoredeck.core.model.DEFAULT_NAV_BAR_AUTO_HIDE_SECONDS
+import com.scoredeck.core.model.NavBarPosition
 import com.scoredeck.core.model.Player
 import com.scoredeck.core.model.PlayerGroup
 import com.scoredeck.core.model.ThemeMode
+import com.scoredeck.core.model.sanitizeNavBarAutoHideSeconds
 import com.scoredeck.core.ui.theme.GroupAccentPalette
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -33,6 +37,11 @@ class CoreRepository(private val context: Context) {
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val LANGUAGE = stringPreferencesKey("language")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
+        val COLLAPSE_NAV_BAR_WHEN_IDLE = booleanPreferencesKey("collapse_nav_bar_when_idle")
+        val NAV_BAR_POSITION = stringPreferencesKey("nav_bar_position")
+        val NAV_BAR_AUTO_HIDE_SECONDS = intPreferencesKey("nav_bar_auto_hide_seconds")
+        val SWIPE_TABS_BETWEEN_SCREENS = booleanPreferencesKey("swipe_tabs_between_screens")
+        val SWIPE_NAV_BUBBLE = booleanPreferencesKey("swipe_nav_bubble")
         val GROUPS_JSON = stringPreferencesKey("groups_json")
         val DELETED_GROUPS_JSON = stringPreferencesKey("deleted_groups_json")
     }
@@ -43,7 +52,16 @@ class CoreRepository(private val context: Context) {
                 ?: ThemeMode.SYSTEM,
             dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: false,
             language = prefs[Keys.LANGUAGE]?.let { AppLanguage.fromTag(it) } ?: AppLanguage.SYSTEM,
-            keepScreenOn = prefs[Keys.KEEP_SCREEN_ON] ?: true
+            keepScreenOn = prefs[Keys.KEEP_SCREEN_ON] ?: true,
+            collapseNavBarWhenIdle = prefs[Keys.COLLAPSE_NAV_BAR_WHEN_IDLE] ?: true,
+            navBarPosition = prefs[Keys.NAV_BAR_POSITION]
+                ?.let { runCatching { NavBarPosition.valueOf(it) }.getOrNull() }
+                ?: NavBarPosition.CENTER,
+            navBarAutoHideSeconds = prefs[Keys.NAV_BAR_AUTO_HIDE_SECONDS]
+                ?.let(::sanitizeNavBarAutoHideSeconds)
+                ?: DEFAULT_NAV_BAR_AUTO_HIDE_SECONDS,
+            swipeTabsBetweenScreens = prefs[Keys.SWIPE_TABS_BETWEEN_SCREENS] ?: true,
+            swipeNavBubble = prefs[Keys.SWIPE_NAV_BUBBLE] ?: true
         )
 
         val groupsJson = prefs[Keys.GROUPS_JSON]
@@ -69,6 +87,11 @@ class CoreRepository(private val context: Context) {
             prefs[Keys.DYNAMIC_COLOR] = settings.dynamicColor
             prefs[Keys.LANGUAGE] = settings.language.tag
             prefs[Keys.KEEP_SCREEN_ON] = settings.keepScreenOn
+            prefs[Keys.COLLAPSE_NAV_BAR_WHEN_IDLE] = settings.collapseNavBarWhenIdle
+            prefs[Keys.NAV_BAR_POSITION] = settings.navBarPosition.name
+            prefs[Keys.NAV_BAR_AUTO_HIDE_SECONDS] = sanitizeNavBarAutoHideSeconds(settings.navBarAutoHideSeconds)
+            prefs[Keys.SWIPE_TABS_BETWEEN_SCREENS] = settings.swipeTabsBetweenScreens
+            prefs[Keys.SWIPE_NAV_BUBBLE] = settings.swipeNavBubble
         }
     }
 

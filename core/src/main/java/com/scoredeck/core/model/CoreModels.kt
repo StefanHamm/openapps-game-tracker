@@ -16,6 +16,17 @@ enum class ThemeMode {
     DARK
 }
 
+enum class NavBarPosition {
+    LEFT,
+    CENTER,
+    RIGHT
+}
+
+const val DEFAULT_NAV_BAR_AUTO_HIDE_SECONDS = 10
+val NAV_BAR_AUTO_HIDE_OPTIONS_SECONDS = listOf(5, 10, 15, 30)
+
+fun sanitizeNavBarAutoHideSeconds(seconds: Int): Int = seconds.coerceIn(3, 60)
+
 enum class AppLanguage(val tag: String, val labelRes: Int) {
     SYSTEM("", R.string.lang_system),
     ENGLISH("en", R.string.lang_en),
@@ -46,7 +57,12 @@ data class CoreSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = false,
     val language: AppLanguage = AppLanguage.SYSTEM,
-    val keepScreenOn: Boolean = true
+    val keepScreenOn: Boolean = true,
+    val collapseNavBarWhenIdle: Boolean = true,
+    val navBarPosition: NavBarPosition = NavBarPosition.CENTER,
+    val navBarAutoHideSeconds: Int = DEFAULT_NAV_BAR_AUTO_HIDE_SECONDS,
+    val swipeTabsBetweenScreens: Boolean = true,
+    val swipeNavBubble: Boolean = true
 )
 
 /**

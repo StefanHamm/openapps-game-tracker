@@ -46,6 +46,7 @@ import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -83,6 +84,8 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
@@ -93,6 +96,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onLongClick
@@ -106,6 +110,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.scoredeck.core.game.GameTrackerPlugin
 import com.scoredeck.core.ui.components.GameMark
+import com.scoredeck.core.ui.components.LockTabSwipe
 import com.scoredeck.core.ui.components.MetaPillBadge
 import com.scoredeck.core.ui.components.PrimaryPillButton
 import com.scoredeck.core.ui.components.TonalPillButton
@@ -114,6 +119,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 private const val HUB_HEADER_KEY = "__hub_header__"
+private const val HUB_SEARCH_EMPTY_KEY = "__hub_search_empty__"
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -129,15 +135,34 @@ fun HubGamePickerScreen(
 ) {
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var isEditing by rememberSaveable { mutableStateOf(false) }
+    var isSearching by rememberSaveable { mutableStateOf(false) }
+    var shelfQuery by rememberSaveable { mutableStateOf("") }
+    val keyboard = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(pinnedPlugins.isEmpty()) {
-        if (pinnedPlugins.isEmpty() && isEditing) {
+        if (pinnedPlugins.isEmpty()) {
             isEditing = false
+            isSearching = false
+            shelfQuery = ""
         }
     }
 
-    BackHandler(enabled = isEditing) {
-        isEditing = false
+    LaunchedEffect(isSearching) {
+        if (!isSearching) {
+            keyboard?.hide()
+        }
+    }
+
+    LockTabSwipe(locked = isEditing || isSearching)
+
+    BackHandler(enabled = isSearching || isEditing) {
+        when {
+            isSearching -> {
+                isSearching = false
+                shelfQuery = ""
+            }
+            else -> isEditing = false
+        }
     }
 
     if (pinnedPlugins.isEmpty()) {
@@ -159,6 +184,7 @@ fun HubGamePickerScreen(
 
         val currentPinnedPlugins by rememberUpdatedState(pinnedPlugins)
         val currentIsEditing by rememberUpdatedState(isEditing)
+        val currentIsSearching by rememberUpdatedState(isSearching)
         val currentOnReorderPlugins by rememberUpdatedState(onReorderPlugins)
         val currentLayoutDirection by rememberUpdatedState(layoutDirection)
 
@@ -308,12 +334,29 @@ fun HubGamePickerScreen(
 
         val handleZoneWidthPx = with(density) { 72.dp.toPx() }
         val removeButtonZoneWidthPx = with(density) { 76.dp.toPx() }
+        val visiblePlugins = if (isSearching && shelfQuery.isNotBlank()) {
+            displayedPlugins.filter { plugin ->
+                HubShelf.matchesQuery(
+                    title = stringResource(plugin.descriptor.titleRes),
+                    tagline = stringResource(plugin.descriptor.taglineRes),
+                    query = shelfQuery
+                )
+            }
+        } else {
+            displayedPlugins
+        }
+        val headerMode = when {
+            isEditing -> HubHeaderMode.Editing
+            isSearching -> HubHeaderMode.Searching
+            else -> HubHeaderMode.Browsing
+        }
 
         LazyColumn(
             state = lazyListState,
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(Unit) {
+                .pointerInput(isSearching) {
+                    if (currentIsSearching) return@pointerInput
                     awaitEachGesture {
                         val down = awaitFirstDown(
                             requireUnconsumed = false,
@@ -411,44 +454,66 @@ fun HubGamePickerScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = HUB_HEADER_KEY) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.hub_library_title),
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    AnimatedContent(
-                        targetState = isEditing,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
-                        label = "hubHeaderAction"
-                    ) { editing ->
-                        if (editing) {
-                            PrimaryPillButton(
-                                text = stringResource(R.string.hub_done_editing),
-                                icon = Icons.Rounded.Check,
-                                horizontalPadding = 18.dp,
-                                onClick = { isEditing = false }
+                AnimatedContent(
+                    targetState = headerMode,
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    contentAlignment = Alignment.CenterEnd,
+                    label = "hubHeader"
+                ) { mode ->
+                    when (mode) {
+                        HubHeaderMode.Searching -> {
+                            HubShelfSearchField(
+                                query = shelfQuery,
+                                onQueryChange = { shelfQuery = it },
+                                onClose = {
+                                    isSearching = false
+                                    shelfQuery = ""
+                                },
+                                modifier = Modifier.fillMaxWidth()
                             )
-                        } else {
-                            HubAddButton(
-                                onClick = { showAddSheet = true },
-                                modifier = Modifier.size(52.dp),
-                                iconSize = 28.dp
-                            )
+                        }
+                        HubHeaderMode.Editing -> {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 52.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                HubShelfTitle(modifier = Modifier.weight(1f))
+                                PrimaryPillButton(
+                                    text = stringResource(R.string.hub_done_editing),
+                                    icon = Icons.Rounded.Check,
+                                    horizontalPadding = 18.dp,
+                                    onClick = { isEditing = false }
+                                )
+                            }
+                        }
+                        HubHeaderMode.Browsing -> {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 52.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                HubShelfTitle(modifier = Modifier.weight(1f))
+                                HubSearchButton(
+                                    onClick = { isSearching = true },
+                                    modifier = Modifier.size(52.dp)
+                                )
+                                HubAddButton(
+                                    onClick = { showAddSheet = true },
+                                    modifier = Modifier.size(52.dp),
+                                    iconSize = 28.dp
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            items(displayedPlugins, key = { it.descriptor.id }) { plugin ->
+            items(visiblePlugins, key = { it.descriptor.id }) { plugin ->
                 val id = plugin.descriptor.id
                 val isDragging = draggingId == id
                 val isSettling = settlingId == id
@@ -494,6 +559,19 @@ fun HubGamePickerScreen(
                     modifier = itemModifier
                 )
             }
+
+            if (isSearching && shelfQuery.isNotBlank() && visiblePlugins.isEmpty()) {
+                item(key = HUB_SEARCH_EMPTY_KEY) {
+                    Text(
+                        text = stringResource(R.string.hub_search_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp, vertical = 12.dp)
+                    )
+                }
+            }
         }
     }
 
@@ -536,6 +614,88 @@ private fun HubEmptyShelf(onAddClick: () -> Unit) {
             )
         }
     }
+}
+
+@Composable
+private fun HubShelfTitle(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.hub_library_title),
+        style = MaterialTheme.typography.headlineMediumEmphasized,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun HubSearchButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = stringResource(R.string.hub_search_games),
+                modifier = Modifier.size(26.dp)
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun HubShelfSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.focusRequester(focusRequester),
+        placeholder = {
+            Text(
+                text = stringResource(R.string.hub_search_placeholder),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = null
+            )
+        },
+        trailingIcon = {
+            IconButton(
+                onClick = onClose,
+                shapes = IconButtonDefaults.shapes()
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.hub_search_close)
+                )
+            }
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+        shape = CircleShape
+    )
 }
 
 @Composable
@@ -970,6 +1130,12 @@ private fun openMissingGameEmail(
             Toast.LENGTH_SHORT
         ).show()
     }
+}
+
+private enum class HubHeaderMode {
+    Browsing,
+    Searching,
+    Editing
 }
 
 private data class HubCatalogEntry(

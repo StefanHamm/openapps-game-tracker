@@ -7,6 +7,7 @@
     <string name="nav_live_badge">LIVE</string>
     <string name="nav_stats">Stats</string>
     <string name="nav_settings">Paramètres</string>
+    <string name="nav_expand_bar">Afficher la navigation</string>
 
     <!-- Cast Top Bar & Shared TV Labels -->
     <string name="cast_button">Caster</string>
@@ -68,6 +69,10 @@
     <string name="groups_player_count">%1$d joueurs</string>
     <string name="groups_play_button">Jouer</string>
     <string name="groups_play_named">Jouer à %1$s</string>
+    <string name="groups_select_game">Choisir un jeu</string>
+    <string name="groups_select_game_title">Choisir un jeu</string>
+    <string name="groups_done_editing">Terminé</string>
+    <string name="groups_reorder">Réorganiser %1$s</string>
     <string name="groups_running_title">%1$s est déjà en cours</string>
     <string name="groups_running_title_generic">Partie déjà en cours</string>
     <string name="groups_running_body_same_group">Une partie avec %1$s est déjà en cours. Y retourner ou recommencer ?</string>
@@ -107,6 +112,19 @@
     <string name="theme_dark">Sombre</string>
     <string name="settings_dynamic_color">Material You</string>
     <string name="settings_dynamic_color_desc">Couleurs du fond d’écran</string>
+    <string name="settings_navigation_section">Navigation</string>
+    <string name="settings_swipe_tabs">Glisser les menus</string>
+    <string name="settings_swipe_tabs_desc">Balayer hors partie active</string>
+    <string name="settings_collapse_nav">Masquer la barre</string>
+    <string name="settings_collapse_nav_desc">Se réduit à une poignée</string>
+    <string name="settings_nav_position">Position du bouton</string>
+    <string name="nav_position_left">Gauche</string>
+    <string name="nav_position_center">Centre</string>
+    <string name="nav_position_right">Droite</string>
+    <string name="settings_nav_auto_hide_delay">Masquer après</string>
+    <string name="settings_nav_auto_hide_seconds">%1$ds</string>
+    <string name="settings_swipe_nav_bubble">Glisser la bulle</string>
+    <string name="settings_swipe_nav_bubble_desc">Balayer la bulle pour changer</string>
     <string name="settings_language_section">Langue</string>
     <string name="settings_language_desc">Changer la langue immédiatement.</string>
     <string name="lang_system">Système</string>

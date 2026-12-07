@@ -206,6 +206,29 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
     /** Opens the target game's already-running match without resetting it. */
     open fun onResumeGroupPlayGame() = Unit
 
+    /** Games the Groups screen can start from Select game. One entry hides that button. */
+    @Composable
+    open fun rememberPlayableGames(): List<GameDescriptor> = emptyList()
+
+    /** Running matches keyed by game id, so Select game can warn before replacing one. */
+    @Composable
+    open fun rememberActiveMatchesByGame(): Map<String, ActiveGroupPlayMatch> = emptyMap()
+
+    /** Starts [group] in [game], including when that game is not the current Play target. */
+    open fun onPlayGroupWithGame(group: PlayerGroup, game: GameDescriptor) {
+        onPlayWithGroup(group)
+    }
+
+    /** Replaces [game]'s running match with [group]. */
+    open fun onReplaceGroupWithGame(group: PlayerGroup, game: GameDescriptor, savePrevious: Boolean) {
+        onReplaceGameWithGroup(group, savePrevious)
+    }
+
+    /** Opens [game]'s already-running match without resetting it. */
+    open fun onResumeGroupGame(game: GameDescriptor) {
+        onResumeGroupPlayGame()
+    }
+
     /** Game the Groups Play button will start, when one is known. */
     @Composable
     open fun rememberGroupPlayGame(): GameDescriptor? = null
@@ -303,6 +326,8 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
             val syncPeers = localSyncPeerCount()
             val groupPlayGame = rememberGroupPlayGame()
             val activeGroupPlayMatch = rememberActiveGroupPlayMatch()
+            val playableGames = rememberPlayableGames()
+            val activeMatchesByGame = rememberActiveMatchesByGame()
 
             ScoreDeckTheme(
                 themeMode = coreState.settings.themeMode,
@@ -322,13 +347,24 @@ abstract class BaseScoreDeckActivity : AppCompatActivity() {
                     onDeleteGroup = coreViewModel::deleteGroup,
                     onRestoreGroup = coreViewModel::restoreGroup,
                     onForgetDeletedGroup = coreViewModel::forgetDeletedGroup,
+                    onReorderGroups = coreViewModel::reorderGroups,
                     onPlayWithGroup = ::onPlayWithGroup,
                     activeGroupPlayMatch = activeGroupPlayMatch,
                     onReplaceGameWithGroup = ::onReplaceGameWithGroup,
                     onResumeGroupPlayGame = ::onResumeGroupPlayGame,
                     playGame = groupPlayGame,
+                    playableGames = playableGames,
+                    activeMatchesByGameId = activeMatchesByGame,
+                    onPlayGroupWithGame = ::onPlayGroupWithGame,
+                    onReplaceGroupWithGame = ::onReplaceGroupWithGame,
+                    onResumeGroupGame = ::onResumeGroupGame,
                     onSelectThemeMode = coreViewModel::setThemeMode,
                     onToggleDynamicColor = coreViewModel::setDynamicColor,
+                    onToggleCollapseNavBar = coreViewModel::setCollapseNavBarWhenIdle,
+                    onSelectNavBarPosition = coreViewModel::setNavBarPosition,
+                    onSelectNavBarAutoHideSeconds = coreViewModel::setNavBarAutoHideSeconds,
+                    onToggleSwipeTabsBetweenScreens = coreViewModel::setSwipeTabsBetweenScreens,
+                    onToggleSwipeNavBubble = coreViewModel::setSwipeNavBubble,
                     onSelectLanguage = { language ->
                         if (language != coreState.settings.language) {
                             coreViewModel.setLanguage(language)

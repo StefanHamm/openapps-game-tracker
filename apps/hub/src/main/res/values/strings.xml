@@ -7,6 +7,8 @@
     <string name="hub_add_game_hint">Find a game for tonight</string>
     <string name="hub_search_title">Add a game</string>
     <string name="hub_search_placeholder">Search games</string>
+    <string name="hub_search_games">Search your games</string>
+    <string name="hub_search_close">Close search</string>
     <string name="hub_search_clear">Clear search</string>
     <string name="hub_search_empty">No games match that search</string>
     <string name="hub_missing_game">Missing a game?</string>

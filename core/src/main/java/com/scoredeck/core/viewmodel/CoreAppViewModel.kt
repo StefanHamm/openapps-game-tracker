@@ -6,12 +6,15 @@ import androidx.lifecycle.viewModelScope
 import com.scoredeck.core.data.CoreRepository
 import com.scoredeck.core.data.DeletedGroupList
 import com.scoredeck.core.data.GroupLists
+import com.scoredeck.core.data.GroupOrder
 import com.scoredeck.core.model.AppLanguage
 import com.scoredeck.core.model.AppTab
 import com.scoredeck.core.model.CoreSettings
+import com.scoredeck.core.model.NavBarPosition
 import com.scoredeck.core.model.PlayerGroup
 import com.scoredeck.core.model.PlayerOrder
 import com.scoredeck.core.model.ThemeMode
+import com.scoredeck.core.model.sanitizeNavBarAutoHideSeconds
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -91,6 +94,13 @@ class CoreAppViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun reorderGroups(orderedIds: List<String>) {
+        val current = _uiState.value
+        val nextGroups = GroupOrder.reorder(current.groups, orderedIds)
+        if (nextGroups == current.groups) return
+        publish(GroupLists(nextGroups, current.deletedGroups))
+    }
+
     fun deleteGroup(groupId: String) {
         publish(
             DeletedGroupList.delete(
@@ -144,6 +154,26 @@ class CoreAppViewModel(application: Application) : AndroidViewModel(application)
 
     fun setKeepScreenOn(enabled: Boolean) {
         updateSettings { it.copy(keepScreenOn = enabled) }
+    }
+
+    fun setCollapseNavBarWhenIdle(enabled: Boolean) {
+        updateSettings { it.copy(collapseNavBarWhenIdle = enabled) }
+    }
+
+    fun setNavBarPosition(position: NavBarPosition) {
+        updateSettings { it.copy(navBarPosition = position) }
+    }
+
+    fun setNavBarAutoHideSeconds(seconds: Int) {
+        updateSettings { it.copy(navBarAutoHideSeconds = sanitizeNavBarAutoHideSeconds(seconds)) }
+    }
+
+    fun setSwipeTabsBetweenScreens(enabled: Boolean) {
+        updateSettings { it.copy(swipeTabsBetweenScreens = enabled) }
+    }
+
+    fun setSwipeNavBubble(enabled: Boolean) {
+        updateSettings { it.copy(swipeNavBubble = enabled) }
     }
 
     private fun updateSettings(transform: (CoreSettings) -> CoreSettings) {

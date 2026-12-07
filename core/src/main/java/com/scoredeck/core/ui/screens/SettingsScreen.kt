@@ -1,6 +1,11 @@
 package com.scoredeck.core.ui.screens
 
 import android.os.Build
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +27,7 @@ import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,6 +47,8 @@ import com.scoredeck.core.model.AppLanguage
 import com.scoredeck.core.model.ComponentKind
 import com.scoredeck.core.model.ComponentVersion
 import com.scoredeck.core.model.CoreSettings
+import com.scoredeck.core.model.NAV_BAR_AUTO_HIDE_OPTIONS_SECONDS
+import com.scoredeck.core.model.NavBarPosition
 import com.scoredeck.core.model.ThemeMode
 import com.scoredeck.core.ui.components.MetaPillBadge
 import com.scoredeck.core.ui.components.PillSegmentedControl
@@ -55,6 +63,11 @@ fun SettingsScreen(
     componentVersions: List<ComponentVersion> = emptyList(),
     onSelectThemeMode: (ThemeMode) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
+    onToggleCollapseNavBar: (Boolean) -> Unit,
+    onSelectNavBarPosition: (NavBarPosition) -> Unit = {},
+    onSelectNavBarAutoHideSeconds: (Int) -> Unit = {},
+    onToggleSwipeTabsBetweenScreens: (Boolean) -> Unit = {},
+    onToggleSwipeNavBubble: (Boolean) -> Unit = {},
     onSelectLanguage: (AppLanguage) -> Unit,
     onToggleKeepScreenOn: (Boolean) -> Unit,
     onOpenCastSheet: (() -> Unit)? = null,
@@ -100,6 +113,84 @@ fun SettingsScreen(
                         checked = settings.dynamicColor,
                         onCheckedChange = onToggleDynamicColor
                     )
+                }
+            }
+        }
+
+        // Navigation Section
+        item {
+            SettingsCard(
+                title = stringResource(R.string.settings_navigation_section),
+                icon = Icons.Rounded.Swipe
+            ) {
+                SettingsToggleRow(
+                    title = stringResource(R.string.settings_swipe_tabs),
+                    subtitle = stringResource(R.string.settings_swipe_tabs_desc),
+                    checked = settings.swipeTabsBetweenScreens,
+                    onCheckedChange = onToggleSwipeTabsBetweenScreens
+                )
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                SettingsToggleRow(
+                    title = stringResource(R.string.settings_collapse_nav),
+                    subtitle = stringResource(R.string.settings_collapse_nav_desc),
+                    checked = settings.collapseNavBarWhenIdle,
+                    onCheckedChange = onToggleCollapseNavBar
+                )
+
+                AnimatedVisibility(
+                    visible = settings.collapseNavBarWhenIdle,
+                    enter = expandVertically(MaterialTheme.motionScheme.fastSpatialSpec()) +
+                        fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+                    exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()) +
+                        fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_nav_position),
+                            style = MaterialTheme.typography.labelLargeEmphasized,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        PillSegmentedControl(
+                            options = listOf(
+                                NavBarPosition.LEFT to stringResource(R.string.nav_position_left),
+                                NavBarPosition.CENTER to stringResource(R.string.nav_position_center),
+                                NavBarPosition.RIGHT to stringResource(R.string.nav_position_right)
+                            ),
+                            selected = settings.navBarPosition,
+                            onSelect = onSelectNavBarPosition
+                        )
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        Text(
+                            text = stringResource(R.string.settings_nav_auto_hide_delay),
+                            style = MaterialTheme.typography.labelLargeEmphasized,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        PillSegmentedControl(
+                            options = NAV_BAR_AUTO_HIDE_OPTIONS_SECONDS.map { seconds ->
+                                seconds to stringResource(R.string.settings_nav_auto_hide_seconds, seconds)
+                            },
+                            selected = settings.navBarAutoHideSeconds,
+                            onSelect = onSelectNavBarAutoHideSeconds
+                        )
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        SettingsToggleRow(
+                            title = stringResource(R.string.settings_swipe_nav_bubble),
+                            subtitle = stringResource(R.string.settings_swipe_nav_bubble_desc),
+                            checked = settings.swipeNavBubble,
+                            onCheckedChange = onToggleSwipeNavBubble
+                        )
+                    }
                 }
             }
         }
