@@ -256,4 +256,52 @@ class CommanderControllerTest {
         assertEquals("p1", cast!!.rankedScores.first().player.id)
         assertTrue(cast.rankedScores.first().isLeader)
     }
+
+    @Test
+    fun seatGrid_ordersPerimeterSeatsClockwiseForAllPlayerCounts() {
+        // 4 players (both layouts): TL=0, TR=1, BL=3, BR=2 -> clockwise perimeter 0 -> 1 -> 2 -> 3
+        listOf(CommanderTableLayout.SIDE_BY_SIDE, CommanderTableLayout.FACE_TO_FACE).forEach { layout ->
+            val rows = buildCommanderSeatGrid(4, layout)
+            assertEquals(2, rows.size)
+            assertEquals(listOf(0, 1), rows[0].cells.map { it.seatIndex })
+            assertEquals(listOf(3, 2), rows[1].cells.map { it.seatIndex })
+        }
+
+        // 5 players: TL=0, TR=1, MR=2, Bottom=3, ML=4
+        val fiveRows = buildCommanderSeatGrid(5, CommanderTableLayout.SIDE_BY_SIDE)
+        assertEquals(listOf(0, 1), fiveRows[0].cells.map { it.seatIndex })
+        assertEquals(listOf(4, 2), fiveRows[1].cells.map { it.seatIndex })
+        assertEquals(listOf(3), fiveRows[2].cells.map { it.seatIndex })
+
+        // 6 players: TL=0, TR=1, MR=2, BR=3, BL=4, ML=5
+        val sixRows = buildCommanderSeatGrid(6, CommanderTableLayout.SIDE_BY_SIDE)
+        assertEquals(listOf(0, 1), sixRows[0].cells.map { it.seatIndex })
+        assertEquals(listOf(5, 2), sixRows[1].cells.map { it.seatIndex })
+        assertEquals(listOf(4, 3), sixRows[2].cells.map { it.seatIndex })
+    }
+
+    @Test
+    fun anchorSeatMapping_placesPlayerOneAtAnchorAndFollowsClockwise() {
+        val sequence = listOf("Alice", "Bob", "Cara", "Dan")
+
+        // Anchor at seat 0 (Top-Left)
+        assertEquals(
+            listOf("Alice", "Bob", "Cara", "Dan"),
+            mapPlayersClockwiseFromAnchor(sequence, anchorSeatIndex = 0)
+        )
+
+        // Anchor at seat 2 (Bottom-Right): BR=Alice, BL=Bob, TL=Cara, TR=Dan
+        val anchoredAt2 = mapPlayersClockwiseFromAnchor(sequence, anchorSeatIndex = 2)
+        assertEquals(listOf("Cara", "Dan", "Alice", "Bob"), anchoredAt2)
+        assertEquals(0, clockwiseOrderIndexForSeat(seatIndex = 2, anchorSeatIndex = 2, playerCount = 4))
+        assertEquals(1, clockwiseOrderIndexForSeat(seatIndex = 3, anchorSeatIndex = 2, playerCount = 4))
+        assertEquals(2, clockwiseOrderIndexForSeat(seatIndex = 0, anchorSeatIndex = 2, playerCount = 4))
+        assertEquals(3, clockwiseOrderIndexForSeat(seatIndex = 1, anchorSeatIndex = 2, playerCount = 4))
+
+        // Anchor at seat 3 (Bottom-Left): BL=Alice, TL=Bob, TR=Cara, BR=Dan
+        assertEquals(
+            listOf("Bob", "Cara", "Dan", "Alice"),
+            mapPlayersClockwiseFromAnchor(sequence, anchorSeatIndex = 3)
+        )
+    }
 }

@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Shuffle
@@ -80,6 +81,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -371,7 +373,6 @@ private fun CommanderSetup(
     var seatOrderIds by remember(selectedGroup?.id, selectedGroup?.players) {
         mutableStateOf(selectedGroup?.players?.map { it.id }.orEmpty())
     }
-    var pendingSwapId by remember(selectedGroup?.id) { mutableStateOf<String?>(null) }
     var showOrderSheet by remember(selectedGroup?.id) { mutableStateOf(false) }
 
     val orderedPlayers = remember(selectedGroup, seatOrderIds) {
@@ -381,6 +382,9 @@ private fun CommanderSetup(
             seatOrderIds.forEach { id -> byId[id]?.let(::add) }
             players.forEach { p -> if (none { it.id == p.id }) add(p) }
         }
+    }
+    var anchorSeatIndex by remember(selectedGroup?.id, orderedPlayers.size) {
+        mutableIntStateOf(0)
     }
     val validCount = orderedPlayers.size in CommanderRules.MIN_PLAYERS..CommanderRules.MAX_PLAYERS
 
@@ -569,10 +573,7 @@ private fun CommanderSetup(
                         ) {
                             OutlinedPillButton(
                                 text = stringResource(CoreR.string.player_order_reorder_button),
-                                onClick = {
-                                    pendingSwapId = null
-                                    showOrderSheet = true
-                                },
+                                onClick = { showOrderSheet = true },
                                 icon = Icons.Rounded.SwapVert,
                                 height = 34.dp,
                                 horizontalPadding = 12.dp
@@ -580,7 +581,6 @@ private fun CommanderSetup(
                             OutlinedPillButton(
                                 text = stringResource(R.string.commander_shuffle_seats),
                                 onClick = {
-                                    pendingSwapId = null
                                     seatOrderIds = orderedPlayers.map { it.id }.shuffled()
                                 },
                                 icon = Icons.Rounded.Shuffle,
@@ -589,7 +589,10 @@ private fun CommanderSetup(
                             )
                         }
                         Text(
-                            text = stringResource(R.string.commander_seating_hint),
+                            text = stringResource(
+                                R.string.commander_seating_hint,
+                                orderedPlayers.first().name
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -622,25 +625,9 @@ private fun CommanderSetup(
                         SetupSeatingPreview(
                             players = orderedPlayers,
                             tableLayout = tableLayout,
-                            selectedSwapId = pendingSwapId,
-                            onTapSeat = { tappedId ->
-                                val active = pendingSwapId
-                                if (active == null) {
-                                    pendingSwapId = tappedId
-                                } else if (active == tappedId) {
-                                    pendingSwapId = null
-                                } else {
-                                    val mutable = orderedPlayers.map { it.id }.toMutableList()
-                                    val idxA = mutable.indexOf(active)
-                                    val idxB = mutable.indexOf(tappedId)
-                                    if (idxA >= 0 && idxB >= 0) {
-                                        val tmp = mutable[idxA]
-                                        mutable[idxA] = mutable[idxB]
-                                        mutable[idxB] = tmp
-                                        seatOrderIds = mutable
-                                    }
-                                    pendingSwapId = null
-                                }
+                            anchorSeatIndex = anchorSeatIndex,
+                            onSelectAnchorSeat = { tappedSeatIndex ->
+                                anchorSeatIndex = tappedSeatIndex
                             }
                         )
                     }
@@ -651,10 +638,14 @@ private fun CommanderSetup(
                 PrimaryPillButton(
                     text = stringResource(CoreR.string.game_start_button),
                     onClick = {
+                        val seatedPlayers = mapPlayersClockwiseFromAnchor(
+                            playerSequence = orderedPlayers,
+                            anchorSeatIndex = anchorSeatIndex
+                        )
                         onStartMatch(
                             selectedGroup,
                             startingLife,
-                            orderedPlayers.map { it.id },
+                            seatedPlayers.map { it.id },
                             tableLayout,
                             linkCommanderLife
                         )
@@ -684,139 +675,243 @@ private fun CommanderSetup(
 private fun SetupSeatingPreview(
     players: List<Player>,
     tableLayout: CommanderTableLayout,
-    selectedSwapId: String?,
-    onTapSeat: (String) -> Unit
+    anchorSeatIndex: Int,
+    onSelectAnchorSeat: (Int) -> Unit
 ) {
-    val rows = buildSeatGrid(players.size, tableLayout)
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(if (rows.size >= 3) 216.dp else 168.dp),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    val rows = remember(players.size, tableLayout) {
+        buildCommanderSeatGrid(players.size, tableLayout)
+    }
+
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
     ) {
-        Column(
+        val phoneWidth = minOf(maxWidth, 236.dp)
+        val phoneHeight = if (rows.size >= 3) phoneWidth * 1.68f else phoneWidth * 1.56f
+
+        // Portrait phone outline so the long sides are always vertical and match the real screen.
+        Surface(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .width(phoneWidth)
+                .height(phoneHeight),
+            shape = RoundedCornerShape(30.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
         ) {
-            rows.forEach { rowSpec ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Top screen bezel cues (earpiece + front camera)
                 Row(
-                    modifier = Modifier
-                        .weight(rowSpec.heightWeight)
-                        .fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    rowSpec.cells.forEach { cell ->
-                        val player = players[cell.seatIndex]
-                        val isSelected = player.id == selectedSwapId
-                        val playerColor = Color(player.colorHex)
-                        Surface(
-                            onClick = { onTapSeat(player.id) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) {
-                                playerColor.copy(alpha = 0.28f)
-                            } else {
-                                playerColor.copy(alpha = 0.14f)
-                            },
-                            border = BorderStroke(
-                                width = if (isSelected) 2.dp else 1.dp,
-                                color = if (isSelected) playerColor else playerColor.copy(alpha = 0.45f)
-                            )
-                        ) {
-                            Column(
+                    Box(
+                        modifier = Modifier
+                            .size(width = 44.dp, height = 5.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.7f))
+                    )
+                }
+
+                // Miniature tabletop screen
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(5.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        rows.forEach { rowSpec ->
+                            Row(
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
+                                    .weight(rowSpec.heightWeight)
+                                    .fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    PlayerAvatarBadge(
-                                        name = player.name,
-                                        colorHex = player.colorHex,
-                                        size = 22.dp
+                                rowSpec.cells.forEach { cell ->
+                                    val orderIndex = clockwiseOrderIndexForSeat(
+                                        seatIndex = cell.seatIndex,
+                                        anchorSeatIndex = anchorSeatIndex,
+                                        playerCount = players.size
                                     )
-                                    Text(
-                                        text = player.name,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                    val player = players[orderIndex]
+                                    val isAnchor = orderIndex == 0
+                                    val playerColor = Color(player.colorHex)
+                                    val onPlayerColor = if (playerColor.luminance() > 0.52f) {
+                                        Color(0xFF111827)
+                                    } else {
+                                        Color.White
+                                    }
+
+                                    Surface(
+                                        onClick = { onSelectAnchorSeat(cell.seatIndex) },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight(),
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = if (isAnchor) {
+                                            playerColor.copy(alpha = 0.28f)
+                                        } else {
+                                            playerColor.copy(alpha = 0.13f)
+                                        },
+                                        border = BorderStroke(
+                                            width = if (isAnchor) 2.5.dp else 1.dp,
+                                            color = if (isAnchor) {
+                                                playerColor
+                                            } else {
+                                                playerColor.copy(alpha = 0.45f)
+                                            }
+                                        )
+                                    ) {
+                                        RotatedBox(
+                                            degrees = cell.rotationDegrees,
+                                            modifier = Modifier.fillMaxSize()
+                                        ) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .padding(
+                                                        top = 8.dp,
+                                                        bottom = 5.dp,
+                                                        start = 6.dp,
+                                                        end = 6.dp
+                                                    ),
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.weight(1f),
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(
+                                                        4.dp,
+                                                        Alignment.CenterVertically
+                                                    )
+                                                ) {
+                                                    Surface(
+                                                        shape = CircleShape,
+                                                        color = if (isAnchor) {
+                                                            playerColor
+                                                        } else {
+                                                            playerColor.copy(alpha = 0.18f)
+                                                        },
+                                                        border = BorderStroke(
+                                                            width = 1.dp,
+                                                            color = if (isAnchor) {
+                                                                playerColor
+                                                            } else {
+                                                                playerColor.copy(alpha = 0.55f)
+                                                            }
+                                                        )
+                                                    ) {
+                                                        Text(
+                                                            text = "${orderIndex + 1}",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = if (isAnchor) {
+                                                                onPlayerColor
+                                                            } else {
+                                                                playerColor
+                                                            },
+                                                            maxLines = 1,
+                                                            softWrap = false,
+                                                            modifier = Modifier.padding(
+                                                                horizontal = 7.dp,
+                                                                vertical = 1.dp
+                                                            )
+                                                        )
+                                                    }
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                                    ) {
+                                                        PlayerAvatarBadge(
+                                                            name = player.name,
+                                                            colorHex = player.colorHex,
+                                                            size = 18.dp
+                                                        )
+                                                        Text(
+                                                            text = player.name,
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            fontWeight = if (isAnchor) {
+                                                                FontWeight.Bold
+                                                            } else {
+                                                                FontWeight.SemiBold
+                                                            },
+                                                            maxLines = 1,
+                                                            softWrap = false,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                    }
+                                                }
+                                                // Edge indicator along the phone border this seat faces
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(width = 28.dp, height = 3.5.dp)
+                                                        .clip(CircleShape)
+                                                        .background(
+                                                            playerColor.copy(
+                                                                alpha = if (isAnchor) 0.95f else 0.5f
+                                                            )
+                                                        )
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
-                                Text(
-                                    text = rotationArrowLabel(cell.rotationDegrees),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
                             }
                         }
                     }
+
+                    // Center clockwise turn-order indicator matching the live center hub
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .size(30.dp),
+                        shape = CircleShape,
+                        color = Color(0xFF121826),
+                        contentColor = CommanderGold,
+                        shadowElevation = 4.dp,
+                        border = BorderStroke(1.5.dp, CommanderGold.copy(alpha = 0.85f))
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
                 }
+
+                // Bottom screen bezel cue (gesture bar)
+                Box(
+                    modifier = Modifier
+                        .size(width = 62.dp, height = 4.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+                )
             }
         }
     }
-}
-
-private fun rotationArrowLabel(degrees: Int): String = when (degrees) {
-    180 -> "↓ 180°"
-    90 -> "← 90°"
-    -90 -> "→ 270°"
-    else -> "↑ 0°"
-}
-
-private data class SeatCellSpec(
-    val seatIndex: Int,
-    val rotationDegrees: Int
-)
-
-private data class SeatRowSpec(
-    val cells: List<SeatCellSpec>,
-    val heightWeight: Float = 1f
-)
-
-private fun buildSeatGrid(
-    playerCount: Int,
-    tableLayout: CommanderTableLayout
-): List<SeatRowSpec> = when (playerCount) {
-    2 -> listOf(
-        SeatRowSpec(listOf(SeatCellSpec(0, 180))),
-        SeatRowSpec(listOf(SeatCellSpec(1, 0)))
-    )
-    3 -> listOf(
-        SeatRowSpec(listOf(SeatCellSpec(0, 90), SeatCellSpec(1, -90)), heightWeight = 1.25f),
-        SeatRowSpec(listOf(SeatCellSpec(2, 0)), heightWeight = 0.75f)
-    )
-    4 -> if (tableLayout == CommanderTableLayout.FACE_TO_FACE) {
-        listOf(
-            SeatRowSpec(listOf(SeatCellSpec(0, 180), SeatCellSpec(1, 180))),
-            SeatRowSpec(listOf(SeatCellSpec(2, 0), SeatCellSpec(3, 0)))
-        )
-    } else {
-        listOf(
-            SeatRowSpec(listOf(SeatCellSpec(0, 90), SeatCellSpec(1, -90))),
-            SeatRowSpec(listOf(SeatCellSpec(2, 90), SeatCellSpec(3, -90)))
-        )
-    }
-    5 -> listOf(
-        SeatRowSpec(listOf(SeatCellSpec(0, 90), SeatCellSpec(1, -90)), heightWeight = 1f),
-        SeatRowSpec(listOf(SeatCellSpec(2, 90), SeatCellSpec(3, -90)), heightWeight = 1f),
-        SeatRowSpec(listOf(SeatCellSpec(4, 0)), heightWeight = 0.78f)
-    )
-    else -> listOf(
-        SeatRowSpec(listOf(SeatCellSpec(0, 90), SeatCellSpec(1, -90))),
-        SeatRowSpec(listOf(SeatCellSpec(2, 90), SeatCellSpec(3, -90))),
-        SeatRowSpec(listOf(SeatCellSpec(4, 90), SeatCellSpec(5, -90)))
-    )
 }
 
 /**
@@ -890,7 +985,7 @@ private fun CommanderTabletopBoard(
     modifier: Modifier = Modifier
 ) {
     val rows = remember(match.players.size, match.tableLayout) {
-        buildSeatGrid(match.players.size, match.tableLayout)
+        buildCommanderSeatGrid(match.players.size, match.tableLayout)
     }
     val denseMode = match.players.size >= 5
 

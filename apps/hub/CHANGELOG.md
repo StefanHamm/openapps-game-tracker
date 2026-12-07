@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.9.1] - 2026-12-08
+
+- Align MTG Commander seating preview vertically like a phone screen with single-tap clockwise order
+
 ## [0.9.0] - 2026-12-08
 
 - Add 6 nimmt! score tracker (Classic & Tactics) with Quick Keypad and Bullhead Card Tally

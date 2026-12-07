@@ -10,7 +10,7 @@
     <string name="commander_preset_brawl">30 · 2HG / Brawl</string>
     <string name="commander_preset_standard">20 · Estándar</string>
     <string name="commander_seating_title">Asientos en la mesa</string>
-    <string name="commander_seating_hint">Coloca el teléfono plano sobre el tablero. Toca dos asientos para intercambiarlos.</string>
+    <string name="commander_seating_hint">Toca un asiento para %1$s. Los demás siguen en sentido horario alrededor del teléfono.</string>
     <string name="commander_shuffle_seats">Mezclar</string>
     <string name="commander_layout_label">Orientación</string>
     <string name="commander_layout_side">Lados</string>

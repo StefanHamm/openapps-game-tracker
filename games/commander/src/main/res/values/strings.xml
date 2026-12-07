@@ -10,7 +10,7 @@
     <string name="commander_preset_brawl">30 · 2HG / Brawl</string>
     <string name="commander_preset_standard">20 · Standard</string>
     <string name="commander_seating_title">Tabletop Seating</string>
-    <string name="commander_seating_hint">Lay the phone flat on the board. Tap two seats to swap positions.</string>
+    <string name="commander_seating_hint">Tap a seat for %1$s. Everyone else follows clockwise around the phone.</string>
     <string name="commander_shuffle_seats">Shuffle</string>
     <string name="commander_layout_label">Facing</string>
     <string name="commander_layout_side">Sides</string>

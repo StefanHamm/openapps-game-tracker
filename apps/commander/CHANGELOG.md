@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:commander`. Updated by `bumpVersion`.
 
+## [0.1.9] - 2026-12-08
+
+- Align MTG Commander seating preview vertically like a phone screen with single-tap clockwise order
+
 ## [0.1.8] - 2026-12-08
 
 - Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering

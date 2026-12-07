@@ -32,6 +32,91 @@ enum class CommanderTableLayout {
     FACE_TO_FACE
 }
 
+internal data class CommanderSeatCellSpec(
+    val seatIndex: Int,
+    val rotationDegrees: Int
+)
+
+internal data class CommanderSeatRowSpec(
+    val cells: List<CommanderSeatCellSpec>,
+    val heightWeight: Float = 1f
+)
+
+/**
+ * Builds the physical tabletop grid for [playerCount] seats where [CommanderSeatCellSpec.seatIndex]
+ * progresses clockwise around the perimeter of the portrait phone screen:
+ *   0 -> 1 -> 2 -> ... -> (N - 1) -> 0
+ */
+internal fun buildCommanderSeatGrid(
+    playerCount: Int,
+    tableLayout: CommanderTableLayout
+): List<CommanderSeatRowSpec> = when (playerCount) {
+    2 -> listOf(
+        CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(0, 180))),
+        CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(1, 0)))
+    )
+    3 -> listOf(
+        CommanderSeatRowSpec(
+            listOf(CommanderSeatCellSpec(0, 90), CommanderSeatCellSpec(1, -90)),
+            heightWeight = 1.25f
+        ),
+        CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(2, 0)), heightWeight = 0.75f)
+    )
+    4 -> if (tableLayout == CommanderTableLayout.FACE_TO_FACE) {
+        listOf(
+            CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(0, 180), CommanderSeatCellSpec(1, 180))),
+            CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(3, 0), CommanderSeatCellSpec(2, 0)))
+        )
+    } else {
+        listOf(
+            CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(0, 90), CommanderSeatCellSpec(1, -90))),
+            CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(3, 90), CommanderSeatCellSpec(2, -90)))
+        )
+    }
+    5 -> listOf(
+        CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(0, 90), CommanderSeatCellSpec(1, -90)), heightWeight = 1f),
+        CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(4, 90), CommanderSeatCellSpec(2, -90)), heightWeight = 1f),
+        CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(3, 0)), heightWeight = 0.78f)
+    )
+    else -> listOf(
+        CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(0, 90), CommanderSeatCellSpec(1, -90))),
+        CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(5, 90), CommanderSeatCellSpec(2, -90))),
+        CommanderSeatRowSpec(listOf(CommanderSeatCellSpec(4, 90), CommanderSeatCellSpec(3, -90)))
+    )
+}
+
+/**
+ * Maps a clockwise [playerSequence] onto physical seat slots `0 until playerSequence.size`
+ * so Player 1 (`playerSequence[0]`) sits at [anchorSeatIndex] and the rest follow clockwise.
+ */
+internal fun <T> mapPlayersClockwiseFromAnchor(
+    playerSequence: List<T>,
+    anchorSeatIndex: Int
+): List<T> {
+    val count = playerSequence.size
+    if (count == 0) return emptyList()
+    val normalizedAnchor = ((anchorSeatIndex % count) + count) % count
+    return List(count) { seatIndex ->
+        val orderIndex = (seatIndex - normalizedAnchor + count) % count
+        playerSequence[orderIndex]
+    }
+}
+
+/**
+ * Returns the 0-based turn-order index (`0` = Player 1) occupying physical [seatIndex]
+ * when Player 1 is seated at [anchorSeatIndex].
+ */
+internal fun clockwiseOrderIndexForSeat(
+    seatIndex: Int,
+    anchorSeatIndex: Int,
+    playerCount: Int
+): Int {
+    if (playerCount <= 0) return 0
+    val normalizedAnchor = ((anchorSeatIndex % playerCount) + playerCount) % playerCount
+    val normalizedSeat = ((seatIndex % playerCount) + playerCount) % playerCount
+    return (normalizedSeat - normalizedAnchor + playerCount) % playerCount
+}
+
 @Serializable
 enum class CommanderEliminationReason {
     LIFE,

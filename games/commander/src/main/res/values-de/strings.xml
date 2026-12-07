@@ -10,7 +10,7 @@
     <string name="commander_preset_brawl">30 · 2HG / Brawl</string>
     <string name="commander_preset_standard">20 · Standard</string>
     <string name="commander_seating_title">Sitzordnung am Tisch</string>
-    <string name="commander_seating_hint">Handy flach aufs Brett legen. Zwei Plätze tippen zum Tauschen.</string>
+    <string name="commander_seating_hint">Tippe einen Platz für %1$s an. Alle anderen folgen im Uhrzeigersinn ums Handy.</string>
     <string name="commander_shuffle_seats">Mischen</string>
     <string name="commander_layout_label">Ausrichtung</string>
     <string name="commander_layout_side">Seitlich</string>
