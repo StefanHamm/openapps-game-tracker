@@ -64,6 +64,7 @@ dependencies {
     implementation(project(":games:kniffel"))
     // Disabled: Poker
     // implementation(project(":games:poker"))
+    implementation(project(":games:skullking"))
 
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)

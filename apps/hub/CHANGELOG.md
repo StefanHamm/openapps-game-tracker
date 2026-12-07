@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.7.0] - 2026-12-08
+
+- Add Skull King pirate trick-taking score tracker
+
 ## [0.6.0] - 2026-12-08
 
 - Add configurable menu swipe and collapsed bubble swipe navigation, inline game search, nav bar placement, and group reordering

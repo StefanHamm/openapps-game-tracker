@@ -36,6 +36,7 @@ include(":games:commander")
 include(":games:kniffel")
 // Disabled: Poker
 // include(":games:poker")
+include(":games:skullking")
 include(":apps:hub")
 include(":apps:flipseven")
 include(":apps:wizard")
@@ -47,4 +48,5 @@ include(":apps:commander")
 include(":apps:kniffel")
 // Disabled: Poker
 // include(":apps:poker")
+include(":apps:skullking")
 include(":apps:template")

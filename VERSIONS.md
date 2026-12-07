@@ -12,9 +12,10 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | :--- | :--- | :--- | :--- | :--- |
 | `:apps:commander` | App | `0.1.8` | 9 | `commander/v0.1.8` |
 | `:apps:flipseven` | App | `0.1.11` | 12 | `flipseven/v0.1.11` |
-| `:apps:hub` | App | `0.6.0` | 21 | `hub/v0.6.0` |
+| `:apps:hub` | App | `0.7.0` | 22 | `hub/v0.7.0` |
 | `:apps:kniffel` | App | `0.1.6` | 7 | `kniffel/v0.1.6` |
 | `:apps:scrabble` | App | `0.1.10` | 11 | `scrabble/v0.1.10` |
+| `:apps:skullking` | App | `0.1.0` | 1 | `skullking/v0.1.0` |
 | `:apps:sushigo` | App | `0.1.11` | 12 | `sushigo/v0.1.11` |
 | `:apps:template` | App | `0.1.10` | 11 | `template/v0.1.10` |
 | `:apps:wizard` | App | `0.1.11` | 12 | `wizard/v0.1.11` |
@@ -22,6 +23,7 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
 | `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
+| `:games:skullking` | Tracker | `0.1.0` | — | `games/skullking/v0.1.0` |
 | `:games:sushigo` | Tracker | `0.1.5` | — | `games/sushigo/v0.1.5` |
 | `:games:wizard` | Tracker | `0.3.0` | — | `games/wizard/v0.3.0` |
 | `:cast` | Platform | `0.2.0` | — | `cast/v0.2.0` |
@@ -103,6 +105,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-08** — `v0.7.0` (code `22`): Add Skull King pirate trick-taking score tracker
 - **2026-12-08** — `v0.6.0` (code `21`): Add configurable menu swipe and collapsed bubble swipe navigation, inline game search, nav bar placement, and group reordering
 - **2026-12-07** — `v0.5.2` (code `20`): Disable Poker calculator tracker
 - **2026-12-07** — `v0.5.1` (code `19`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port

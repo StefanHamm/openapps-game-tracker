@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monochrome crown -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M37.5,43 L34.5,27.5 L45.5,35 L54,23.5 L62.5,35 L73.5,27.5 L70.5,43 Z" />
+
+    <!-- Monochrome skull with cut-out eyes & nose -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M54,45 C43.5,45 37,51.2 37,59.5 C37,65 40.3,69 44.5,71 L44.5,76 C44.5,77.8 46,79 47.9,79 L60.1,79 C62,79 63.5,77.8 63.5,76 L63.5,71 C67.7,69 71,65 71,59.5 C71,51.2 64.5,45 54,45 Z M47,55.5 A4,4 0 1,0 47,63.5 A4,4 0 1,0 47,55.5 Z M61,55.5 A4,4 0 1,0 61,63.5 A4,4 0 1,0 61,55.5 Z M54,64 L51.8,68.5 L56.2,68.5 Z" />
+</vector>

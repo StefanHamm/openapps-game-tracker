@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skullking_game_title">Skull King</string>
+    <string name="skullking_tagline">Piraten-Stichspiel-Zähler</string>
+    <string name="skullking_launcher_subtitle">Ansagen, Boni &amp; Kraken</string>
+    <string name="skullking_all_games">Alle Spiele</string>
+    <string name="skullking_player_count_note">Offiziell für 2–8 Spieler (aktuell %1$d).</string>
+
+    <string name="skullking_scoring_section">Wertung</string>
+    <string name="skullking_scoring_classic">Klassisch</string>
+    <string name="skullking_scoring_rascal">Rascal</string>
+    <string name="skullking_scoring_classic_desc">Exakt: +20/Stich (0-Ansage: ±10×Karten) + Bonus. Verfehlt: −10 pro Abweichung.</string>
+    <string name="skullking_scoring_rascal_desc">10×Karten exakt, 5×Karten + halber Bonus bei ±1, oder 15×Karten mit Kanonenkugel.</string>
+
+    <string name="skullking_schedule_section">Rundenplan</string>
+    <string name="skullking_schedule_standard">Standard</string>
+    <string name="skullking_schedule_even_keel">Gerade</string>
+    <string name="skullking_schedule_high_seas">Hohe See</string>
+    <string name="skullking_schedule_barrage">Breitseite</string>
+    <string name="skullking_schedule_standard_hint">1 bis %1$d Karten über %1$d Runden.</string>
+    <string name="skullking_schedule_even_keel_hint">5 Runden: 2, 4, 6, 8, 10 Karten.</string>
+    <string name="skullking_schedule_high_seas_hint">Direkt ins Gefecht — 5 Runden: 6, 7, 8, 9, 10 Karten.</string>
+    <string name="skullking_schedule_barrage_hint">5 Runden mit je 10 Karten.</string>
+
+    <string name="skullking_rounds_custom_label">Rundenanzahl</string>
+    <string name="skullking_rounds_custom_dialog_title">Eigene Rundenanzahl</string>
+    <string name="skullking_rounds_custom_dialog_hint">Rundenanzahl eingeben (%1$d–%2$d)</string>
+    <string name="skullking_rounds_apply">Übernehmen</string>
+
+    <string name="skullking_round_of_total">R%1$d / %2$d</string>
+    <string name="skullking_card_single">1 Karte</string>
+    <string name="skullking_cards_plural">%1$d Karten</string>
+    <string name="skullking_cards_voided_plural">%1$d Stiche (%2$d weg)</string>
+    <string name="skullking_phase_bids">Ansagen</string>
+    <string name="skullking_phase_tricks">Stiche</string>
+    <string name="skullking_enter_tricks">Stiche eintragen</string>
+    <string name="skullking_finish_game">Spiel beenden</string>
+
+    <string name="skullking_bids_total">Ansagen: %1$d / %2$d</string>
+    <string name="skullking_bids_remaining">Noch %1$d</string>
+    <string name="skullking_bids_over">+%1$d drüber</string>
+    <string name="skullking_bids_under">%1$d drunter</string>
+    <string name="skullking_bids_even">Genau</string>
+
+    <string name="skullking_tricks_total">Stiche: %1$d / %2$d</string>
+    <string name="skullking_tricks_remaining">%1$d offen</string>
+    <string name="skullking_tricks_too_many">+%1$d zu viel</string>
+    <string name="skullking_tricks_ready">Fertig</string>
+    <string name="skullking_autofill_remaining">%1$s → %2$d</string>
+
+    <string name="skullking_kraken_label">Kraken / Zerstörte Stiche</string>
+    <string name="skullking_kraken_count_badge">%1$d Kraken</string>
+
+    <string name="skullking_dealer_badge">Geber</string>
+    <string name="skullking_first_lead_badge">1.</string>
+    <string name="skullking_bid_label">Ansage: %1$d</string>
+    <string name="skullking_tricks_label">Stiche: %1$d</string>
+    <string name="skullking_tap_to_bid">Ansage wählen</string>
+    <string name="skullking_pick_tricks">Stiche wählen</string>
+    <string name="skullking_hit_bid_chip">= %1$d</string>
+    <string name="skullking_exact_summary">%1$d/%2$d richtige Ansagen</string>
+    <string name="skullking_winner_tie_title">Gleichstand: %1$s!</string>
+    <string name="skullking_winner_subtitle">Endstand %1$d nach %2$d Runden.</string>
+    <string name="skullking_all_numbers">Alle</string>
+    <string name="skullking_hide_numbers">Zu</string>
+
+    <string name="skullking_rascal_grapeshot">Schrot</string>
+    <string name="skullking_rascal_cannonball">Kanonenkugel</string>
+
+    <string name="skullking_bonus_button">Bonus</string>
+    <string name="skullking_bonus_button_active">Bonus +%1$d</string>
+    <string name="skullking_bonus_short">+%1$d Bonus</string>
+    <string name="skullking_wager_short">±%1$d</string>
+    <string name="skullking_bonus_sheet_title">Bonus &amp; Wette</string>
+    <string name="skullking_bonus_exact_note">Bonuspunkte zählen nur bei erfüllter Ansage.</string>
+    <string name="skullking_bonus_glancing_note">Streifschuss: +%1$d (halber Bonus).</string>
+    <string name="skullking_bonus_missed_note">Ansage verfehlt — Bonus zählt nicht.</string>
+    <string name="skullking_bonus_color_14">Farb-14 (Gelb/Lila/Grün)</string>
+    <string name="skullking_bonus_black_14">Schwarze 14 (Trumpf)</string>
+    <string name="skullking_bonus_pirate_mermaid">Pirat fängt Meerjungfrau</string>
+    <string name="skullking_bonus_sk_pirate">Skull King fängt Pirat</string>
+    <string name="skullking_bonus_mermaid_sk">Meerjungfrau fängt SK</string>
+    <string name="skullking_bonus_loot">Beute-Allianz</string>
+    <string name="skullking_bonus_custom">Extra-Bonus</string>
+    <string name="skullking_bonus_custom_hint">±10 Anpassung (z. B. alte +50-Regel)</string>
+    <string name="skullking_wager_section">Rascal-Wette</string>
+    <string name="skullking_wager_desc">Rascal of Roatan: 10 oder 20 Punkte setzen.</string>
+    <string name="skullking_wager_none">Keine</string>
+    <string name="skullking_bonus_clear">Leeren</string>
+    <string name="skullking_bonus_apply">Übernehmen</string>
+</resources>

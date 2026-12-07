@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Crossed cutlass blades behind the crowned skull -->
+    <group>
+        <path
+            android:fillColor="#3A000000"
+            android:pathData="M29,76 L79,32 L82,36 L34,80 Z M79,76 L29,32 L26,36 L74,80 Z" />
+        <path android:pathData="M28,74 L78,30 L81,34 L33,78 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="81"
+                    android:endY="30"
+                    android:startX="28"
+                    android:startY="78"
+                    android:type="linear">
+                    <item android:color="#94A3B8" android:offset="0.0" />
+                    <item android:color="#E2E8F0" android:offset="0.55" />
+                    <item android:color="#FFFFFF" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M80,74 L30,30 L27,34 L75,78 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="27"
+                    android:endY="30"
+                    android:startX="80"
+                    android:startY="78"
+                    android:type="linear">
+                    <item android:color="#94A3B8" android:offset="0.0" />
+                    <item android:color="#E2E8F0" android:offset="0.55" />
+                    <item android:color="#FFFFFF" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:fillColor="#D97706"
+            android:pathData="M26,70 L36,79 L33.5,81.5 L23.5,72.5 Z M82,70 L72,79 L74.5,81.5 L84.5,72.5 Z" />
+    </group>
+
+    <!-- Crimson pirate emblem medallion behind skull -->
+    <path
+        android:fillColor="#44000000"
+        android:pathData="M54,58 m-21,0 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0" />
+    <path android:pathData="M54,56 m-20,0 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="74"
+                android:endY="76"
+                android:startX="34"
+                android:startY="36"
+                android:type="linear">
+                <item android:color="#DC2626" android:offset="0.0" />
+                <item android:color="#991B1B" android:offset="0.65" />
+                <item android:color="#7F1D1D" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Ivory Pirate Skull -->
+    <path android:pathData="M54,40 C43.5,40 37,46.8 37,55.5 C37,61.2 40.3,65.5 44.5,67.5 L44.5,72.5 C44.5,74.4 46,76 47.9,76 L60.1,76 C62,76 63.5,74.4 63.5,72.5 L63.5,67.5 C67.7,65.5 71,61.2 71,55.5 C71,46.8 64.5,40 54,40 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="76"
+                android:startX="54"
+                android:startY="40"
+                android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#F8FAFC" android:offset="0.65" />
+                <item android:color="#E2E8F0" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Eye sockets + pirate eyepatch strap -->
+    <path
+        android:fillColor="#111827"
+        android:pathData="M47,55.5 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <path
+        android:fillColor="#111827"
+        android:pathData="M61,55.5 m-4.3,0 a4.3,4.3 0 1,0 8.6,0 a4.3,4.3 0 1,0 -8.6,0" />
+    <path
+        android:fillColor="#111827"
+        android:pathData="M41.5,43.5 L69.8,57.2 L68.8,59.5 L40.2,45.6 Z" />
+
+    <!-- Nose cavity & teeth -->
+    <path
+        android:fillColor="#111827"
+        android:pathData="M54,60.5 L51.8,65 L56.2,65 Z" />
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M49,70.5 h2 v5.5 h-2 z M53,70.5 h2 v5.5 h-2 z M57,70.5 h2 v5.5 h-2 z" />
+
+    <!-- Royal Golden Pirate Crown -->
+    <path android:pathData="M37.5,43 L34.5,27.5 L45.5,35 L54,23.5 L62.5,35 L73.5,27.5 L70.5,43 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="43"
+                android:startX="54"
+                android:startY="23.5"
+                android:type="linear">
+                <item android:color="#FDE047" android:offset="0.0" />
+                <item android:color="#F59E0B" android:offset="0.65" />
+                <item android:color="#B45309" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M54,33.5 L57,37.2 L54,40.9 L51,37.2 Z" />
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M37.5,40.5 h33 v3.2 h-33 z" />
+</vector>

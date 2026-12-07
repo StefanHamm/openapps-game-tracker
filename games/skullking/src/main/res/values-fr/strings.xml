@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skullking_game_title">Skull King</string>
+    <string name="skullking_tagline">Score de plis pirates</string>
+    <string name="skullking_launcher_subtitle">Paris, bonus et Kraken</string>
+    <string name="skullking_all_games">Tous les jeux</string>
+    <string name="skullking_player_count_note">Skull King officiel : 2–8 joueurs (actuel : %1$d).</string>
+
+    <string name="skullking_scoring_section">Mode de score</string>
+    <string name="skullking_scoring_classic">Classique</string>
+    <string name="skullking_scoring_rascal">Rascal</string>
+    <string name="skullking_scoring_classic_desc">Pari exact : +20/pli (zéro : ±10×cartes) + bonus. Raté : −10 par écart.</string>
+    <string name="skullking_scoring_rascal_desc">10×cartes exact, 5×cartes + demi-bonus à ±1, ou 15×cartes en Boulet.</string>
+
+    <string name="skullking_schedule_section">Programme des manches</string>
+    <string name="skullking_schedule_standard">Standard</string>
+    <string name="skullking_schedule_even_keel">Paires</string>
+    <string name="skullking_schedule_high_seas">Haute mer</string>
+    <string name="skullking_schedule_barrage">Bordée</string>
+    <string name="skullking_schedule_standard_hint">De 1 à %1$d cartes sur %1$d manches.</string>
+    <string name="skullking_schedule_even_keel_hint">5 manches : 2, 4, 6, 8, 10 cartes.</string>
+    <string name="skullking_schedule_high_seas_hint">Direct dans l\'action — 5 manches : 6, 7, 8, 9, 10 cartes.</string>
+    <string name="skullking_schedule_barrage_hint">5 manches de 10 cartes chacune.</string>
+
+    <string name="skullking_rounds_custom_label">Nombre de manches</string>
+    <string name="skullking_rounds_custom_dialog_title">Manches personnalisées</string>
+    <string name="skullking_rounds_custom_dialog_hint">Saisir le nombre de manches (%1$d–%2$d)</string>
+    <string name="skullking_rounds_apply">Valider</string>
+
+    <string name="skullking_round_of_total">M%1$d / %2$d</string>
+    <string name="skullking_card_single">1 carte</string>
+    <string name="skullking_cards_plural">%1$d cartes</string>
+    <string name="skullking_cards_voided_plural">%1$d plis (%2$d nul)</string>
+    <string name="skullking_phase_bids">Paris</string>
+    <string name="skullking_phase_tricks">Plis</string>
+    <string name="skullking_enter_tricks">Saisir les plis</string>
+    <string name="skullking_finish_game">Terminer</string>
+
+    <string name="skullking_bids_total">Paris : %1$d / %2$d</string>
+    <string name="skullking_bids_remaining">%1$d restant(s)</string>
+    <string name="skullking_bids_over">+%1$d au-dessus</string>
+    <string name="skullking_bids_under">%1$d en dessous</string>
+    <string name="skullking_bids_even">Juste</string>
+
+    <string name="skullking_tricks_total">Plis : %1$d / %2$d</string>
+    <string name="skullking_tricks_remaining">%1$d restant(s)</string>
+    <string name="skullking_tricks_too_many">+%1$d en trop</string>
+    <string name="skullking_tricks_ready">Prêt</string>
+    <string name="skullking_autofill_remaining">%1$s → %2$d</string>
+
+    <string name="skullking_kraken_label">Kraken / Plis annulés</string>
+    <string name="skullking_kraken_count_badge">%1$d Kraken</string>
+
+    <string name="skullking_dealer_badge">Donneur</string>
+    <string name="skullking_first_lead_badge">1er</string>
+    <string name="skullking_bid_label">Pari : %1$d</string>
+    <string name="skullking_tricks_label">Plis : %1$d</string>
+    <string name="skullking_tap_to_bid">Choisir pari</string>
+    <string name="skullking_pick_tricks">Choisir plis</string>
+    <string name="skullking_hit_bid_chip">= %1$d</string>
+    <string name="skullking_exact_summary">%1$d/%2$d paris exacts</string>
+    <string name="skullking_winner_tie_title">Égalité : %1$s !</string>
+    <string name="skullking_winner_subtitle">Score final %1$d après %2$d manches.</string>
+    <string name="skullking_all_numbers">Grille</string>
+    <string name="skullking_hide_numbers">Fermer</string>
+
+    <string name="skullking_rascal_grapeshot">Mitraille</string>
+    <string name="skullking_rascal_cannonball">Boulet</string>
+
+    <string name="skullking_bonus_button">Bonus</string>
+    <string name="skullking_bonus_button_active">Bonus +%1$d</string>
+    <string name="skullking_bonus_short">+%1$d bonus</string>
+    <string name="skullking_wager_short">±%1$d</string>
+    <string name="skullking_bonus_sheet_title">Bonus et mise</string>
+    <string name="skullking_bonus_exact_note">Les bonus comptent si le pari est réussi.</string>
+    <string name="skullking_bonus_glancing_note">Frôlé : accorde +%1$d (demi-bonus).</string>
+    <string name="skullking_bonus_missed_note">Pari raté — les bonus ne comptent pas.</string>
+    <string name="skullking_bonus_color_14">14 couleur (J/V/V)</string>
+    <string name="skullking_bonus_black_14">14 noir (Jolly Roger)</string>
+    <string name="skullking_bonus_pirate_mermaid">Pirate capture Sirène</string>
+    <string name="skullking_bonus_sk_pirate">Skull King capture Pirate</string>
+    <string name="skullking_bonus_mermaid_sk">Sirène capture Skull King</string>
+    <string name="skullking_bonus_loot">Alliance Butin</string>
+    <string name="skullking_bonus_custom">Bonus extra</string>
+    <string name="skullking_bonus_custom_hint">Ajustement ±10 (ex. règle +50)</string>
+    <string name="skullking_wager_section">Mise de Rascal</string>
+    <string name="skullking_wager_desc">Pouvoir Rascal of Roatan : miser 10 ou 20 pts.</string>
+    <string name="skullking_wager_none">Aucune</string>
+    <string name="skullking_bonus_clear">Effacer</string>
+    <string name="skullking_bonus_apply">Appliquer</string>
+</resources>
