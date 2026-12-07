@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Pure Kotlin state controller for the card-drafting game Sushi Go!.
+ * Pure Kotlin state controller for Sushi Go! and Sushi Go Party!.
  * Implements [GameController] so it plugs directly into both `:apps:sushigo` and `:apps:hub`,
  * and syncs seamlessly over Bluetooth/WLAN via `:sync`.
  */
@@ -22,6 +22,7 @@ class SushiGoController(
         const val GAME_ID = "sushigo"
         const val MIN_PLAYERS = 2
         const val MAX_PLAYERS = 5
+        const val PARTY_MAX_PLAYERS = 8
         const val TOTAL_ROUNDS = 3
     }
 
@@ -46,7 +47,26 @@ class SushiGoController(
     override val castScoreboard: StateFlow<CastScoreboardState?> = _castScoreboard.asStateFlow()
 
     override fun startMatch(group: PlayerGroup) {
+        startMatch(group = group, mode = SushiGoGameMode.CLASSIC, menu = SushiGoPartyMenu.CLASSIC)
+    }
+
+    fun startMatch(
+        group: PlayerGroup,
+        mode: SushiGoGameMode,
+        menu: SushiGoPartyMenu = if (mode == SushiGoGameMode.PARTY) {
+            SushiGoPartyMenu.DEFAULT_PARTY
+        } else {
+            SushiGoPartyMenu.CLASSIC
+        }
+    ) {
         val players = group.players.map(SushiGoPlayer::fromCore)
+        val resolvedMenu = when (mode) {
+            SushiGoGameMode.CLASSIC -> SushiGoPartyMenu.CLASSIC
+            SushiGoGameMode.PARTY -> {
+                val normalized = menu.normalized()
+                if (normalized.isValid) normalized else SushiGoPartyMenu.DEFAULT_PARTY
+            }
+        }
         updateMatch {
             SushiGoMatch(
                 groupName = group.name,
@@ -56,7 +76,9 @@ class SushiGoController(
                 currentEntries = players.associate { it.id to SushiGoRoundEntry() },
                 round = 1,
                 isFinished = false,
-                history = emptyList()
+                history = emptyList(),
+                mode = mode,
+                menu = resolvedMenu
             )
         }
     }
@@ -109,9 +131,19 @@ class SushiGoController(
             if (current.isFinished) return@updateMatch current
 
             val bookedEntries = current.players.associate { it.id to current.entryOf(it.id) }
-            val makiBonuses = current.currentMakiBonuses()
+            val rollBonuses = current.currentRollBonuses()
+            val makiBonuses = if (current.activeRoll == SushiGoRollType.MAKI) {
+                rollBonuses
+            } else {
+                emptyMap()
+            }
+            val edamameBonuses = current.currentEdamameBonuses()
             val roundDeltas = current.players.associate { p ->
-                p.id to (bookedEntries.getValue(p.id).individualPoints + (makiBonuses[p.id] ?: 0))
+                p.id to (
+                    bookedEntries.getValue(p.id).individualPoints +
+                        (rollBonuses[p.id] ?: 0) +
+                        (edamameBonuses[p.id] ?: 0)
+                    )
             }
             val nextPreviousScores = current.players.associate { p ->
                 p.id to ((current.previousScores[p.id] ?: 0) + (roundDeltas[p.id] ?: 0))
@@ -120,7 +152,9 @@ class SushiGoController(
                 roundNumber = current.round,
                 entries = bookedEntries,
                 makiBonuses = makiBonuses,
-                roundDeltas = roundDeltas
+                roundDeltas = roundDeltas,
+                rollBonuses = rollBonuses,
+                edamameBonuses = edamameBonuses
             )
             val updatedHistory = listOf(record) + current.history
             val emptyEntries = current.players.associate { it.id to SushiGoRoundEntry() }

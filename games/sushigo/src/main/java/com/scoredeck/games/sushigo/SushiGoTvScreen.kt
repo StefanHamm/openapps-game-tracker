@@ -57,19 +57,37 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
 
     val rounds = match.roundsForTv()
     val leaders = match.leaderIds()
-    val puddingTotals = match.puddingTotalsMap()
-    val puddingBonuses = match.puddingBonuses()
-    val showPuddingBonus = match.isFinished || match.isFinalRound
+    val dessertBonuses = match.dessertBonuses()
+    val showDessertBonus = match.isFinished || match.isFinalRound
+    val gameTitle = if (match.isPartyMode) {
+        stringResource(R.string.sushigo_party_title)
+    } else {
+        stringResource(R.string.sushigo_game_title)
+    }
     val badges = buildList {
         if (match.isFinished) {
             add(stringResource(R.string.sushigo_final_badge))
         } else {
             add(stringResource(R.string.sushigo_round_of_total, match.round, match.totalRounds))
         }
+        if (match.isPartyMode) {
+            add(stringResource(R.string.sushigo_party_badge))
+        }
+    }
+
+    val rollShortRes = when (match.activeRoll) {
+        SushiGoRollType.MAKI -> R.string.sushigo_tv_maki_short
+        SushiGoRollType.TEMAKI -> R.string.sushigo_tv_temaki_short
+        SushiGoRollType.URAMAKI -> R.string.sushigo_tv_uramaki_short
+    }
+    val dessertRowLabel = when (match.activeDessert) {
+        SushiGoDessertType.PUDDING -> stringResource(R.string.sushigo_tv_pudding_row)
+        SushiGoDessertType.GREEN_TEA_ICE_CREAM -> stringResource(R.string.sushigo_tv_ice_cream_row)
+        SushiGoDessertType.FRUIT -> stringResource(R.string.sushigo_tv_fruit_row)
     }
 
     TvScaffold(
-        title = "${stringResource(R.string.sushigo_game_title)}  ·  ${match.groupName}",
+        title = "$gameTitle  ·  ${match.groupName}",
         subtitle = null,
         badges = badges
     ) {
@@ -94,7 +112,7 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
             val sectionGap = 8.dp
             val rowGap = 6.dp
             val summaryRowHeight = 34.dp
-            val puddingRowHeight = if (maxHeight < 360.dp) 44.dp else 54.dp
+            val dessertRowHeight = if (maxHeight < 360.dp) 44.dp else 54.dp
             val rowsBudgetDp = (maxHeight.value - headerHeight.value - sectionGap.value).coerceAtLeast(96f)
 
             val window = planTvRoundWindow(
@@ -104,7 +122,7 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
                 minRowHeightDp = 38f,
                 rowGapDp = rowGap.value,
                 summaryRowHeightDp = summaryRowHeight.value,
-                pinnedFooterHeightDp = if (rounds.isNotEmpty()) puddingRowHeight.value else 0f
+                pinnedFooterHeightDp = if (rounds.isNotEmpty()) dessertRowHeight.value else 0f
             )
 
             Column(
@@ -168,7 +186,7 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
                         )
                     }
                 } else {
-                    val footerReserve = puddingRowHeight.value + rowGap.value
+                    val footerReserve = dessertRowHeight.value + rowGap.value
                     val foldedReserve = if (window.hasFoldedEarlier) summaryRowHeight.value + rowGap.value else 0f
                     val usableForVisible = (rowsBudgetDp - footerReserve - foldedReserve).coerceAtLeast(36f)
                     val fitRowHeight = (
@@ -267,8 +285,14 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
                                     )
                                     match.players.forEach { player ->
                                         val delta = row.roundDeltas[player.id] ?: 0
-                                        val maki = row.makiBonuses[player.id] ?: 0
-                                        if (inlineCellLayout && maki > 0) {
+                                        val rollPts = row.rollBonuses[player.id] ?: 0
+                                        val deltaColor = when {
+                                            delta > 0 -> TvPositive
+                                            delta < 0 -> TvNegative
+                                            else -> TvText
+                                        }
+                                        val rollColor = if (rollPts < 0) TvNegative else TvGold
+                                        if (inlineCellLayout && rollPts != 0) {
                                             Row(
                                                 modifier = Modifier.weight(1f),
                                                 horizontalArrangement = Arrangement.spacedBy(
@@ -281,17 +305,17 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
                                                     text = formatSignedScore(delta),
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.SemiBold,
-                                                    color = if (delta > 0) TvPositive else TvText,
+                                                    color = deltaColor,
                                                     maxLines = 1,
                                                     softWrap = false
                                                 )
                                                 Text(
                                                     text = stringResource(
-                                                        R.string.sushigo_tv_maki_short,
-                                                        formatSignedScore(maki)
+                                                        rollShortRes,
+                                                        formatSignedScore(rollPts)
                                                     ),
                                                     style = MaterialTheme.typography.labelMedium,
-                                                    color = TvGold,
+                                                    color = rollColor,
                                                     maxLines = 1,
                                                     softWrap = false
                                                 )
@@ -310,22 +334,22 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
                                                         else -> MaterialTheme.typography.titleLarge
                                                     },
                                                     fontWeight = FontWeight.SemiBold,
-                                                    color = if (delta > 0) TvPositive else TvText,
+                                                    color = deltaColor,
                                                     maxLines = 1,
                                                     softWrap = false
                                                 )
-                                                if (maki > 0) {
+                                                if (rollPts != 0) {
                                                     Text(
                                                         text = stringResource(
-                                                            R.string.sushigo_tv_maki_short,
-                                                            formatSignedScore(maki)
+                                                            rollShortRes,
+                                                            formatSignedScore(rollPts)
                                                         ),
                                                         style = if (ultraNarrowCells) {
                                                             MaterialTheme.typography.labelSmall
                                                         } else {
                                                             MaterialTheme.typography.labelMedium
                                                         },
-                                                        color = TvGold,
+                                                        color = rollColor,
                                                         maxLines = 1,
                                                         softWrap = false
                                                     )
@@ -337,11 +361,11 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
                             }
                         }
 
-                        // Pinned Pudding summary row (guaranteed visible on screen)
+                        // Pinned Dessert summary row (guaranteed visible on screen)
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(puddingRowHeight),
+                                .height(dessertRowHeight),
                             shape = RoundedCornerShape(12.dp),
                             color = TvSurfaceLeader,
                             border = BorderStroke(1.dp, TvGold.copy(alpha = 0.45f))
@@ -352,7 +376,7 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
                                 horizontalArrangement = Arrangement.spacedBy(columnGap)
                             ) {
                                 Text(
-                                    text = stringResource(R.string.sushigo_tv_pudding_row),
+                                    text = dessertRowLabel,
                                     modifier = Modifier.width(roundColWidth),
                                     style = if (narrowCells) {
                                         MaterialTheme.typography.labelMedium
@@ -366,9 +390,16 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
                                     textAlign = TextAlign.Center
                                 )
                                 match.players.forEach { player ->
-                                    val count = puddingTotals[player.id] ?: 0
-                                    val bonus = if (showPuddingBonus) (puddingBonuses[player.id] ?: 0) else 0
-                                    if (puddingRowHeight <= 46.dp && !narrowCells && showPuddingBonus && bonus != 0) {
+                                    val countText = when (match.activeDessert) {
+                                        SushiGoDessertType.PUDDING -> "×${match.totalPuddings(player.id)}"
+                                        SushiGoDessertType.GREEN_TEA_ICE_CREAM -> "×${match.totalGreenTeaIceCream(player.id)}"
+                                        SushiGoDessertType.FRUIT -> {
+                                            val (w, pi, o) = match.totalFruitCounts(player.id)
+                                            "$w/$pi/$o"
+                                        }
+                                    }
+                                    val bonus = if (showDessertBonus) (dessertBonuses[player.id] ?: 0) else 0
+                                    if (dessertRowHeight <= 46.dp && !narrowCells && showDessertBonus && bonus != 0) {
                                         Row(
                                             modifier = Modifier.weight(1f),
                                             horizontalArrangement = Arrangement.spacedBy(
@@ -378,7 +409,7 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = "×$count",
+                                                text = countText,
                                                 style = MaterialTheme.typography.titleSmall,
                                                 color = TvText,
                                                 maxLines = 1,
@@ -400,7 +431,7 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
                                             verticalArrangement = Arrangement.Center
                                         ) {
                                             Text(
-                                                text = "×$count",
+                                                text = countText,
                                                 style = if (ultraNarrowCells) {
                                                     MaterialTheme.typography.labelLarge
                                                 } else {
@@ -410,7 +441,7 @@ fun SushiGoTvScreen(match: SushiGoMatch?) {
                                                 maxLines = 1,
                                                 softWrap = false
                                             )
-                                            if (showPuddingBonus && bonus != 0) {
+                                            if (showDessertBonus && bonus != 0) {
                                                 Text(
                                                     text = formatSignedScore(bonus),
                                                     style = if (ultraNarrowCells) {

@@ -27,7 +27,7 @@ object SushiGoPlugin : GameTrackerPlugin {
         version = BuildConfig.TRACKER_VERSION,
         defaultTargetScore = null,
         minPlayers = SushiGoController.MIN_PLAYERS,
-        maxPlayers = SushiGoController.MAX_PLAYERS,
+        maxPlayers = SushiGoController.PARTY_MAX_PLAYERS,
         lowestScoreWins = false,
         iconDrawableRes = R.drawable.ic_sushigo_icon
     )
@@ -64,7 +64,9 @@ object SushiGoPlugin : GameTrackerPlugin {
             match = match,
             groups = groups,
             syncState = syncState,
-            onStartMatch = { group -> sushiController.startMatch(group) },
+            onStartMatch = { group, mode, menu ->
+                sushiController.startMatch(group = group, mode = mode, menu = menu)
+            },
             onAdjustCard = { playerId, cardType, delta ->
                 dispatch(
                     SushiGoRemoteAction(
@@ -74,6 +76,16 @@ object SushiGoPlugin : GameTrackerPlugin {
                         value = delta
                     )
                 ) { sushiController.adjustCard(playerId, cardType, delta) }
+            },
+            onSetCardCount = { playerId, cardType, count ->
+                dispatch(
+                    SushiGoRemoteAction(
+                        type = SushiGoActionType.SET_CARD_COUNT,
+                        playerId = playerId,
+                        cardType = cardType,
+                        value = count
+                    )
+                ) { sushiController.setCardCount(playerId, cardType, count) }
             },
             onClearPlayerRound = { playerId ->
                 dispatch(

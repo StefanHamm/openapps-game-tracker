@@ -12,11 +12,11 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | :--- | :--- | :--- | :--- | :--- |
 | `:apps:commander` | App | `0.1.8` | 9 | `commander/v0.1.8` |
 | `:apps:flipseven` | App | `0.1.11` | 12 | `flipseven/v0.1.11` |
-| `:apps:hub` | App | `0.7.0` | 22 | `hub/v0.7.0` |
+| `:apps:hub` | App | `0.7.1` | 23 | `hub/v0.7.1` |
 | `:apps:kniffel` | App | `0.1.6` | 7 | `kniffel/v0.1.6` |
 | `:apps:scrabble` | App | `0.1.10` | 11 | `scrabble/v0.1.10` |
 | `:apps:skullking` | App | `0.1.0` | 1 | `skullking/v0.1.0` |
-| `:apps:sushigo` | App | `0.1.11` | 12 | `sushigo/v0.1.11` |
+| `:apps:sushigo` | App | `0.1.12` | 13 | `sushigo/v0.1.12` |
 | `:apps:template` | App | `0.1.10` | 11 | `template/v0.1.10` |
 | `:apps:wizard` | App | `0.1.11` | 12 | `wizard/v0.1.11` |
 | `:games:commander` | Tracker | `0.2.3` | — | `games/commander/v0.2.3` |
@@ -24,7 +24,7 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
 | `:games:scrabble` | Tracker | `0.2.0` | — | `games/scrabble/v0.2.0` |
 | `:games:skullking` | Tracker | `0.1.0` | — | `games/skullking/v0.1.0` |
-| `:games:sushigo` | Tracker | `0.1.5` | — | `games/sushigo/v0.1.5` |
+| `:games:sushigo` | Tracker | `0.2.0` | — | `games/sushigo/v0.2.0` |
 | `:games:wizard` | Tracker | `0.3.0` | — | `games/wizard/v0.3.0` |
 | `:cast` | Platform | `0.2.0` | — | `cast/v0.2.0` |
 | `:core` | Platform | `0.3.0` | — | `core/v0.3.0` |
@@ -105,6 +105,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-08** — `v0.7.1` (code `23`): Add Sushi Go Party! mode with 8 official presets, custom menus, and 2-8 player scoring
 - **2026-12-08** — `v0.7.0` (code `22`): Add Skull King pirate trick-taking score tracker
 - **2026-12-08** — `v0.6.0` (code `21`): Add configurable menu swipe and collapsed bubble swipe navigation, inline game search, nav bar placement, and group reordering
 - **2026-12-07** — `v0.5.2` (code `20`): Disable Poker calculator tracker
@@ -244,6 +245,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1` (code `2`): Score SpyNet by mission stars, team totals, and a funding tiebreak
 
 ### `:apps:sushigo`
+- **2026-12-08** — `v0.1.12` (code `13`): Add Sushi Go Party! mode with 8 official presets, custom menus, and 2-8 player scoring
 - **2026-12-08** — `v0.1.11` (code `12`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.10` (code `11`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.9` (code `10`): Keep running matches when closing the app
@@ -257,6 +259,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1` (code `2`): Show the Sushi Go icon without the dark launcher background
 
 ### `:games:sushigo`
+- **2026-12-08** — `v0.2.0`: Add Sushi Go Party mode with presets, custom menus, and 2-8 player scoring
 - **2026-12-05** — `v0.1.5`: Add the consumer ProGuard file release builds need
 - **2026-12-05** — `v0.1.4`: Align GameContent signature with shared plugin contract
 - **2026-12-05** — `v0.1.3`: Rework Sushi Go TV scoreboard with proportional columns and pinned Pudding footer

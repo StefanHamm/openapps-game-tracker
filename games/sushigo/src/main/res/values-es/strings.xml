@@ -1,20 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sushigo_game_title">Sushi Go!</string>
+    <string name="sushigo_party_title">Sushi Go Party!</string>
     <string name="sushigo_tagline">Marcador de draft de cartas</string>
-    <string name="sushigo_launcher_subtitle">Festín de 3 rondas</string>
+    <string name="sushigo_launcher_subtitle">Festín de 3 rondas y menús Party!</string>
     <string name="sushigo_all_games">Todos los juegos</string>
     <string name="sushigo_rounds_badge">3 rondas</string>
+    <string name="sushigo_party_badge">Party!</string>
     <string name="sushigo_deal_hint">%1$d jugadores: reparte %2$d cartas por ronda.</string>
+    <string name="sushigo_party_deal_hint">%1$d jugadores: reparte %2$d cartas por ronda. Postres: %3$s.</string>
     <string name="sushigo_player_count_note">Sushi Go! oficial es de 2–5 jugadores. Igualmente puedes llevar %1$d jugadores en 3 rondas.</string>
+    <string name="sushigo_party_player_count_note">Sushi Go Party! oficial es de 2–8 jugadores. Igualmente puedes llevar %1$d jugadores en 3 rondas.</string>
+    <string name="sushigo_party_desserts_round_badge">+%1$d postres</string>
+    <string name="sushigo_party_two_player_warning">Las reglas oficiales recomiendan 3+ jugadores para Edamame y Cuchara.</string>
+
+    <string name="sushigo_mode_section">Modo de juego</string>
+    <string name="sushigo_mode_classic">Clásico</string>
+    <string name="sushigo_mode_party">Party!</string>
+    <string name="sushigo_mode_classic_desc">Edición original de 2–5 jugadores con Maki, Tempura, Sashimi, Gyozas, Wasabi y Pudín.</string>
+    <string name="sushigo_mode_party_desc">2–8 jugadores con menús de 8 cartas personalizables, 8 menús oficiales y nuevos platos.</string>
+
+    <string name="sushigo_menu_section">Menú Party</string>
+    <string name="sushigo_menu_custom">Menú personalizado</string>
+    <string name="sushigo_menu_customize">Personalizar menú</string>
+    <string name="sushigo_menu_incomplete_hint">Elige 3 entrantes y 2 especiales para empezar.</string>
+    <string name="sushigo_menu_cat_roll">Rollo (1)</string>
+    <string name="sushigo_menu_cat_appetizers">Entrantes (%1$d/%2$d)</string>
+    <string name="sushigo_menu_cat_specials">Especiales (%1$d/%2$d)</string>
+    <string name="sushigo_menu_cat_dessert">Postre (1)</string>
+    <string name="sushigo_menu_always_nigiri">Nigiri siempre está incluido.</string>
+    <string name="sushigo_active_menu_label">Menú</string>
+
+    <string name="sushigo_preset_my_first_meal">Mi primer menú</string>
+    <string name="sushigo_preset_classic">Sushi Go!</string>
+    <string name="sushigo_preset_party_sampler">Degustación Party</string>
+    <string name="sushigo_preset_master_menu">Menú maestro</string>
+    <string name="sushigo_preset_points_platter">Bandeja de puntos</string>
+    <string name="sushigo_preset_cutthroat_combo">Combo feroz</string>
+    <string name="sushigo_preset_big_banquet">Gran banquete</string>
+    <string name="sushigo_preset_dinner_for_two">Cena para dos</string>
 
     <string name="sushigo_guide_title">Guía rápida de puntos</string>
     <string name="sushigo_guide_maki">Maki: Más +6, 2.º +3 (empates se reparten)</string>
+    <string name="sushigo_guide_maki_large">Maki (6–8J): 1.º +6, 2.º +4, 3.º +2 (empates se reparten)</string>
+    <string name="sushigo_guide_temaki">Temaki: Más +4, Menos -4 (empates completos; sin -4 en 2J)</string>
+    <string name="sushigo_guide_uramaki">Uramaki: Primero en 10 iconos +8, 2.º +5, 3.º +2</string>
     <string name="sushigo_guide_tempura">Tempura: +5 por pareja</string>
     <string name="sushigo_guide_sashimi">Sashimi: +10 por trío</string>
     <string name="sushigo_guide_dumplings">Gyozas: 1 / 3 / 6 / 10 / 15</string>
+    <string name="sushigo_guide_eel">Anguila: 1 resta -3, 2+ suman +7</string>
+    <string name="sushigo_guide_tofu">Tofu: 1 suma +2, 2 suman +6, 3+ suman 0</string>
+    <string name="sushigo_guide_miso_soup">Sopa de miso: +3 c/u (se descarta si salen 2+ en el mismo turno)</string>
+    <string name="sushigo_guide_onigiri">Onigiri: 1 / 4 / 9 / 16 por conjunto de formas distintas</string>
+    <string name="sushigo_guide_edamame">Edamame: +1 por rival con Edamame (máx. +4/carta)</string>
     <string name="sushigo_guide_nigiri">Nigiri: Tortilla 1, Salmón 2, Calamar 3 (×3 Wasabi)</string>
+    <string name="sushigo_guide_nigiri_plain">Nigiri: Tortilla 1, Salmón 2, Calamar 3</string>
+    <string name="sushigo_guide_soy_sauce">Salsa de soja: +4 c/u si tienes más colores distintos</string>
+    <string name="sushigo_guide_tea">Té: +1 por carta de tu grupo de color más grande</string>
+    <string name="sushigo_guide_takeout_box">Caja para llevar: Cartas boca abajo valen +2 c/u</string>
     <string name="sushigo_guide_pudding">Pudín: Más +6, Menos -6 al final (sin -6 en 2J)</string>
+    <string name="sushigo_guide_ice_cream">Helado de té verde: +12 por cada grupo de 4 al final</string>
+    <string name="sushigo_guide_fruit">Fruta: Por tipo al final: 0→-2, 1→0, 2→1, 3→3, 4→6, 5+→10</string>
 
     <string name="sushigo_round_of_total">R%1$d / %2$d</string>
     <string name="sushigo_cards_badge">%1$d cartas</string>
@@ -22,28 +68,80 @@
     <string name="sushigo_final_badge">Final</string>
 
     <string name="sushigo_maki_strip_label">Maki</string>
+    <string name="sushigo_edamame_strip_label">Edamame</string>
     <string name="sushigo_pudding_strip_label">Pudines</string>
     <string name="sushigo_pudding_final_note">Bono final de Pudín activo</string>
+    <string name="sushigo_dessert_final_note">Puntuación final de postre activa</string>
 
     <string name="sushigo_section_sets">Rollos y colecciones</string>
     <string name="sushigo_section_nigiri">Nigiri</string>
+    <string name="sushigo_section_specials">Especiales</string>
     <string name="sushigo_nigiri_plain">Normal</string>
     <string name="sushigo_nigiri_wasabi">Wasabi ×3</string>
     <string name="sushigo_section_dessert">Postre (toda la partida)</string>
 
     <string name="sushigo_card_maki">Iconos Maki</string>
+    <string name="sushigo_card_maki_name">Maki</string>
+    <string name="sushigo_card_temaki">Temaki</string>
+    <string name="sushigo_card_uramaki">Uramaki</string>
     <string name="sushigo_card_tempura">Tempura</string>
     <string name="sushigo_card_sashimi">Sashimi</string>
     <string name="sushigo_card_dumplings">Gyozas</string>
+    <string name="sushigo_card_eel">Anguila</string>
+    <string name="sushigo_card_tofu">Tofu</string>
+    <string name="sushigo_card_onigiri">Onigiri</string>
+    <string name="sushigo_card_edamame">Edamame</string>
+    <string name="sushigo_card_miso_soup">Sopa de miso</string>
+    <string name="sushigo_card_wasabi">Wasabi</string>
+    <string name="sushigo_card_chopsticks">Palillos</string>
+    <string name="sushigo_card_soy_sauce">Salsa de soja</string>
+    <string name="sushigo_card_tea">Té</string>
+    <string name="sushigo_card_menu">Menú</string>
+    <string name="sushigo_card_spoon">Cuchara</string>
+    <string name="sushigo_card_special_order">Pedido especial</string>
+    <string name="sushigo_card_takeout_box">Caja para llevar</string>
     <string name="sushigo_card_egg">Tortilla</string>
     <string name="sushigo_card_salmon">Salmón</string>
     <string name="sushigo_card_squid">Calamar</string>
     <string name="sushigo_card_pudding">Pudín</string>
+    <string name="sushigo_card_ice_cream">Helado de té verde</string>
+    <string name="sushigo_card_ice_cream_short">Helado</string>
+    <string name="sushigo_card_fruit">Fruta</string>
+
+    <string name="sushigo_uramaki_1st">1.º (+8)</string>
+    <string name="sushigo_uramaki_2nd">2.º (+5)</string>
+    <string name="sushigo_uramaki_3rd">3.º (+2)</string>
+    <string name="sushigo_onigiri_circle">Círculo</string>
+    <string name="sushigo_onigiri_triangle">Triángulo</string>
+    <string name="sushigo_onigiri_square">Cuadrado</string>
+    <string name="sushigo_onigiri_rectangle">Rectángulo</string>
+    <string name="sushigo_soy_sauce_row">Salsa de soja (Más colores)</string>
+    <string name="sushigo_tea_color_set">Grupo de color mayor</string>
+    <string name="sushigo_takeout_box_row">Caja (Boca abajo)</string>
+    <string name="sushigo_special_order_tip">Pedido especial: cuéntalo como copia de la carta elegida.</string>
+    <string name="sushigo_fruit_watermelon">Sandía</string>
+    <string name="sushigo_fruit_pineapple">Piña</string>
+    <string name="sushigo_fruit_orange">Naranja</string>
 
     <string name="sushigo_hint_maki">6 / 3 pts</string>
+    <string name="sushigo_hint_maki_large">6 / 4 / 2 pts</string>
+    <string name="sushigo_hint_temaki">+4 más / -4 menos</string>
+    <string name="sushigo_hint_temaki_2p">+4 más (sin -4 en 2J)</string>
+    <string name="sushigo_hint_uramaki">Carrera a 10: 8 / 5 / 2</string>
     <string name="sushigo_hint_tempura">5 / par</string>
     <string name="sushigo_hint_sashimi">10 / 3</string>
     <string name="sushigo_hint_dumplings">1–15 pts</string>
+    <string name="sushigo_hint_eel">1: -3 • 2+: +7</string>
+    <string name="sushigo_hint_tofu">1: +2 • 2: +6 • 3+: 0</string>
+    <string name="sushigo_hint_tofu_spoiled">0 pts (3+)</string>
+    <string name="sushigo_hint_miso_soup">+3 / carta</string>
+    <string name="sushigo_hint_onigiri">1 / 4 / 9 / 16</string>
+    <string name="sushigo_hint_edamame">1 / rival (máx. 4)</string>
+    <string name="sushigo_hint_soy_sauce">+4 c/u</string>
+    <string name="sushigo_hint_tea">× color mayor</string>
+    <string name="sushigo_hint_tea_set">Cartas del color mayor</string>
+    <string name="sushigo_hint_takeout_box">+2 / carta</string>
+    <string name="sushigo_hint_ice_cream">+12 / 4</string>
     <string name="sushigo_hint_pts">%1$d pt</string>
     <string name="sushigo_hint_pts_plural">%1$d pts</string>
     <string name="sushigo_pudding_total_hint">Total: %1$d</string>
@@ -51,14 +149,27 @@
     <string name="sushigo_tap_to_score">Toca para contar cartas</string>
     <string name="sushigo_round_pts_label">Ronda: %1$s</string>
     <string name="sushigo_maki_bonus_chip">Maki %1$s</string>
+    <string name="sushigo_temaki_bonus_chip">Temaki %1$s</string>
+    <string name="sushigo_uramaki_bonus_chip">Uramaki %1$s</string>
+    <string name="sushigo_edamame_bonus_chip">Edamame %1$s</string>
     <string name="sushigo_pudding_chip">Pudín %1$d</string>
     <string name="sushigo_pudding_bonus_chip">Pudín %1$s</string>
+    <string name="sushigo_ice_cream_chip">Helado %1$d</string>
+    <string name="sushigo_ice_cream_bonus_chip">Helado %1$s</string>
+    <string name="sushigo_fruit_chip">Fruta %1$d</string>
+    <string name="sushigo_fruit_bonus_chip">Fruta %1$s</string>
     <string name="sushigo_clear_round">Limpiar ronda</string>
 
     <string name="sushigo_winner_tie_title">Empate: %1$s!</string>
     <string name="sushigo_winner_subtitle">Puntuación final %1$d tras %2$d rondas.</string>
     <string name="sushigo_winner_pudding_tiebreak">¡Victoria por desempate de Pudín (%1$d pudines)!</string>
+    <string name="sushigo_winner_dessert_tiebreak">¡Victoria por desempate de postre (%1$d postres)!</string>
     <string name="sushigo_history_pudding_title">Puntuación final de Pudín</string>
+    <string name="sushigo_history_dessert_title">Puntuación final de postre</string>
     <string name="sushigo_tv_pudding_row">Pudín</string>
+    <string name="sushigo_tv_ice_cream_row">Helado</string>
+    <string name="sushigo_tv_fruit_row">Fruta</string>
     <string name="sushigo_tv_maki_short">M%1$s</string>
+    <string name="sushigo_tv_temaki_short">T%1$s</string>
+    <string name="sushigo_tv_uramaki_short">U%1$s</string>
 </resources>

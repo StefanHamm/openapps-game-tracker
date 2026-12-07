@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.AlertDialog
@@ -81,8 +82,9 @@ fun SushiGoScreen(
     match: SushiGoMatch?,
     groups: List<PlayerGroup>,
     syncState: LocalSyncUiState,
-    onStartMatch: (PlayerGroup) -> Unit,
+    onStartMatch: (PlayerGroup, SushiGoGameMode, SushiGoPartyMenu) -> Unit,
     onAdjustCard: (String, SushiGoCardType, Int) -> Unit,
+    onSetCardCount: (String, SushiGoCardType, Int) -> Unit = { _, _, _ -> },
     onClearPlayerRound: (String) -> Unit,
     onPreviousRound: () -> Unit,
     onNextRound: () -> Unit,
@@ -106,6 +108,7 @@ fun SushiGoScreen(
             match = match,
             syncState = syncState,
             onAdjustCard = onAdjustCard,
+            onSetCardCount = onSetCardCount,
             onClearPlayerRound = onClearPlayerRound,
             onPreviousRound = onPreviousRound,
             onNextRound = onNextRound,
@@ -122,11 +125,14 @@ fun SushiGoScreen(
 @Composable
 private fun SushiGoLauncherView(
     groups: List<PlayerGroup>,
-    onStartMatch: (PlayerGroup) -> Unit,
+    onStartMatch: (PlayerGroup, SushiGoGameMode, SushiGoPartyMenu) -> Unit,
     onGoToGroups: () -> Unit,
     onSwitchGame: (() -> Unit)?
 ) {
     var selectedGroupId by remember(groups) { mutableStateOf(groups.firstOrNull()?.id) }
+    var gameMode by remember { mutableStateOf(SushiGoGameMode.CLASSIC) }
+    var partyMenu by remember { mutableStateOf(SushiGoPartyMenu.DEFAULT_PARTY) }
+    var customizeMenuExpanded by remember { mutableStateOf(false) }
     var guideExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(groups) {
@@ -136,6 +142,14 @@ private fun SushiGoLauncherView(
     }
 
     val selectedGroup = groups.firstOrNull { it.id == selectedGroupId }
+    val activeMenu = if (gameMode == SushiGoGameMode.PARTY) partyMenu else SushiGoPartyMenu.CLASSIC
+    val matchingPreset = remember(partyMenu) { partyMenu.matchingPreset() }
+    val maxPlayersForMode = if (gameMode == SushiGoGameMode.PARTY) {
+        SushiGoController.PARTY_MAX_PLAYERS
+    } else {
+        SushiGoController.MAX_PLAYERS
+    }
+    val canStart = selectedGroup != null && (gameMode == SushiGoGameMode.CLASSIC || partyMenu.isValid)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -162,10 +176,13 @@ private fun SushiGoLauncherView(
                     text = stringResource(
                         CoreR.string.game_player_range_badge,
                         SushiGoController.MIN_PLAYERS,
-                        SushiGoController.MAX_PLAYERS
+                        maxPlayersForMode
                     )
                 )
                 MetaPillBadge(text = stringResource(R.string.sushigo_rounds_badge))
+                if (gameMode == SushiGoGameMode.PARTY) {
+                    MetaPillBadge(text = stringResource(R.string.sushigo_party_badge))
+                }
             }
         }
 
@@ -250,23 +267,43 @@ private fun SushiGoLauncherView(
                                 }
                             }
 
-                            val dealCount = SushiGoScoring.cardsPerRound(grp.players.size)
+                            val playerCount = grp.players.size
+                            val dealCount = SushiGoScoring.cardsPerRound(playerCount, gameMode)
                             if (dealCount != null) {
-                                Text(
-                                    text = stringResource(
-                                        R.string.sushigo_deal_hint,
-                                        grp.players.size,
-                                        dealCount
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                if (gameMode == SushiGoGameMode.PARTY) {
+                                    val dessertsText = listOfNotNull(
+                                        SushiGoScoring.partyDessertsForRound(playerCount, 1),
+                                        SushiGoScoring.partyDessertsForRound(playerCount, 2),
+                                        SushiGoScoring.partyDessertsForRound(playerCount, 3)
+                                    ).joinToString(" / ")
+                                    Text(
+                                        text = stringResource(
+                                            R.string.sushigo_party_deal_hint,
+                                            playerCount,
+                                            dealCount,
+                                            dessertsText
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                } else {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.sushigo_deal_hint,
+                                            playerCount,
+                                            dealCount
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             } else {
                                 Text(
-                                    text = stringResource(
-                                        R.string.sushigo_player_count_note,
-                                        grp.players.size
-                                    ),
+                                    text = if (gameMode == SushiGoGameMode.PARTY) {
+                                        stringResource(R.string.sushigo_party_player_count_note, playerCount)
+                                    } else {
+                                        stringResource(R.string.sushigo_player_count_note, playerCount)
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -277,19 +314,74 @@ private fun SushiGoLauncherView(
             }
         }
 
+        // Game Mode Card (Classic / Sushi Go Party!)
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.largeIncreased,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.sushigo_mode_section),
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    PillSegmentedControl(
+                        options = listOf(
+                            SushiGoGameMode.CLASSIC to stringResource(R.string.sushigo_mode_classic),
+                            SushiGoGameMode.PARTY to stringResource(R.string.sushigo_mode_party)
+                        ),
+                        selected = gameMode,
+                        onSelect = { gameMode = it }
+                    )
+
+                    Text(
+                        text = when (gameMode) {
+                            SushiGoGameMode.CLASSIC -> stringResource(R.string.sushigo_mode_classic_desc)
+                            SushiGoGameMode.PARTY -> stringResource(R.string.sushigo_mode_party_desc)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        // Sushi Go Party! Menu Selection Card
+        if (gameMode == SushiGoGameMode.PARTY) {
+            item {
+                SushiGoPartyMenuCard(
+                    menu = partyMenu,
+                    matchingPreset = matchingPreset,
+                    playerCount = selectedGroup?.players?.size ?: 4,
+                    customizeExpanded = customizeMenuExpanded,
+                    onToggleCustomize = { customizeMenuExpanded = !customizeMenuExpanded },
+                    onSelectPreset = { preset -> partyMenu = preset.toMenu() },
+                    onUpdateMenu = { updated -> partyMenu = updated }
+                )
+            }
+        }
+
         item {
             PrimaryPillButton(
                 text = stringResource(CoreR.string.game_start_button),
                 icon = Icons.Rounded.PlayArrow,
-                enabled = selectedGroup != null,
+                enabled = canStart,
                 onClick = {
-                    selectedGroup?.let { grp -> onStartMatch(grp) }
+                    selectedGroup?.let { grp -> onStartMatch(grp, gameMode, partyMenu) }
                 },
                 modifier = Modifier.fillMaxWidth()
             )
         }
 
-        // Collapsible Scoring Quick Guide Card
+        // Collapsible Scoring Quick Guide Card (adapts to Classic or selected Party Menu)
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -324,21 +416,326 @@ private fun SushiGoLauncherView(
                         )
                     }
                     AnimatedVisibility(visible = guideExpanded) {
-                        Column(
-                            modifier = Modifier.padding(top = 10.dp),
+                        SushiGoGuideLines(
+                            menu = activeMenu,
+                            isPartyMode = gameMode == SushiGoGameMode.PARTY,
+                            playerCount = selectedGroup?.players?.size ?: 4
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SushiGoPartyMenuCard(
+    menu: SushiGoPartyMenu,
+    matchingPreset: SushiGoPartyPreset?,
+    playerCount: Int,
+    customizeExpanded: Boolean,
+    onToggleCustomize: () -> Unit,
+    onSelectPreset: (SushiGoPartyPreset) -> Unit,
+    onUpdateMenu: (SushiGoPartyMenu) -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.largeIncreased,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.sushigo_menu_section),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                MetaPillBadge(
+                    text = if (matchingPreset != null) {
+                        presetLabel(matchingPreset)
+                    } else {
+                        stringResource(R.string.sushigo_menu_custom)
+                    }
+                )
+            }
+
+            // Official 8 Preset Chips
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SushiGoPartyPreset.entries.forEach { preset ->
+                    SelectablePillChip(
+                        label = presetLabel(preset),
+                        selected = matchingPreset == preset,
+                        onClick = { onSelectPreset(preset) }
+                    )
+                }
+            }
+
+            // Compact summary of currently selected menu cards
+            ActiveMenuSummaryPills(menu = menu)
+
+            if (playerCount == 2 && (
+                    menu.hasAppetizer(SushiGoAppetizerType.EDAMAME) ||
+                        menu.hasSpecial(SushiGoSpecialType.SPOON)
+                    )
+            ) {
+                Text(
+                    text = stringResource(R.string.sushigo_party_two_player_warning),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.tertiary
+                )
+            }
+
+            if (!menu.isValid) {
+                Text(
+                    text = stringResource(R.string.sushigo_menu_incomplete_hint),
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            // Expandable Custom Menu Picker
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggleCustomize),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Tune,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.sushigo_menu_customize),
+                        style = MaterialTheme.typography.titleSmallEmphasized,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Icon(
+                    imageVector = if (customizeExpanded) {
+                        Icons.Rounded.KeyboardArrowUp
+                    } else {
+                        Icons.Rounded.KeyboardArrowDown
+                    },
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            AnimatedVisibility(visible = customizeExpanded) {
+                Column(
+                    modifier = Modifier.padding(top = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.sushigo_menu_always_nigiri),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    // 1. Roll (choose 1)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SectionHeader(text = stringResource(R.string.sushigo_menu_cat_roll))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            GuideLine(text = stringResource(R.string.sushigo_guide_maki))
-                            GuideLine(text = stringResource(R.string.sushigo_guide_tempura))
-                            GuideLine(text = stringResource(R.string.sushigo_guide_sashimi))
-                            GuideLine(text = stringResource(R.string.sushigo_guide_dumplings))
-                            GuideLine(text = stringResource(R.string.sushigo_guide_nigiri))
-                            GuideLine(text = stringResource(R.string.sushigo_guide_pudding))
+                            SushiGoRollType.entries.forEach { roll ->
+                                SelectablePillChip(
+                                    label = rollLabel(roll),
+                                    selected = menu.roll == roll,
+                                    onClick = { onUpdateMenu(menu.copy(roll = roll)) }
+                                )
+                            }
+                        }
+                    }
+
+                    // 2. Appetizers (choose 3)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SectionHeader(
+                            text = stringResource(
+                                R.string.sushigo_menu_cat_appetizers,
+                                menu.appetizers.distinct().size,
+                                SushiGoPartyMenu.REQUIRED_APPETIZERS
+                            )
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            SushiGoAppetizerType.entries.forEach { app ->
+                                SelectablePillChip(
+                                    label = appetizerLabel(app),
+                                    selected = menu.hasAppetizer(app),
+                                    onClick = { onUpdateMenu(menu.toggleAppetizer(app)) }
+                                )
+                            }
+                        }
+                    }
+
+                    // 3. Specials (choose 2)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SectionHeader(
+                            text = stringResource(
+                                R.string.sushigo_menu_cat_specials,
+                                menu.specials.distinct().size,
+                                SushiGoPartyMenu.REQUIRED_SPECIALS
+                            )
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            SushiGoSpecialType.entries.forEach { special ->
+                                SelectablePillChip(
+                                    label = specialLabel(special),
+                                    selected = menu.hasSpecial(special),
+                                    onClick = { onUpdateMenu(menu.toggleSpecial(special)) }
+                                )
+                            }
+                        }
+                    }
+
+                    // 4. Dessert (choose 1)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SectionHeader(text = stringResource(R.string.sushigo_menu_cat_dessert))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            SushiGoDessertType.entries.forEach { dessert ->
+                                SelectablePillChip(
+                                    label = dessertLabel(dessert),
+                                    selected = menu.dessert == dessert,
+                                    onClick = { onUpdateMenu(menu.copy(dessert = dessert)) }
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ActiveMenuSummaryPills(menu: SushiGoPartyMenu) {
+    val tags = buildList {
+        add(rollLabel(menu.roll))
+        menu.appetizers.forEach { add(appetizerLabel(it)) }
+        menu.specials.forEach { add(specialLabel(it)) }
+        add(dessertLabel(menu.dessert))
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        tags.forEach { label ->
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SushiGoGuideLines(
+    menu: SushiGoPartyMenu,
+    isPartyMode: Boolean,
+    playerCount: Int
+) {
+    Column(
+        modifier = Modifier.padding(top = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        when (menu.roll) {
+            SushiGoRollType.MAKI -> {
+                if (isPartyMode && playerCount >= 6) {
+                    GuideLine(text = stringResource(R.string.sushigo_guide_maki_large))
+                } else {
+                    GuideLine(text = stringResource(R.string.sushigo_guide_maki))
+                }
+            }
+
+            SushiGoRollType.TEMAKI -> GuideLine(text = stringResource(R.string.sushigo_guide_temaki))
+            SushiGoRollType.URAMAKI -> GuideLine(text = stringResource(R.string.sushigo_guide_uramaki))
+        }
+
+        menu.appetizers.forEach { app ->
+            val res = when (app) {
+                SushiGoAppetizerType.TEMPURA -> R.string.sushigo_guide_tempura
+                SushiGoAppetizerType.SASHIMI -> R.string.sushigo_guide_sashimi
+                SushiGoAppetizerType.DUMPLING -> R.string.sushigo_guide_dumplings
+                SushiGoAppetizerType.EEL -> R.string.sushigo_guide_eel
+                SushiGoAppetizerType.TOFU -> R.string.sushigo_guide_tofu
+                SushiGoAppetizerType.ONIGIRI -> R.string.sushigo_guide_onigiri
+                SushiGoAppetizerType.EDAMAME -> R.string.sushigo_guide_edamame
+                SushiGoAppetizerType.MISO_SOUP -> R.string.sushigo_guide_miso_soup
+            }
+            GuideLine(text = stringResource(res))
+        }
+
+        GuideLine(
+            text = if (menu.hasWasabi) {
+                stringResource(R.string.sushigo_guide_nigiri)
+            } else {
+                stringResource(R.string.sushigo_guide_nigiri_plain)
+            }
+        )
+
+        if (menu.hasSoySauce) {
+            GuideLine(text = stringResource(R.string.sushigo_guide_soy_sauce))
+        }
+        if (menu.hasTea) {
+            GuideLine(text = stringResource(R.string.sushigo_guide_tea))
+        }
+        if (menu.hasTakeoutBox) {
+            GuideLine(text = stringResource(R.string.sushigo_guide_takeout_box))
+        }
+
+        val dessertGuideRes = when (menu.dessert) {
+            SushiGoDessertType.PUDDING -> R.string.sushigo_guide_pudding
+            SushiGoDessertType.GREEN_TEA_ICE_CREAM -> R.string.sushigo_guide_ice_cream
+            SushiGoDessertType.FRUIT -> R.string.sushigo_guide_fruit
+        }
+        GuideLine(text = stringResource(dessertGuideRes))
     }
 }
 
@@ -357,6 +754,7 @@ private fun SushiGoLiveView(
     match: SushiGoMatch,
     syncState: LocalSyncUiState,
     onAdjustCard: (String, SushiGoCardType, Int) -> Unit,
+    onSetCardCount: (String, SushiGoCardType, Int) -> Unit,
     onClearPlayerRound: (String) -> Unit,
     onPreviousRound: () -> Unit,
     onNextRound: () -> Unit,
@@ -370,17 +768,21 @@ private fun SushiGoLiveView(
     var showIncompleteRound by remember { mutableStateOf(false) }
     var showDiscardRound by remember { mutableStateOf(false) }
     var historyExpanded by remember { mutableStateOf(false) }
+    var menuExpanded by remember { mutableStateOf(false) }
     var expandedPlayerId by remember(match.round, match.isFinished) {
         mutableStateOf(if (match.isFinished) null else match.players.firstOrNull()?.id)
     }
 
     val canEdit = syncState.canEditScores
-    val makiBonuses = remember(match.currentEntries, match.players) { match.currentMakiBonuses() }
-    val puddingTotals = remember(match.history, match.currentEntries, match.isFinished) {
-        match.puddingTotalsMap()
+    val activeMenu = match.activeMenu
+    val rollBonuses = remember(match.currentEntries, match.players, match.mode, match.menu) {
+        match.currentRollBonuses()
     }
-    val puddingBonuses = remember(match.history, match.currentEntries, match.isFinished, match.round) {
-        match.puddingBonuses()
+    val edamameBonuses = remember(match.currentEntries, match.players, match.mode, match.menu) {
+        match.currentEdamameBonuses()
+    }
+    val dessertBonuses = remember(match.history, match.currentEntries, match.isFinished, match.round, match.menu) {
+        match.dessertBonuses()
     }
     val leaders = remember(match.previousScores, match.currentEntries, match.history, match.isFinished, match.round) {
         match.leaderIds()
@@ -391,7 +793,13 @@ private fun SushiGoLiveView(
     val displayPlayers = remember(match.isFinished, match.players, match.previousScores, match.currentEntries, match.history) {
         if (match.isFinished) match.rankedPlayers() else match.players
     }
-    val cardsDealt = SushiGoScoring.cardsPerRound(match.players.size)
+    val cardsDealt = SushiGoScoring.cardsPerRound(match.players.size, match.mode)
+    val partyDessertsThisRound = if (match.isPartyMode && !match.isFinished) {
+        SushiGoScoring.partyDessertsForRound(match.players.size, match.round)
+    } else {
+        null
+    }
+    val matchingPreset = remember(match.menu) { match.menu.matchingPreset() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -525,20 +933,97 @@ private fun SushiGoLiveView(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                             )
                         }
+                        if (match.isPartyMode) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.sushigo_party_badge),
+                                    style = MaterialTheme.typography.labelMediumEmphasized,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
+                            }
+                        }
                         if (!match.isFinished && cardsDealt != null) {
                             MetaPillBadge(
                                 text = stringResource(R.string.sushigo_cards_badge, cardsDealt)
                             )
                         }
+                        if (partyDessertsThisRound != null) {
+                            MetaPillBadge(
+                                text = stringResource(
+                                    R.string.sushigo_party_desserts_round_badge,
+                                    partyDessertsThisRound
+                                )
+                            )
+                        }
                     }
 
-                    // Live Maki & Pudding Summary Strip (only shown when active bonuses or puddings exist)
+                    // Collapsible Active Party Menu Strip
+                    if (match.isPartyMode) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow
+                        ) {
+                            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { menuExpanded = !menuExpanded },
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    val menuHeader = buildString {
+                                        append(stringResource(R.string.sushigo_active_menu_label))
+                                        append(": ")
+                                        append(
+                                            if (matchingPreset != null) {
+                                                presetLabel(matchingPreset)
+                                            } else {
+                                                stringResource(R.string.sushigo_menu_custom)
+                                            }
+                                        )
+                                    }
+                                    Text(
+                                        text = menuHeader,
+                                        style = MaterialTheme.typography.labelMediumEmphasized,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Icon(
+                                        imageVector = if (menuExpanded) {
+                                            Icons.Rounded.KeyboardArrowUp
+                                        } else {
+                                            Icons.Rounded.KeyboardArrowDown
+                                        },
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                AnimatedVisibility(visible = menuExpanded) {
+                                    Box(modifier = Modifier.padding(top = 8.dp)) {
+                                        ActiveMenuSummaryPills(menu = activeMenu)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Live Roll, Edamame & Dessert Standing Strip
                     if (!match.isFinished) {
                         SushiGoStandingStrip(
                             match = match,
-                            makiBonuses = makiBonuses,
-                            puddingTotals = puddingTotals,
-                            puddingBonuses = puddingBonuses
+                            rollBonuses = rollBonuses,
+                            edamameBonuses = edamameBonuses,
+                            dessertBonuses = dessertBonuses
                         )
                     }
 
@@ -593,8 +1078,8 @@ private fun SushiGoLiveView(
             item {
                 val winnerNames = winners.joinToString(" & ") { it.name }
                 val winningScore = match.totalScore(winners.first().id)
-                val wonByTiebreak = match.wonByPuddingTiebreaker()
-                val winningPuddings = match.totalPuddings(winners.first().id)
+                val wonByTiebreak = match.wonByDessertTiebreaker()
+                val winningDesserts = match.totalDessertCardCount(winners.first().id)
 
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -637,10 +1122,17 @@ private fun SushiGoLiveView(
                                 )
                                 if (wonByTiebreak) {
                                     Text(
-                                        text = stringResource(
-                                            R.string.sushigo_winner_pudding_tiebreak,
-                                            winningPuddings
-                                        ),
+                                        text = if (match.activeDessert == SushiGoDessertType.PUDDING) {
+                                            stringResource(
+                                                R.string.sushigo_winner_pudding_tiebreak,
+                                                winningDesserts
+                                            )
+                                        } else {
+                                            stringResource(
+                                                R.string.sushigo_winner_dessert_tiebreak,
+                                                winningDesserts
+                                            )
+                                        },
                                         style = MaterialTheme.typography.labelMediumEmphasized,
                                         color = MaterialTheme.colorScheme.onTertiaryContainer
                                     )
@@ -685,22 +1177,21 @@ private fun SushiGoLiveView(
         // Player Cards
         items(displayPlayers, key = { it.id }) { player ->
             val entry = match.entryOf(player.id)
-            val makiBonus = makiBonuses[player.id] ?: 0
+            val rollBonus = rollBonuses[player.id] ?: 0
+            val edamameBonus = edamameBonuses[player.id] ?: 0
             val roundScore = match.currentRoundScore(player.id)
-            val totalPuddings = puddingTotals[player.id] ?: 0
-            val appliedPudding = match.appliedPuddingBonus(player.id)
+            val appliedDessert = match.appliedDessertBonus(player.id)
             val isExpanded = !match.isFinished && expandedPlayerId == player.id
 
             SushiGoPlayerCard(
+                match = match,
                 rank = match.rankOf(player.id),
                 player = player,
-                isFinished = match.isFinished,
-                isFinalRound = match.isFinalRound,
                 totalScore = match.totalScore(player.id),
                 roundScore = roundScore,
-                makiBonus = makiBonus,
-                totalPuddings = totalPuddings,
-                appliedPuddingBonus = appliedPudding,
+                rollBonus = rollBonus,
+                edamameBonus = edamameBonus,
+                appliedDessertBonus = appliedDessert,
                 entry = entry,
                 isLeader = player.id in leaders,
                 isExpanded = isExpanded,
@@ -711,6 +1202,7 @@ private fun SushiGoLiveView(
                     }
                 },
                 onAdjustCard = { type, delta -> onAdjustCard(player.id, type, delta) },
+                onSetCardCount = { type, count -> onSetCardCount(player.id, type, count) },
                 onClearRound = { onClearPlayerRound(player.id) }
             )
         }
@@ -777,13 +1269,37 @@ private fun SushiGoLiveView(
                                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
+                                        val recRolls = rec.effectiveRollBonuses()
                                         match.players.forEach { p ->
                                             val delta = rec.roundDeltas[p.id] ?: 0
-                                            val maki = rec.makiBonuses[p.id] ?: 0
-                                            val pud = rec.entries[p.id]?.puddings ?: 0
+                                            val rollPts = recRolls[p.id] ?: 0
+                                            val recEntry = rec.entries[p.id] ?: SushiGoRoundEntry()
                                             val extra = buildList {
-                                                if (maki > 0) add("M+$maki")
-                                                if (pud > 0) add("P×$pud")
+                                                if (rollPts != 0) {
+                                                    val prefix = when (match.activeRoll) {
+                                                        SushiGoRollType.MAKI -> "M"
+                                                        SushiGoRollType.TEMAKI -> "T"
+                                                        SushiGoRollType.URAMAKI -> "U"
+                                                    }
+                                                    add("$prefix${formatSignedPoints(rollPts)}")
+                                                }
+                                                when (match.activeDessert) {
+                                                    SushiGoDessertType.PUDDING -> {
+                                                        if (recEntry.puddings > 0) add("P×${recEntry.puddings}")
+                                                    }
+
+                                                    SushiGoDessertType.GREEN_TEA_ICE_CREAM -> {
+                                                        if (recEntry.greenTeaIceCream > 0) {
+                                                            add("IC×${recEntry.greenTeaIceCream}")
+                                                        }
+                                                    }
+
+                                                    SushiGoDessertType.FRUIT -> {
+                                                        if (recEntry.fruitIconsThisRound > 0) {
+                                                            add("F×${recEntry.fruitIconsThisRound}")
+                                                        }
+                                                    }
+                                                }
                                             }.joinToString(" ")
                                             val label = if (extra.isNotEmpty()) {
                                                 "${p.name}: ${formatSignedPoints(delta)} ($extra)"
@@ -810,7 +1326,11 @@ private fun SushiGoLiveView(
                                 if (match.isFinished) {
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                     Text(
-                                        text = stringResource(R.string.sushigo_history_pudding_title),
+                                        text = if (match.activeDessert == SushiGoDessertType.PUDDING) {
+                                            stringResource(R.string.sushigo_history_pudding_title)
+                                        } else {
+                                            stringResource(R.string.sushigo_history_dessert_title)
+                                        },
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.tertiary,
                                         maxLines = 1
@@ -820,8 +1340,15 @@ private fun SushiGoLiveView(
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         match.players.forEach { p ->
-                                            val count = puddingTotals[p.id] ?: 0
-                                            val bonus = puddingBonuses[p.id] ?: 0
+                                            val bonus = dessertBonuses[p.id] ?: 0
+                                            val countText = when (match.activeDessert) {
+                                                SushiGoDessertType.PUDDING -> "×${match.totalPuddings(p.id)}"
+                                                SushiGoDessertType.GREEN_TEA_ICE_CREAM -> "×${match.totalGreenTeaIceCream(p.id)}"
+                                                SushiGoDessertType.FRUIT -> {
+                                                    val (w, pi, o) = match.totalFruitCounts(p.id)
+                                                    "$w/$pi/$o"
+                                                }
+                                            }
                                             val bg = when {
                                                 bonus > 0 -> MaterialTheme.colorScheme.secondaryContainer
                                                 bonus < 0 -> MaterialTheme.colorScheme.errorContainer
@@ -834,7 +1361,7 @@ private fun SushiGoLiveView(
                                             }
                                             Surface(shape = CircleShape, color = bg) {
                                                 Text(
-                                                    text = "${p.name}: ×$count (${formatSignedPoints(bonus)})",
+                                                    text = "${p.name}: $countText (${formatSignedPoints(bonus)})",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = fg,
                                                     maxLines = 1,
@@ -969,25 +1496,34 @@ private fun SushiGoLiveView(
 @Composable
 private fun SushiGoStandingStrip(
     match: SushiGoMatch,
-    makiBonuses: Map<String, Int>,
-    puddingTotals: Map<String, Int>,
-    puddingBonuses: Map<String, Int>
+    rollBonuses: Map<String, Int>,
+    edamameBonuses: Map<String, Int>,
+    dessertBonuses: Map<String, Int>
 ) {
-    val makiWinners = match.players
+    val rollScorers = match.players
         .mapNotNull { p ->
-            val bonus = makiBonuses[p.id] ?: 0
-            if (bonus > 0) p to bonus else null
+            val bonus = rollBonuses[p.id] ?: 0
+            if (bonus != 0) p to bonus else null
         }
         .sortedByDescending { it.second }
 
-    val puddingPlayers = if (match.isFinalRound) {
+    val edamameScorers = if (match.activeMenu.hasAppetizer(SushiGoAppetizerType.EDAMAME)) {
+        match.players.mapNotNull { p ->
+            val bonus = edamameBonuses[p.id] ?: 0
+            if (bonus > 0) p to bonus else null
+        }.sortedByDescending { it.second }
+    } else {
+        emptyList()
+    }
+
+    val dessertPlayers = if (match.isFinalRound) {
         match.players
     } else {
-        match.players.filter { (puddingTotals[it.id] ?: 0) > 0 }
+        match.players.filter { match.dessertTiebreakValue(it.id) > 0 }
     }
-    val showPuddingRow = match.isFinalRound || puddingPlayers.isNotEmpty()
+    val showDessertRow = match.isFinalRound || dessertPlayers.isNotEmpty()
 
-    if (makiWinners.isEmpty() && !showPuddingRow) return
+    if (rollScorers.isEmpty() && edamameScorers.isEmpty() && !showDessertRow) return
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -998,26 +1534,38 @@ private fun SushiGoStandingStrip(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            if (makiWinners.isNotEmpty()) {
+            if (rollScorers.isNotEmpty()) {
+                val rollTitle = when (match.activeRoll) {
+                    SushiGoRollType.MAKI -> stringResource(R.string.sushigo_maki_strip_label)
+                    SushiGoRollType.TEMAKI -> stringResource(R.string.sushigo_card_temaki)
+                    SushiGoRollType.URAMAKI -> stringResource(R.string.sushigo_card_uramaki)
+                }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     itemVerticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${stringResource(R.string.sushigo_maki_strip_label)}:",
+                        text = "$rollTitle:",
                         style = MaterialTheme.typography.labelMediumEmphasized,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    makiWinners.forEach { (player, bonus) ->
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer
-                        ) {
+                    rollScorers.forEach { (player, bonus) ->
+                        val bg = if (bonus > 0) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.errorContainer
+                        }
+                        val fg = if (bonus > 0) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        }
+                        Surface(shape = CircleShape, color = bg) {
                             Text(
                                 text = "${player.name} ${formatSignedPoints(bonus)}",
                                 style = MaterialTheme.typography.labelSmallEmphasized,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                color = fg,
                                 maxLines = 1,
                                 softWrap = false,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -1027,20 +1575,53 @@ private fun SushiGoStandingStrip(
                 }
             }
 
-            if (showPuddingRow) {
+            if (edamameScorers.isNotEmpty()) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     itemVerticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${stringResource(R.string.sushigo_pudding_strip_label)}:",
+                        text = "${stringResource(R.string.sushigo_edamame_strip_label)}:",
                         style = MaterialTheme.typography.labelMediumEmphasized,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    puddingPlayers.forEach { p ->
-                        val count = puddingTotals[p.id] ?: 0
-                        val bonus = if (match.isFinalRound) (puddingBonuses[p.id] ?: 0) else 0
+                    edamameScorers.forEach { (player, bonus) ->
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Text(
+                                text = "${player.name} ${formatSignedPoints(bonus)}",
+                                style = MaterialTheme.typography.labelSmallEmphasized,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (showDessertRow) {
+                val dessertTitle = when (match.activeDessert) {
+                    SushiGoDessertType.PUDDING -> stringResource(R.string.sushigo_pudding_strip_label)
+                    SushiGoDessertType.GREEN_TEA_ICE_CREAM -> stringResource(R.string.sushigo_card_ice_cream_short)
+                    SushiGoDessertType.FRUIT -> stringResource(R.string.sushigo_card_fruit)
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "$dessertTitle:",
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    dessertPlayers.forEach { p ->
+                        val bonus = if (match.isFinalRound) (dessertBonuses[p.id] ?: 0) else 0
                         val chipBg = when {
                             bonus > 0 -> MaterialTheme.colorScheme.secondaryContainer
                             bonus < 0 -> MaterialTheme.colorScheme.errorContainer
@@ -1051,6 +1632,14 @@ private fun SushiGoStandingStrip(
                             bonus < 0 -> MaterialTheme.colorScheme.onErrorContainer
                             else -> MaterialTheme.colorScheme.onSurfaceVariant
                         }
+                        val countStr = when (match.activeDessert) {
+                            SushiGoDessertType.PUDDING -> "×${match.totalPuddings(p.id)}"
+                            SushiGoDessertType.GREEN_TEA_ICE_CREAM -> "×${match.totalGreenTeaIceCream(p.id)}"
+                            SushiGoDessertType.FRUIT -> {
+                                val (w, pi, o) = match.totalFruitCounts(p.id)
+                                "$w/$pi/$o"
+                            }
+                        }
                         val suffix = if (match.isFinalRound && bonus != 0) {
                             " (${formatSignedPoints(bonus)})"
                         } else {
@@ -1058,7 +1647,7 @@ private fun SushiGoStandingStrip(
                         }
                         Surface(shape = CircleShape, color = chipBg) {
                             Text(
-                                text = "${p.name} ×$count$suffix",
+                                text = "${p.name} $countStr$suffix",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = chipFg,
                                 maxLines = 1,
@@ -1070,7 +1659,11 @@ private fun SushiGoStandingStrip(
                 }
                 if (match.isFinalRound) {
                     Text(
-                        text = stringResource(R.string.sushigo_pudding_final_note),
+                        text = if (match.activeDessert == SushiGoDessertType.PUDDING) {
+                            stringResource(R.string.sushigo_pudding_final_note)
+                        } else {
+                            stringResource(R.string.sushigo_dessert_final_note)
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.tertiary
                     )
@@ -1083,23 +1676,32 @@ private fun SushiGoStandingStrip(
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SushiGoPlayerCard(
+    match: SushiGoMatch,
     rank: Int,
     player: SushiGoPlayer,
-    isFinished: Boolean,
-    isFinalRound: Boolean,
     totalScore: Int,
     roundScore: Int,
-    makiBonus: Int,
-    totalPuddings: Int,
-    appliedPuddingBonus: Int,
+    rollBonus: Int,
+    edamameBonus: Int,
+    appliedDessertBonus: Int,
     entry: SushiGoRoundEntry,
     isLeader: Boolean,
     isExpanded: Boolean,
     canEdit: Boolean,
     onToggleExpanded: () -> Unit,
     onAdjustCard: (SushiGoCardType, Int) -> Unit,
+    onSetCardCount: (SushiGoCardType, Int) -> Unit,
     onClearRound: () -> Unit
 ) {
+    val activeMenu = match.activeMenu
+    val isFinished = match.isFinished
+    val isFinalRound = match.isFinalRound
+    val totalPuddings = match.totalPuddings(player.id)
+    val totalIceCream = match.totalGreenTeaIceCream(player.id)
+    val totalFruitTriple = match.totalFruitCounts(player.id)
+    val totalFruitIcons = totalFruitTriple.first + totalFruitTriple.second + totalFruitTriple.third
+    val hasAnyDessert = match.dessertTiebreakValue(player.id) > 0
+
     val borderColor = when {
         isLeader -> MaterialTheme.colorScheme.tertiary
         isExpanded -> MaterialTheme.colorScheme.primary
@@ -1177,30 +1779,49 @@ private fun SushiGoPlayerCard(
 
                     val subtitle = when {
                         isFinished -> {
-                            val puddingStr = if (appliedPuddingBonus != 0) {
-                                "${stringResource(R.string.sushigo_pudding_chip, totalPuddings)} (${formatSignedPoints(appliedPuddingBonus)})"
-                            } else {
-                                stringResource(R.string.sushigo_pudding_chip, totalPuddings)
+                            val base = when (match.activeDessert) {
+                                SushiGoDessertType.PUDDING -> stringResource(R.string.sushigo_pudding_chip, totalPuddings)
+                                SushiGoDessertType.GREEN_TEA_ICE_CREAM -> stringResource(R.string.sushigo_ice_cream_chip, totalIceCream)
+                                SushiGoDessertType.FRUIT -> stringResource(R.string.sushigo_fruit_chip, totalFruitIcons)
                             }
-                            puddingStr
+                            if (appliedDessertBonus != 0) {
+                                "$base (${formatSignedPoints(appliedDessertBonus)})"
+                            } else {
+                                base
+                            }
                         }
 
-                        entry.isEmpty && makiBonus == 0 -> stringResource(R.string.sushigo_tap_to_score)
+                        entry.isEmpty && rollBonus == 0 && edamameBonus == 0 -> {
+                            stringResource(R.string.sushigo_tap_to_score)
+                        }
 
                         else -> buildList {
                             add(stringResource(R.string.sushigo_round_pts_label, formatSignedPoints(roundScore)))
-                            if (makiBonus > 0) {
-                                add(stringResource(R.string.sushigo_maki_bonus_chip, formatSignedPoints(makiBonus)))
+                            if (rollBonus != 0) {
+                                val rollRes = when (match.activeRoll) {
+                                    SushiGoRollType.MAKI -> R.string.sushigo_maki_bonus_chip
+                                    SushiGoRollType.TEMAKI -> R.string.sushigo_temaki_bonus_chip
+                                    SushiGoRollType.URAMAKI -> R.string.sushigo_uramaki_bonus_chip
+                                }
+                                add(stringResource(rollRes, formatSignedPoints(rollBonus)))
                             }
-                            if (isFinalRound && appliedPuddingBonus != 0) {
-                                add(
-                                    stringResource(
-                                        R.string.sushigo_pudding_bonus_chip,
-                                        formatSignedPoints(appliedPuddingBonus)
-                                    )
-                                )
-                            } else if (totalPuddings > 0) {
-                                add(stringResource(R.string.sushigo_pudding_chip, totalPuddings))
+                            if (edamameBonus > 0) {
+                                add(stringResource(R.string.sushigo_edamame_bonus_chip, formatSignedPoints(edamameBonus)))
+                            }
+                            if (isFinalRound && appliedDessertBonus != 0) {
+                                val bonusRes = when (match.activeDessert) {
+                                    SushiGoDessertType.PUDDING -> R.string.sushigo_pudding_bonus_chip
+                                    SushiGoDessertType.GREEN_TEA_ICE_CREAM -> R.string.sushigo_ice_cream_bonus_chip
+                                    SushiGoDessertType.FRUIT -> R.string.sushigo_fruit_bonus_chip
+                                }
+                                add(stringResource(bonusRes, formatSignedPoints(appliedDessertBonus)))
+                            } else if (hasAnyDessert) {
+                                val countChip = when (match.activeDessert) {
+                                    SushiGoDessertType.PUDDING -> stringResource(R.string.sushigo_pudding_chip, totalPuddings)
+                                    SushiGoDessertType.GREEN_TEA_ICE_CREAM -> stringResource(R.string.sushigo_ice_cream_chip, totalIceCream)
+                                    SushiGoDessertType.FRUIT -> stringResource(R.string.sushigo_fruit_chip, totalFruitIcons)
+                                }
+                                add(countChip)
                             }
                         }.joinToString(" • ")
                     }
@@ -1245,122 +1866,304 @@ private fun SushiGoPlayerCard(
             }
 
             // Compact summary pills when collapsed and has cards
-            if (!isFinished && !isExpanded && (!entry.isEmpty || totalPuddings > 0)) {
+            if (!isFinished && !isExpanded && (!entry.isEmpty || hasAnyDessert)) {
                 CollapsedEntryChips(
+                    match = match,
                     entry = entry,
-                    makiBonus = makiBonus,
-                    totalPuddings = totalPuddings
+                    rollBonus = rollBonus,
+                    edamameBonus = edamameBonus,
+                    totalPuddings = totalPuddings,
+                    totalIceCream = totalIceCream,
+                    totalFruitIcons = totalFruitIcons
                 )
             }
 
             // Expanded Card Counter Pad
             AnimatedVisibility(visible = isExpanded) {
-                var wasabiMode by remember(player.id) { mutableStateOf(false) }
+                var wasabiMode by remember(player.id, activeMenu.hasWasabi) { mutableStateOf(false) }
                 val plainNigiriCount = entry.eggNigiri + entry.salmonNigiri + entry.squidNigiri
                 val wasabiNigiriCount = entry.wasabiEgg + entry.wasabiSalmon + entry.wasabiSquid
                 val rowDividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                val nonOnigiriAppetizers = activeMenu.appetizers.filter { it != SushiGoAppetizerType.ONIGIRI }
 
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                    // Section 1: Rolls & Sets
+                    // Section 1: Rolls & Appetizers
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         SectionHeader(text = stringResource(R.string.sushigo_section_sets))
                         StepperGroupCard {
-                            CardStepperRow(
-                                label = stringResource(R.string.sushigo_card_maki),
-                                sublabel = if (makiBonus > 0) {
-                                    formatSignedPoints(makiBonus)
-                                } else {
-                                    stringResource(R.string.sushigo_hint_maki)
-                                },
-                                highlightSublabel = makiBonus > 0,
-                                count = entry.makiIcons,
-                                enabled = canEdit,
-                                onDecrement = { onAdjustCard(SushiGoCardType.MAKI, -1) },
-                                onIncrement = { onAdjustCard(SushiGoCardType.MAKI, 1) }
-                            )
-                            HorizontalDivider(color = rowDividerColor)
-                            CardStepperRow(
-                                label = stringResource(R.string.sushigo_card_tempura),
-                                sublabel = if (entry.tempuraPoints > 0) {
-                                    formatSignedPoints(entry.tempuraPoints)
-                                } else {
-                                    stringResource(R.string.sushigo_hint_tempura)
-                                },
-                                highlightSublabel = entry.tempuraPoints > 0,
-                                count = entry.tempura,
-                                enabled = canEdit,
-                                onDecrement = { onAdjustCard(SushiGoCardType.TEMPURA, -1) },
-                                onIncrement = { onAdjustCard(SushiGoCardType.TEMPURA, 1) }
-                            )
-                            HorizontalDivider(color = rowDividerColor)
-                            CardStepperRow(
-                                label = stringResource(R.string.sushigo_card_sashimi),
-                                sublabel = if (entry.sashimiPoints > 0) {
-                                    formatSignedPoints(entry.sashimiPoints)
-                                } else {
-                                    stringResource(R.string.sushigo_hint_sashimi)
-                                },
-                                highlightSublabel = entry.sashimiPoints > 0,
-                                count = entry.sashimi,
-                                enabled = canEdit,
-                                onDecrement = { onAdjustCard(SushiGoCardType.SASHIMI, -1) },
-                                onIncrement = { onAdjustCard(SushiGoCardType.SASHIMI, 1) }
-                            )
-                            HorizontalDivider(color = rowDividerColor)
-                            CardStepperRow(
-                                label = stringResource(R.string.sushigo_card_dumplings),
-                                sublabel = if (entry.dumplingPoints > 0) {
-                                    formatSignedPoints(entry.dumplingPoints)
-                                } else {
-                                    stringResource(R.string.sushigo_hint_dumplings)
-                                },
-                                highlightSublabel = entry.dumplingPoints > 0,
-                                count = entry.dumplings,
-                                enabled = canEdit,
-                                onDecrement = { onAdjustCard(SushiGoCardType.DUMPLING, -1) },
-                                onIncrement = { onAdjustCard(SushiGoCardType.DUMPLING, 1) }
-                            )
+                            // Active Roll
+                            when (match.activeRoll) {
+                                SushiGoRollType.MAKI -> {
+                                    val makiHint = if (match.usesSixToEightMakiRules) {
+                                        stringResource(R.string.sushigo_hint_maki_large)
+                                    } else {
+                                        stringResource(R.string.sushigo_hint_maki)
+                                    }
+                                    CardStepperRow(
+                                        label = stringResource(R.string.sushigo_card_maki),
+                                        sublabel = if (rollBonus > 0) {
+                                            formatSignedPoints(rollBonus)
+                                        } else {
+                                            makiHint
+                                        },
+                                        highlightSublabel = rollBonus > 0,
+                                        count = entry.makiIcons,
+                                        enabled = canEdit,
+                                        onDecrement = { onAdjustCard(SushiGoCardType.MAKI, -1) },
+                                        onIncrement = { onAdjustCard(SushiGoCardType.MAKI, 1) }
+                                    )
+                                }
+
+                                SushiGoRollType.TEMAKI -> {
+                                    val temakiHint = if (match.players.size <= 2) {
+                                        stringResource(R.string.sushigo_hint_temaki_2p)
+                                    } else {
+                                        stringResource(R.string.sushigo_hint_temaki)
+                                    }
+                                    CardStepperRow(
+                                        label = stringResource(R.string.sushigo_card_temaki),
+                                        sublabel = if (rollBonus != 0) {
+                                            formatSignedPoints(rollBonus)
+                                        } else {
+                                            temakiHint
+                                        },
+                                        highlightSublabel = rollBonus > 0,
+                                        errorSublabel = rollBonus < 0,
+                                        count = entry.temaki,
+                                        enabled = canEdit,
+                                        onDecrement = { onAdjustCard(SushiGoCardType.TEMAKI, -1) },
+                                        onIncrement = { onAdjustCard(SushiGoCardType.TEMAKI, 1) }
+                                    )
+                                }
+
+                                SushiGoRollType.URAMAKI -> {
+                                    UramakiRaceRow(
+                                        entry = entry,
+                                        enabled = canEdit,
+                                        onTogglePlace = { cardType, currentlySet ->
+                                            onSetCardCount(cardType, if (currentlySet) 0 else 1)
+                                        }
+                                    )
+                                }
+                            }
+
+                            // Active non-Onigiri Appetizers
+                            nonOnigiriAppetizers.forEach { appetizer ->
+                                HorizontalDivider(color = rowDividerColor)
+                                when (appetizer) {
+                                    SushiGoAppetizerType.TEMPURA -> {
+                                        CardStepperRow(
+                                            label = stringResource(R.string.sushigo_card_tempura),
+                                            sublabel = if (entry.tempuraPoints > 0) {
+                                                formatSignedPoints(entry.tempuraPoints)
+                                            } else {
+                                                stringResource(R.string.sushigo_hint_tempura)
+                                            },
+                                            highlightSublabel = entry.tempuraPoints > 0,
+                                            count = entry.tempura,
+                                            enabled = canEdit,
+                                            onDecrement = { onAdjustCard(SushiGoCardType.TEMPURA, -1) },
+                                            onIncrement = { onAdjustCard(SushiGoCardType.TEMPURA, 1) }
+                                        )
+                                    }
+
+                                    SushiGoAppetizerType.SASHIMI -> {
+                                        CardStepperRow(
+                                            label = stringResource(R.string.sushigo_card_sashimi),
+                                            sublabel = if (entry.sashimiPoints > 0) {
+                                                formatSignedPoints(entry.sashimiPoints)
+                                            } else {
+                                                stringResource(R.string.sushigo_hint_sashimi)
+                                            },
+                                            highlightSublabel = entry.sashimiPoints > 0,
+                                            count = entry.sashimi,
+                                            enabled = canEdit,
+                                            onDecrement = { onAdjustCard(SushiGoCardType.SASHIMI, -1) },
+                                            onIncrement = { onAdjustCard(SushiGoCardType.SASHIMI, 1) }
+                                        )
+                                    }
+
+                                    SushiGoAppetizerType.DUMPLING -> {
+                                        CardStepperRow(
+                                            label = stringResource(R.string.sushigo_card_dumplings),
+                                            sublabel = if (entry.dumplingPoints > 0) {
+                                                formatSignedPoints(entry.dumplingPoints)
+                                            } else {
+                                                stringResource(R.string.sushigo_hint_dumplings)
+                                            },
+                                            highlightSublabel = entry.dumplingPoints > 0,
+                                            count = entry.dumplings,
+                                            enabled = canEdit,
+                                            onDecrement = { onAdjustCard(SushiGoCardType.DUMPLING, -1) },
+                                            onIncrement = { onAdjustCard(SushiGoCardType.DUMPLING, 1) }
+                                        )
+                                    }
+
+                                    SushiGoAppetizerType.EEL -> {
+                                        CardStepperRow(
+                                            label = stringResource(R.string.sushigo_card_eel),
+                                            sublabel = if (entry.eel > 0) {
+                                                formatSignedPoints(entry.eelPoints)
+                                            } else {
+                                                stringResource(R.string.sushigo_hint_eel)
+                                            },
+                                            highlightSublabel = entry.eelPoints > 0,
+                                            errorSublabel = entry.eelPoints < 0,
+                                            count = entry.eel,
+                                            enabled = canEdit,
+                                            onDecrement = { onAdjustCard(SushiGoCardType.EEL, -1) },
+                                            onIncrement = { onAdjustCard(SushiGoCardType.EEL, 1) }
+                                        )
+                                    }
+
+                                    SushiGoAppetizerType.TOFU -> {
+                                        CardStepperRow(
+                                            label = stringResource(R.string.sushigo_card_tofu),
+                                            sublabel = when {
+                                                entry.tofu >= 3 -> stringResource(R.string.sushigo_hint_tofu_spoiled)
+                                                entry.tofuPoints > 0 -> formatSignedPoints(entry.tofuPoints)
+                                                else -> stringResource(R.string.sushigo_hint_tofu)
+                                            },
+                                            highlightSublabel = entry.tofuPoints > 0,
+                                            errorSublabel = entry.tofu >= 3,
+                                            count = entry.tofu,
+                                            enabled = canEdit,
+                                            onDecrement = { onAdjustCard(SushiGoCardType.TOFU, -1) },
+                                            onIncrement = { onAdjustCard(SushiGoCardType.TOFU, 1) }
+                                        )
+                                    }
+
+                                    SushiGoAppetizerType.MISO_SOUP -> {
+                                        CardStepperRow(
+                                            label = stringResource(R.string.sushigo_card_miso_soup),
+                                            sublabel = if (entry.misoSoupPoints > 0) {
+                                                formatSignedPoints(entry.misoSoupPoints)
+                                            } else {
+                                                stringResource(R.string.sushigo_hint_miso_soup)
+                                            },
+                                            highlightSublabel = entry.misoSoupPoints > 0,
+                                            count = entry.misoSoup,
+                                            enabled = canEdit,
+                                            onDecrement = { onAdjustCard(SushiGoCardType.MISO_SOUP, -1) },
+                                            onIncrement = { onAdjustCard(SushiGoCardType.MISO_SOUP, 1) }
+                                        )
+                                    }
+
+                                    SushiGoAppetizerType.EDAMAME -> {
+                                        CardStepperRow(
+                                            label = stringResource(R.string.sushigo_card_edamame),
+                                            sublabel = if (edamameBonus > 0) {
+                                                formatSignedPoints(edamameBonus)
+                                            } else {
+                                                stringResource(R.string.sushigo_hint_edamame)
+                                            },
+                                            highlightSublabel = edamameBonus > 0,
+                                            count = entry.edamame,
+                                            enabled = canEdit,
+                                            onDecrement = { onAdjustCard(SushiGoCardType.EDAMAME, -1) },
+                                            onIncrement = { onAdjustCard(SushiGoCardType.EDAMAME, 1) }
+                                        )
+                                    }
+
+                                    SushiGoAppetizerType.ONIGIRI -> Unit
+                                }
+                            }
+                        }
+
+                        // Dedicated Onigiri Shape Card (when Onigiri is on the menu)
+                        if (activeMenu.hasAppetizer(SushiGoAppetizerType.ONIGIRI)) {
+                            val onigiriHeader = if (entry.onigiriPoints > 0) {
+                                "${stringResource(R.string.sushigo_card_onigiri)} • ${formatSignedPoints(entry.onigiriPoints)}"
+                            } else {
+                                "${stringResource(R.string.sushigo_card_onigiri)} • ${stringResource(R.string.sushigo_hint_onigiri)}"
+                            }
+                            Column(
+                                modifier = Modifier.padding(top = 6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                SectionHeader(text = onigiriHeader)
+                                StepperGroupCard {
+                                    CardStepperRow(
+                                        label = "○  ${stringResource(R.string.sushigo_onigiri_circle)}",
+                                        sublabel = stringResource(R.string.sushigo_hint_onigiri),
+                                        count = entry.onigiriCircle,
+                                        enabled = canEdit,
+                                        onDecrement = { onAdjustCard(SushiGoCardType.ONIGIRI_CIRCLE, -1) },
+                                        onIncrement = { onAdjustCard(SushiGoCardType.ONIGIRI_CIRCLE, 1) }
+                                    )
+                                    HorizontalDivider(color = rowDividerColor)
+                                    CardStepperRow(
+                                        label = "△  ${stringResource(R.string.sushigo_onigiri_triangle)}",
+                                        sublabel = stringResource(R.string.sushigo_hint_onigiri),
+                                        count = entry.onigiriTriangle,
+                                        enabled = canEdit,
+                                        onDecrement = { onAdjustCard(SushiGoCardType.ONIGIRI_TRIANGLE, -1) },
+                                        onIncrement = { onAdjustCard(SushiGoCardType.ONIGIRI_TRIANGLE, 1) }
+                                    )
+                                    HorizontalDivider(color = rowDividerColor)
+                                    CardStepperRow(
+                                        label = "□  ${stringResource(R.string.sushigo_onigiri_square)}",
+                                        sublabel = stringResource(R.string.sushigo_hint_onigiri),
+                                        count = entry.onigiriSquare,
+                                        enabled = canEdit,
+                                        onDecrement = { onAdjustCard(SushiGoCardType.ONIGIRI_SQUARE, -1) },
+                                        onIncrement = { onAdjustCard(SushiGoCardType.ONIGIRI_SQUARE, 1) }
+                                    )
+                                    HorizontalDivider(color = rowDividerColor)
+                                    CardStepperRow(
+                                        label = "▭  ${stringResource(R.string.sushigo_onigiri_rectangle)}",
+                                        sublabel = stringResource(R.string.sushigo_hint_onigiri),
+                                        count = entry.onigiriRectangle,
+                                        enabled = canEdit,
+                                        onDecrement = { onAdjustCard(SushiGoCardType.ONIGIRI_RECTANGLE, -1) },
+                                        onIncrement = { onAdjustCard(SushiGoCardType.ONIGIRI_RECTANGLE, 1) }
+                                    )
+                                }
+                            }
                         }
                     }
 
-                    // Section 2: Nigiri (Plain / Wasabi ×3 switch)
+                    // Section 2: Nigiri (Plain / Wasabi ×3 switch only when Wasabi is on the menu)
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         SectionHeader(text = stringResource(R.string.sushigo_section_nigiri))
-                        val plainLabel = stringResource(R.string.sushigo_nigiri_plain).let { base ->
-                            if (plainNigiriCount > 0) "$base ($plainNigiriCount)" else base
+                        val effectiveWasabiMode = activeMenu.hasWasabi && wasabiMode
+                        if (activeMenu.hasWasabi) {
+                            val plainLabel = stringResource(R.string.sushigo_nigiri_plain).let { base ->
+                                if (plainNigiriCount > 0) "$base ($plainNigiriCount)" else base
+                            }
+                            val wasabiLabel = stringResource(R.string.sushigo_nigiri_wasabi).let { base ->
+                                if (wasabiNigiriCount > 0) "$base ($wasabiNigiriCount)" else base
+                            }
+                            PillSegmentedControl(
+                                options = listOf(
+                                    false to plainLabel,
+                                    true to wasabiLabel
+                                ),
+                                selected = effectiveWasabiMode,
+                                onSelect = { wasabiMode = it }
+                            )
                         }
-                        val wasabiLabel = stringResource(R.string.sushigo_nigiri_wasabi).let { base ->
-                            if (wasabiNigiriCount > 0) "$base ($wasabiNigiriCount)" else base
-                        }
-                        PillSegmentedControl(
-                            options = listOf(
-                                false to plainLabel,
-                                true to wasabiLabel
-                            ),
-                            selected = wasabiMode,
-                            onSelect = { wasabiMode = it }
-                        )
 
-                        val eggType = if (wasabiMode) SushiGoCardType.WASABI_EGG else SushiGoCardType.EGG_NIGIRI
-                        val salmonType = if (wasabiMode) SushiGoCardType.WASABI_SALMON else SushiGoCardType.SALMON_NIGIRI
-                        val squidType = if (wasabiMode) SushiGoCardType.WASABI_SQUID else SushiGoCardType.SQUID_NIGIRI
+                        val eggType = if (effectiveWasabiMode) SushiGoCardType.WASABI_EGG else SushiGoCardType.EGG_NIGIRI
+                        val salmonType = if (effectiveWasabiMode) SushiGoCardType.WASABI_SALMON else SushiGoCardType.SALMON_NIGIRI
+                        val squidType = if (effectiveWasabiMode) SushiGoCardType.WASABI_SQUID else SushiGoCardType.SQUID_NIGIRI
                         val eggCount = entry.countOf(eggType)
                         val salmonCount = entry.countOf(salmonType)
                         val squidCount = entry.countOf(squidType)
-                        val eggPts = if (wasabiMode) 3 else 1
-                        val salmonPts = if (wasabiMode) 6 else 2
-                        val squidPts = if (wasabiMode) 9 else 3
+                        val eggPts = if (effectiveWasabiMode) 3 else 1
+                        val salmonPts = if (effectiveWasabiMode) 6 else 2
+                        val squidPts = if (effectiveWasabiMode) 9 else 3
 
-                        StepperGroupCard(accentSecondary = wasabiMode) {
+                        StepperGroupCard(accentSecondary = effectiveWasabiMode) {
                             CardStepperRow(
                                 label = stringResource(R.string.sushigo_card_egg),
                                 sublabel = nigiriSublabel(eggCount, eggPts),
                                 highlightSublabel = eggCount > 0,
                                 count = eggCount,
                                 enabled = canEdit,
-                                useSecondaryAccent = wasabiMode,
+                                useSecondaryAccent = effectiveWasabiMode,
                                 onDecrement = { onAdjustCard(eggType, -1) },
                                 onIncrement = { onAdjustCard(eggType, 1) }
                             )
@@ -1371,7 +2174,7 @@ private fun SushiGoPlayerCard(
                                 highlightSublabel = salmonCount > 0,
                                 count = salmonCount,
                                 enabled = canEdit,
-                                useSecondaryAccent = wasabiMode,
+                                useSecondaryAccent = effectiveWasabiMode,
                                 onDecrement = { onAdjustCard(salmonType, -1) },
                                 onIncrement = { onAdjustCard(salmonType, 1) }
                             )
@@ -1382,34 +2185,185 @@ private fun SushiGoPlayerCard(
                                 highlightSublabel = squidCount > 0,
                                 count = squidCount,
                                 enabled = canEdit,
-                                useSecondaryAccent = wasabiMode,
+                                useSecondaryAccent = effectiveWasabiMode,
                                 onDecrement = { onAdjustCard(squidType, -1) },
                                 onIncrement = { onAdjustCard(squidType, 1) }
                             )
                         }
                     }
 
-                    // Section 3: Dessert (Pudding) — stable full-width row; Clear Round lives in footer below
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        SectionHeader(text = stringResource(R.string.sushigo_section_dessert))
-                        val puddingSublabel = buildString {
-                            append(stringResource(R.string.sushigo_pudding_total_hint, totalPuddings))
-                            if (isFinalRound && appliedPuddingBonus != 0) {
-                                append(" • ")
-                                append(formatSignedPoints(appliedPuddingBonus))
+                    // Section 3: Party Scoring Specials (only shown when Soy Sauce / Tea / Takeout Box active)
+                    if (activeMenu.hasScoringSpecials || activeMenu.hasSpecialOrder) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            SectionHeader(text = stringResource(R.string.sushigo_section_specials))
+                            if (activeMenu.hasScoringSpecials) {
+                                StepperGroupCard {
+                                    var needDivider = false
+                                    if (activeMenu.hasSoySauce) {
+                                        CardStepperRow(
+                                            label = stringResource(R.string.sushigo_soy_sauce_row),
+                                            sublabel = if (entry.soySaucePoints > 0) {
+                                                formatSignedPoints(entry.soySaucePoints)
+                                            } else {
+                                                stringResource(R.string.sushigo_hint_soy_sauce)
+                                            },
+                                            highlightSublabel = entry.soySaucePoints > 0,
+                                            count = entry.soySauce,
+                                            enabled = canEdit,
+                                            onDecrement = { onAdjustCard(SushiGoCardType.SOY_SAUCE, -1) },
+                                            onIncrement = { onAdjustCard(SushiGoCardType.SOY_SAUCE, 1) }
+                                        )
+                                        needDivider = true
+                                    }
+                                    if (activeMenu.hasTea) {
+                                        if (needDivider) HorizontalDivider(color = rowDividerColor)
+                                        CardStepperRow(
+                                            label = stringResource(R.string.sushigo_card_tea),
+                                            sublabel = if (entry.teaPoints > 0) {
+                                                formatSignedPoints(entry.teaPoints)
+                                            } else {
+                                                stringResource(R.string.sushigo_hint_tea)
+                                            },
+                                            highlightSublabel = entry.teaPoints > 0,
+                                            count = entry.tea,
+                                            enabled = canEdit,
+                                            onDecrement = { onAdjustCard(SushiGoCardType.TEA, -1) },
+                                            onIncrement = { onAdjustCard(SushiGoCardType.TEA, 1) }
+                                        )
+                                        HorizontalDivider(color = rowDividerColor)
+                                        CardStepperRow(
+                                            label = stringResource(R.string.sushigo_tea_color_set),
+                                            sublabel = if (entry.tea > 0 && entry.teaColorSet > 0) {
+                                                "${entry.tea} × ${entry.teaColorSet} = ${formatSignedPoints(entry.teaPoints)}"
+                                            } else {
+                                                stringResource(R.string.sushigo_hint_tea_set)
+                                            },
+                                            highlightSublabel = entry.teaPoints > 0,
+                                            errorSublabel = entry.tea > 0 && entry.teaColorSet == 0,
+                                            count = entry.teaColorSet,
+                                            enabled = canEdit && entry.tea > 0,
+                                            onDecrement = { onAdjustCard(SushiGoCardType.TEA_COLOR_SET, -1) },
+                                            onIncrement = { onAdjustCard(SushiGoCardType.TEA_COLOR_SET, 1) }
+                                        )
+                                        needDivider = true
+                                    }
+                                    if (activeMenu.hasTakeoutBox) {
+                                        if (needDivider) HorizontalDivider(color = rowDividerColor)
+                                        CardStepperRow(
+                                            label = stringResource(R.string.sushigo_takeout_box_row),
+                                            sublabel = if (entry.takeoutBoxPoints > 0) {
+                                                formatSignedPoints(entry.takeoutBoxPoints)
+                                            } else {
+                                                stringResource(R.string.sushigo_hint_takeout_box)
+                                            },
+                                            highlightSublabel = entry.takeoutBoxPoints > 0,
+                                            count = entry.takeoutBoxCards,
+                                            enabled = canEdit,
+                                            onDecrement = { onAdjustCard(SushiGoCardType.TAKEOUT_BOX_CARDS, -1) },
+                                            onIncrement = { onAdjustCard(SushiGoCardType.TAKEOUT_BOX_CARDS, 1) }
+                                        )
+                                    }
+                                }
+                            }
+                            if (activeMenu.hasSpecialOrder) {
+                                Text(
+                                    text = stringResource(R.string.sushigo_special_order_tip),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
-                        StepperGroupCard {
-                            CardStepperRow(
-                                label = stringResource(R.string.sushigo_card_pudding),
-                                sublabel = puddingSublabel,
-                                highlightSublabel = isFinalRound && appliedPuddingBonus > 0,
-                                errorSublabel = isFinalRound && appliedPuddingBonus < 0,
-                                count = entry.puddings,
-                                enabled = canEdit,
-                                onDecrement = { onAdjustCard(SushiGoCardType.PUDDING, -1) },
-                                onIncrement = { onAdjustCard(SushiGoCardType.PUDDING, 1) }
-                            )
+                    }
+
+                    // Section 4: Dessert (Kept All Game)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SectionHeader(text = stringResource(R.string.sushigo_section_dessert))
+                        when (match.activeDessert) {
+                            SushiGoDessertType.PUDDING -> {
+                                val puddingSublabel = buildString {
+                                    append(stringResource(R.string.sushigo_pudding_total_hint, totalPuddings))
+                                    if (isFinalRound && appliedDessertBonus != 0) {
+                                        append(" • ")
+                                        append(formatSignedPoints(appliedDessertBonus))
+                                    }
+                                }
+                                StepperGroupCard {
+                                    CardStepperRow(
+                                        label = stringResource(R.string.sushigo_card_pudding),
+                                        sublabel = puddingSublabel,
+                                        highlightSublabel = isFinalRound && appliedDessertBonus > 0,
+                                        errorSublabel = isFinalRound && appliedDessertBonus < 0,
+                                        count = entry.puddings,
+                                        enabled = canEdit,
+                                        onDecrement = { onAdjustCard(SushiGoCardType.PUDDING, -1) },
+                                        onIncrement = { onAdjustCard(SushiGoCardType.PUDDING, 1) }
+                                    )
+                                }
+                            }
+
+                            SushiGoDessertType.GREEN_TEA_ICE_CREAM -> {
+                                val iceCreamSublabel = buildString {
+                                    append(stringResource(R.string.sushigo_pudding_total_hint, totalIceCream))
+                                    append(" • ")
+                                    if (isFinalRound && appliedDessertBonus > 0) {
+                                        append(formatSignedPoints(appliedDessertBonus))
+                                    } else {
+                                        append(stringResource(R.string.sushigo_hint_ice_cream))
+                                    }
+                                }
+                                StepperGroupCard {
+                                    CardStepperRow(
+                                        label = stringResource(R.string.sushigo_card_ice_cream),
+                                        sublabel = iceCreamSublabel,
+                                        highlightSublabel = isFinalRound && appliedDessertBonus > 0,
+                                        count = entry.greenTeaIceCream,
+                                        enabled = canEdit,
+                                        onDecrement = { onAdjustCard(SushiGoCardType.GREEN_TEA_ICE_CREAM, -1) },
+                                        onIncrement = { onAdjustCard(SushiGoCardType.GREEN_TEA_ICE_CREAM, 1) }
+                                    )
+                                }
+                            }
+
+                            SushiGoDessertType.FRUIT -> {
+                                val (totalW, totalP, totalO) = totalFruitTriple
+                                val wPts = SushiGoScoring.fruitTypePoints(totalW)
+                                val pPts = SushiGoScoring.fruitTypePoints(totalP)
+                                val oPts = SushiGoScoring.fruitTypePoints(totalO)
+                                StepperGroupCard {
+                                    CardStepperRow(
+                                        label = stringResource(R.string.sushigo_fruit_watermelon),
+                                        sublabel = fruitSublabel(totalW, wPts, isFinalRound),
+                                        highlightSublabel = isFinalRound && wPts > 0,
+                                        errorSublabel = isFinalRound && wPts < 0,
+                                        count = entry.fruitWatermelon,
+                                        enabled = canEdit,
+                                        onDecrement = { onAdjustCard(SushiGoCardType.FRUIT_WATERMELON, -1) },
+                                        onIncrement = { onAdjustCard(SushiGoCardType.FRUIT_WATERMELON, 1) }
+                                    )
+                                    HorizontalDivider(color = rowDividerColor)
+                                    CardStepperRow(
+                                        label = stringResource(R.string.sushigo_fruit_pineapple),
+                                        sublabel = fruitSublabel(totalP, pPts, isFinalRound),
+                                        highlightSublabel = isFinalRound && pPts > 0,
+                                        errorSublabel = isFinalRound && pPts < 0,
+                                        count = entry.fruitPineapple,
+                                        enabled = canEdit,
+                                        onDecrement = { onAdjustCard(SushiGoCardType.FRUIT_PINEAPPLE, -1) },
+                                        onIncrement = { onAdjustCard(SushiGoCardType.FRUIT_PINEAPPLE, 1) }
+                                    )
+                                    HorizontalDivider(color = rowDividerColor)
+                                    CardStepperRow(
+                                        label = stringResource(R.string.sushigo_fruit_orange),
+                                        sublabel = fruitSublabel(totalO, oPts, isFinalRound),
+                                        highlightSublabel = isFinalRound && oPts > 0,
+                                        errorSublabel = isFinalRound && oPts < 0,
+                                        count = entry.fruitOrange,
+                                        enabled = canEdit,
+                                        onDecrement = { onAdjustCard(SushiGoCardType.FRUIT_ORANGE, -1) },
+                                        onIncrement = { onAdjustCard(SushiGoCardType.FRUIT_ORANGE, 1) }
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -1461,17 +2415,116 @@ private fun SushiGoPlayerCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun UramakiRaceRow(
+    entry: SushiGoRoundEntry,
+    enabled: Boolean,
+    onTogglePlace: (SushiGoCardType, Boolean) -> Unit
+) {
+    val active = entry.uramakiPoints > 0
+    val rowTint = if (active) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+    } else {
+        Color.Transparent
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(rowTint)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.sushigo_card_uramaki),
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = if (active) {
+                    formatSignedPoints(entry.uramakiPoints)
+                } else {
+                    stringResource(R.string.sushigo_hint_uramaki)
+                },
+                style = MaterialTheme.typography.labelSmallEmphasized,
+                color = if (active) {
+                    MaterialTheme.colorScheme.secondary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            SelectablePillChip(
+                label = stringResource(R.string.sushigo_uramaki_1st),
+                selected = entry.uramaki1st > 0,
+                onClick = {
+                    if (enabled) onTogglePlace(SushiGoCardType.URAMAKI_1ST, entry.uramaki1st > 0)
+                }
+            )
+            SelectablePillChip(
+                label = stringResource(R.string.sushigo_uramaki_2nd),
+                selected = entry.uramaki2nd > 0,
+                onClick = {
+                    if (enabled) onTogglePlace(SushiGoCardType.URAMAKI_2ND, entry.uramaki2nd > 0)
+                }
+            )
+            SelectablePillChip(
+                label = stringResource(R.string.sushigo_uramaki_3rd),
+                selected = entry.uramaki3rd > 0,
+                onClick = {
+                    if (enabled) onTogglePlace(SushiGoCardType.URAMAKI_3RD, entry.uramaki3rd > 0)
+                }
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CollapsedEntryChips(
+    match: SushiGoMatch,
     entry: SushiGoRoundEntry,
-    makiBonus: Int,
-    totalPuddings: Int
+    rollBonus: Int,
+    edamameBonus: Int,
+    totalPuddings: Int,
+    totalIceCream: Int,
+    totalFruitIcons: Int
 ) {
     val chips = buildList {
-        if (entry.makiIcons > 0) {
-            val bonusSuffix = if (makiBonus > 0) " (${formatSignedPoints(makiBonus)})" else ""
-            add("${stringResource(R.string.sushigo_maki_strip_label)} ${entry.makiIcons}$bonusSuffix")
+        when (match.activeRoll) {
+            SushiGoRollType.MAKI -> {
+                if (entry.makiIcons > 0) {
+                    val bonusSuffix = if (rollBonus > 0) " (${formatSignedPoints(rollBonus)})" else ""
+                    add("${stringResource(R.string.sushigo_maki_strip_label)} ${entry.makiIcons}$bonusSuffix")
+                }
+            }
+
+            SushiGoRollType.TEMAKI -> {
+                if (entry.temaki > 0 || rollBonus != 0) {
+                    val bonusSuffix = if (rollBonus != 0) " (${formatSignedPoints(rollBonus)})" else ""
+                    add("${stringResource(R.string.sushigo_card_temaki)} ×${entry.temaki}$bonusSuffix")
+                }
+            }
+
+            SushiGoRollType.URAMAKI -> {
+                if (entry.uramakiPoints > 0) {
+                    add("${stringResource(R.string.sushigo_card_uramaki)} ${formatSignedPoints(entry.uramakiPoints)}")
+                }
+            }
         }
         if (entry.tempura > 0) {
             add("${stringResource(R.string.sushigo_card_tempura)} ×${entry.tempura} (${formatSignedPoints(entry.tempuraPoints)})")
@@ -1482,11 +2535,45 @@ private fun CollapsedEntryChips(
         if (entry.dumplings > 0) {
             add("${stringResource(R.string.sushigo_card_dumplings)} ×${entry.dumplings} (${formatSignedPoints(entry.dumplingPoints)})")
         }
+        if (entry.eel > 0) {
+            add("${stringResource(R.string.sushigo_card_eel)} ×${entry.eel} (${formatSignedPoints(entry.eelPoints)})")
+        }
+        if (entry.tofu > 0) {
+            add("${stringResource(R.string.sushigo_card_tofu)} ×${entry.tofu} (${formatSignedPoints(entry.tofuPoints)})")
+        }
+        if (entry.misoSoup > 0) {
+            add("${stringResource(R.string.sushigo_card_miso_soup)} ×${entry.misoSoup} (${formatSignedPoints(entry.misoSoupPoints)})")
+        }
+        if (entry.onigiriCount > 0) {
+            add("${stringResource(R.string.sushigo_card_onigiri)} ×${entry.onigiriCount} (${formatSignedPoints(entry.onigiriPoints)})")
+        }
+        if (entry.edamame > 0) {
+            add("${stringResource(R.string.sushigo_card_edamame)} ×${entry.edamame} (${formatSignedPoints(edamameBonus)})")
+        }
         if (entry.nigiriPoints > 0) {
             add("${stringResource(R.string.sushigo_section_nigiri)} ${formatSignedPoints(entry.nigiriPoints)}")
         }
-        if (totalPuddings > 0) {
-            add(stringResource(R.string.sushigo_pudding_chip, totalPuddings))
+        if (entry.soySauce > 0) {
+            add("${stringResource(R.string.sushigo_card_soy_sauce)} ×${entry.soySauce} (${formatSignedPoints(entry.soySaucePoints)})")
+        }
+        if (entry.tea > 0) {
+            add("${stringResource(R.string.sushigo_card_tea)} ×${entry.tea} (${formatSignedPoints(entry.teaPoints)})")
+        }
+        if (entry.takeoutBoxCards > 0) {
+            add("${stringResource(R.string.sushigo_card_takeout_box)} ×${entry.takeoutBoxCards} (${formatSignedPoints(entry.takeoutBoxPoints)})")
+        }
+        when (match.activeDessert) {
+            SushiGoDessertType.PUDDING -> {
+                if (totalPuddings > 0) add(stringResource(R.string.sushigo_pudding_chip, totalPuddings))
+            }
+
+            SushiGoDessertType.GREEN_TEA_ICE_CREAM -> {
+                if (totalIceCream > 0) add(stringResource(R.string.sushigo_ice_cream_chip, totalIceCream))
+            }
+
+            SushiGoDessertType.FRUIT -> {
+                if (totalFruitIcons > 0) add(stringResource(R.string.sushigo_fruit_chip, totalFruitIcons))
+            }
         }
     }
     if (chips.isEmpty()) return
@@ -1510,6 +2597,65 @@ private fun CollapsedEntryChips(
             }
         }
     }
+}
+
+@Composable
+private fun fruitSublabel(totalIcons: Int, points: Int, isFinalRound: Boolean): String = buildString {
+    append(stringResource(R.string.sushigo_pudding_total_hint, totalIcons))
+    if (isFinalRound) {
+        append(" • ")
+        append(formatSignedPoints(points))
+    }
+}
+
+@Composable
+private fun presetLabel(preset: SushiGoPartyPreset): String = when (preset) {
+    SushiGoPartyPreset.MY_FIRST_MEAL -> stringResource(R.string.sushigo_preset_my_first_meal)
+    SushiGoPartyPreset.CLASSIC_SUSHI_GO -> stringResource(R.string.sushigo_preset_classic)
+    SushiGoPartyPreset.PARTY_SAMPLER -> stringResource(R.string.sushigo_preset_party_sampler)
+    SushiGoPartyPreset.MASTER_MENU -> stringResource(R.string.sushigo_preset_master_menu)
+    SushiGoPartyPreset.POINTS_PLATTER -> stringResource(R.string.sushigo_preset_points_platter)
+    SushiGoPartyPreset.CUTTHROAT_COMBO -> stringResource(R.string.sushigo_preset_cutthroat_combo)
+    SushiGoPartyPreset.BIG_BANQUET -> stringResource(R.string.sushigo_preset_big_banquet)
+    SushiGoPartyPreset.DINNER_FOR_TWO -> stringResource(R.string.sushigo_preset_dinner_for_two)
+}
+
+@Composable
+private fun rollLabel(roll: SushiGoRollType): String = when (roll) {
+    SushiGoRollType.MAKI -> stringResource(R.string.sushigo_card_maki_name)
+    SushiGoRollType.TEMAKI -> stringResource(R.string.sushigo_card_temaki)
+    SushiGoRollType.URAMAKI -> stringResource(R.string.sushigo_card_uramaki)
+}
+
+@Composable
+private fun appetizerLabel(app: SushiGoAppetizerType): String = when (app) {
+    SushiGoAppetizerType.TEMPURA -> stringResource(R.string.sushigo_card_tempura)
+    SushiGoAppetizerType.SASHIMI -> stringResource(R.string.sushigo_card_sashimi)
+    SushiGoAppetizerType.DUMPLING -> stringResource(R.string.sushigo_card_dumplings)
+    SushiGoAppetizerType.EEL -> stringResource(R.string.sushigo_card_eel)
+    SushiGoAppetizerType.TOFU -> stringResource(R.string.sushigo_card_tofu)
+    SushiGoAppetizerType.ONIGIRI -> stringResource(R.string.sushigo_card_onigiri)
+    SushiGoAppetizerType.EDAMAME -> stringResource(R.string.sushigo_card_edamame)
+    SushiGoAppetizerType.MISO_SOUP -> stringResource(R.string.sushigo_card_miso_soup)
+}
+
+@Composable
+private fun specialLabel(special: SushiGoSpecialType): String = when (special) {
+    SushiGoSpecialType.WASABI -> stringResource(R.string.sushigo_card_wasabi)
+    SushiGoSpecialType.CHOPSTICKS -> stringResource(R.string.sushigo_card_chopsticks)
+    SushiGoSpecialType.SOY_SAUCE -> stringResource(R.string.sushigo_card_soy_sauce)
+    SushiGoSpecialType.TEA -> stringResource(R.string.sushigo_card_tea)
+    SushiGoSpecialType.MENU -> stringResource(R.string.sushigo_card_menu)
+    SushiGoSpecialType.SPOON -> stringResource(R.string.sushigo_card_spoon)
+    SushiGoSpecialType.SPECIAL_ORDER -> stringResource(R.string.sushigo_card_special_order)
+    SushiGoSpecialType.TAKEOUT_BOX -> stringResource(R.string.sushigo_card_takeout_box)
+}
+
+@Composable
+private fun dessertLabel(dessert: SushiGoDessertType): String = when (dessert) {
+    SushiGoDessertType.PUDDING -> stringResource(R.string.sushigo_card_pudding)
+    SushiGoDessertType.GREEN_TEA_ICE_CREAM -> stringResource(R.string.sushigo_card_ice_cream)
+    SushiGoDessertType.FRUIT -> stringResource(R.string.sushigo_card_fruit)
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.7.1] - 2026-12-08
+
+- Add Sushi Go Party! mode with 8 official presets, custom menus, and 2-8 player scoring
+
 ## [0.7.0] - 2026-12-08
 
 - Add Skull King pirate trick-taking score tracker
