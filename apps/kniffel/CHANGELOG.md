@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:kniffel`. Updated by `bumpVersion`.
 
+## [0.1.7] - 2026-12-08
+
+- Switching the live game no longer crashes joined phones
+
 ## [0.1.6] - 2026-12-08
 
 - Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering

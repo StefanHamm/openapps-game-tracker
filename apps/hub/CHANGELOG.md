@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:hub`. Updated by `bumpVersion`.
 
+## [0.9.3] - 2026-12-08
+
+- Switching the live game no longer crashes joined phones
+
 ## [0.9.2] - 2026-12-08
 
 - Wizard and Skull King no longer offer a custom round count

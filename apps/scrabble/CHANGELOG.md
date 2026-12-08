@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:scrabble`. Updated by `bumpVersion`.
 
+## [0.1.11] - 2026-12-08
+
+- Switching the live game no longer crashes joined phones
+
 ## [0.1.10] - 2026-12-08
 
 - Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering

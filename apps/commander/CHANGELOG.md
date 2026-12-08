@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:commander`. Updated by `bumpVersion`.
 
+## [0.1.10] - 2026-12-08
+
+- Switching the live game no longer crashes joined phones
+
 ## [0.1.9] - 2026-12-08
 
 - Align MTG Commander seating preview vertically like a phone screen with single-tap clockwise order

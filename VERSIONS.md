@@ -10,17 +10,17 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 <!-- VERSIONS_TABLE_START -->
 | Module | Type | Version | Code | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| `:apps:commander` | App | `0.1.9` | 10 | `commander/v0.1.9` |
-| `:apps:flipseven` | App | `0.1.11` | 12 | `flipseven/v0.1.11` |
-| `:apps:hub` | App | `0.9.2` | 27 | `hub/v0.9.2` |
-| `:apps:kniffel` | App | `0.1.6` | 7 | `kniffel/v0.1.6` |
-| `:apps:scrabble` | App | `0.1.10` | 11 | `scrabble/v0.1.10` |
-| `:apps:sixnimmt` | App | `0.1.0` | 1 | `sixnimmt/v0.1.0` |
-| `:apps:skullking` | App | `0.1.1` | 2 | `skullking/v0.1.1` |
-| `:apps:skyjo` | App | `0.1.0` | 1 | `skyjo/v0.1.0` |
-| `:apps:sushigo` | App | `0.1.12` | 13 | `sushigo/v0.1.12` |
+| `:apps:commander` | App | `0.1.10` | 11 | `commander/v0.1.10` |
+| `:apps:flipseven` | App | `0.1.12` | 13 | `flipseven/v0.1.12` |
+| `:apps:hub` | App | `0.9.3` | 28 | `hub/v0.9.3` |
+| `:apps:kniffel` | App | `0.1.7` | 8 | `kniffel/v0.1.7` |
+| `:apps:scrabble` | App | `0.1.11` | 12 | `scrabble/v0.1.11` |
+| `:apps:sixnimmt` | App | `0.1.1` | 2 | `sixnimmt/v0.1.1` |
+| `:apps:skullking` | App | `0.1.2` | 3 | `skullking/v0.1.2` |
+| `:apps:skyjo` | App | `0.1.1` | 2 | `skyjo/v0.1.1` |
+| `:apps:sushigo` | App | `0.1.13` | 14 | `sushigo/v0.1.13` |
 | `:apps:template` | App | `0.1.10` | 11 | `template/v0.1.10` |
-| `:apps:wizard` | App | `0.1.12` | 13 | `wizard/v0.1.12` |
+| `:apps:wizard` | App | `0.1.13` | 14 | `wizard/v0.1.13` |
 | `:games:commander` | Tracker | `0.2.4` | — | `games/commander/v0.2.4` |
 | `:games:flipseven` | Tracker | `0.1.5` | — | `games/flipseven/v0.1.5` |
 | `:games:kniffel` | Tracker | `0.2.1` | — | `games/kniffel/v0.2.1` |
@@ -33,7 +33,7 @@ Single-source-of-truth version tracker for every **Android app module** (`:apps:
 | `:cast` | Platform | `0.2.0` | — | `cast/v0.2.0` |
 | `:core` | Platform | `0.3.0` | — | `core/v0.3.0` |
 | `:stats` | Platform | `0.1.3` | — | `stats/v0.1.3` |
-| `:sync` | Platform | `0.1.5` | — | `sync/v0.1.5` |
+| `:sync` | Platform | `0.1.6` | — | `sync/v0.1.6` |
 <!-- VERSIONS_TABLE_END -->
 
 ## Managing Versions
@@ -109,6 +109,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 ## Version History
 
 ### `:apps:hub`
+- **2026-12-08** — `v0.9.3` (code `28`): Switching the live game no longer crashes joined phones
 - **2026-12-08** — `v0.9.2` (code `27`): Wizard and Skull King no longer offer a custom round count
 - **2026-12-08** — `v0.9.1` (code `26`): Align MTG Commander seating preview vertically like a phone screen with single-tap clockwise order
 - **2026-12-08** — `v0.9.0` (code `25`): Add 6 nimmt! score tracker (Classic & Tactics) with Quick Keypad and Bullhead Card Tally
@@ -138,6 +139,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial ScoreDeck All-in-One Hub app release with Game Picker, Flip 7 tracker, and local multiplayer sync.
 
 ### `:apps:flipseven`
+- **2026-12-08** — `v0.1.12` (code `13`): Switching the live game no longer crashes joined phones
 - **2026-12-08** — `v0.1.11` (code `12`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.10` (code `11`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.9` (code `10`): Keep running matches when closing the app
@@ -152,6 +154,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Flip 7 Score app release built on `:core`, `:sync`, and `:games:flipseven`.
 
 ### `:apps:wizard`
+- **2026-12-08** — `v0.1.13` (code `14`): Switching the live game no longer crashes joined phones
 - **2026-12-08** — `v0.1.12` (code `13`): Match length follows the cards in the deck
 - **2026-12-08** — `v0.1.11` (code `12`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.10` (code `11`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
@@ -167,6 +170,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0` (code `1`): Initial standalone Wizard Score app release built on `:core`, `:sync`, and `:games:wizard`.
 
 ### `:apps:scrabble`
+- **2026-12-08** — `v0.1.11` (code `12`): Switching the live game no longer crashes joined phones
 - **2026-12-08** — `v0.1.10` (code `11`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.9` (code `10`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.8` (code `9`): Keep running matches when closing the app
@@ -233,6 +237,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-04** — `v0.1.0`: Initial cross-app Score Stats module (match history persistence, score progression line charts, wins distribution chart, player profiles, and auto-computed + game-specific match highlights).
 
 ### `:sync`
+- **2026-12-08** — `v0.1.6`: Joined phones follow a host game change without crashing
 - **2026-12-06** — `v0.1.5`: Persist running matches across app restarts
 - **2026-12-05** — `v0.1.4`: Wire group player-order updates from SyncedScoreDeckActivity into game plugins
 - **2026-12-05** — `v0.1.3`: The live game button shows the group name
@@ -255,6 +260,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1` (code `2`): Score SpyNet by mission stars, team totals, and a funding tiebreak
 
 ### `:apps:sushigo`
+- **2026-12-08** — `v0.1.13` (code `14`): Switching the live game no longer crashes joined phones
 - **2026-12-08** — `v0.1.12` (code `13`): Add Sushi Go Party! mode with 8 official presets, custom menus, and 2-8 player scoring
 - **2026-12-08** — `v0.1.11` (code `12`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.10` (code `11`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
@@ -283,6 +289,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.1.1`: Fix TV cast sync drops and brief black flickers
 
 ### `:apps:commander`
+- **2026-12-08** — `v0.1.10` (code `11`): Switching the live game no longer crashes joined phones
 - **2026-12-08** — `v0.1.9` (code `10`): Align MTG Commander seating preview vertically like a phone screen with single-tap clockwise order
 - **2026-12-08** — `v0.1.9` (code `10`): Align MTG Commander seating preview vertically like a phone screen with single-tap clockwise order
 - **2026-12-08** — `v0.1.8` (code `9`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
@@ -307,6 +314,7 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-05** — `v0.2.0`: Add shared player-order menu and overwrite group order with seating on game start
 
 ### `:apps:kniffel`
+- **2026-12-08** — `v0.1.7` (code `8`): Switching the live game no longer crashes joined phones
 - **2026-12-08** — `v0.1.6` (code `7`): Add configurable menu swipe and collapsed bubble swipe navigation, nav bar placement, and group reordering
 - **2026-12-07** — `v0.1.5` (code `6`): Add Samsung TV casting, Wireless Display shortcut, smoother DLNA casting, and bookmarkable Web Cast port
 - **2026-12-06** — `v0.1.4` (code `5`): Keep running matches when closing the app
@@ -321,4 +329,11 @@ Agents working in this repo follow [`AGENTS.md`](AGENTS.md), [`.cursor/rules/mod
 - **2026-12-08** — `v0.1.1`: Standard voyage stays at 10 rounds
 
 ### `:apps:skullking`
+- **2026-12-08** — `v0.1.2` (code `3`): Switching the live game no longer crashes joined phones
 - **2026-12-08** — `v0.1.1` (code `2`): Standard voyage is always 10 rounds
+
+### `:apps:sixnimmt`
+- **2026-12-08** — `v0.1.1` (code `2`): Switching the live game no longer crashes joined phones
+
+### `:apps:skyjo`
+- **2026-12-08** — `v0.1.1` (code `2`): Switching the live game no longer crashes joined phones

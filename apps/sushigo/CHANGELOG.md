@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:sushigo`. Updated by `bumpVersion`.
 
+## [0.1.13] - 2026-12-08
+
+- Switching the live game no longer crashes joined phones
+
 ## [0.1.12] - 2026-12-08
 
 - Add Sushi Go Party! mode with 8 official presets, custom menus, and 2-8 player scoring

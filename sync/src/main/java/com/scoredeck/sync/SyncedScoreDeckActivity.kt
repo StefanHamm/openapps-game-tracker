@@ -8,6 +8,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,12 +44,12 @@ import com.scoredeck.stats.viewmodel.StatsViewModel
 import com.scoredeck.sync.ui.LocalSyncSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -60,6 +61,7 @@ class SyncedGameSessionViewModel(application: Application) : AndroidViewModel(ap
     private val activeMatchStore = ActiveMatchStore(application.applicationContext)
     private val controllers = mutableMapOf<String, GameController>()
     private val observedGameIds = mutableSetOf<String>()
+    private var registeredPlugins: List<GameTrackerPlugin> = emptyList()
     private val _selectedGameId = MutableStateFlow<String?>(null)
     val selectedGameId: StateFlow<String?> = _selectedGameId.asStateFlow()
 
@@ -72,22 +74,27 @@ class SyncedGameSessionViewModel(application: Application) : AndroidViewModel(ap
     val syncManager: NearbyLocalSyncManager = NearbyLocalSyncManager(
         context = application.applicationContext,
         onSnapshotReceived = { gameId, snapshotJson ->
-            val controller = controllers[gameId] ?: return@NearbyLocalSyncManager
-            _selectedGameId.value = gameId
-            controller.applySyncSnapshotJson(snapshotJson)
+            viewModelScope.launch(Dispatchers.Main.immediate) {
+                adoptRemoteSnapshot(gameId, snapshotJson)
+            }
         },
         onRemoteActionReceived = { gameId, actionJson, _ ->
-            val controller = controllers[gameId] ?: return@NearbyLocalSyncManager
-            controller.applyRemoteActionJson(actionJson)
+            viewModelScope.launch(Dispatchers.Main.immediate) {
+                val controller = controllers[gameId] ?: return@launch
+                runCatching { controller.applyRemoteActionJson(actionJson) }
+            }
         },
         onHostEndedMatch = { gameId ->
-            controllers[gameId]?.endMatch()
+            viewModelScope.launch(Dispatchers.Main.immediate) {
+                adoptRemoteMatchEnded(gameId)
+            }
         }
     )
 
     val syncState: StateFlow<LocalSyncUiState> = syncManager.state
 
     fun registerPlugins(plugins: List<GameTrackerPlugin>, autoSelectSingle: Boolean) {
+        registeredPlugins = plugins
         plugins.forEach { plugin ->
             val controller = controllers.getOrPut(plugin.descriptor.id) { plugin.createController() }
             if (observedGameIds.add(controller.gameId)) {
@@ -130,10 +137,19 @@ class SyncedGameSessionViewModel(application: Application) : AndroidViewModel(ap
     fun controllerFor(gameId: String): GameController? = controllers[gameId]
 
     fun selectGame(gameId: String?) {
+        val previous = _selectedGameId.value
+        val isHost = syncManager.state.value.role == SyncRole.HOST
         _selectedGameId.value = gameId
         if (syncManager.state.value.role != SyncRole.GUEST) {
             activeMatchStore.saveSelectedGameIdAsync(gameId)
         }
+        val followed = HostedGameFollow.gameToFollow(
+            isHost = isHost,
+            previousGameId = previous,
+            nextGameId = gameId,
+            knownGameIds = controllers.keys
+        ) ?: return
+        retargetHostedGame(followed)
     }
 
     fun startHosting(gameId: String, gameTitle: String) {
@@ -176,6 +192,34 @@ class SyncedGameSessionViewModel(application: Application) : AndroidViewModel(ap
         hostBroadcastJob?.cancel()
         hostBroadcastJob = null
         syncManager.disconnectAll()
+    }
+
+    private fun adoptRemoteSnapshot(gameId: String, snapshotJson: String) {
+        val controller = controllers[gameId] ?: return
+        if (snapshotJson.isNotBlank()) {
+            runCatching { controller.applySyncSnapshotJson(snapshotJson) }
+        }
+        _selectedGameId.value = gameId
+        syncManager.updateGuestGameLabel(gameId, titleFor(gameId))
+    }
+
+    private fun adoptRemoteMatchEnded(gameId: String) {
+        val controller = controllers[gameId] ?: return
+        controller.endMatch()
+        _selectedGameId.value = gameId
+        syncManager.updateGuestGameLabel(gameId, titleFor(gameId))
+    }
+
+    private fun retargetHostedGame(gameId: String) {
+        val controller = controllers[gameId] ?: return
+        syncManager.updateHostedGame(gameId, titleFor(gameId))
+        observeHostChanges(controller)
+    }
+
+    private fun titleFor(gameId: String): String {
+        val titleRes = registeredPlugins.firstOrNull { it.descriptor.id == gameId }?.descriptor?.titleRes
+            ?: return gameId
+        return runCatching { getApplication<Application>().getString(titleRes) }.getOrDefault(gameId)
     }
 
     private fun observeHostChanges(controller: GameController) {
@@ -397,7 +441,9 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
         val plugin = currentPlugin(selectedId)
         val controller = plugin?.let { sessionViewModel.controllerFor(it.descriptor.id) }
         if (plugin != null && controller != null) {
-            plugin.TvContent(controller)
+            key(plugin.descriptor.id) {
+                plugin.TvContent(controller)
+            }
         } else {
             CastTvWaiting(title = rememberAppTitle())
         }
@@ -616,30 +662,34 @@ abstract class SyncedScoreDeckActivity : BaseScoreDeckActivity() {
         }
 
         val controller = sessionViewModel.controllerFor(plugin.descriptor.id) ?: return
-        plugin.GameContent(
-            controller = controller,
-            groups = groups,
-            syncState = syncState,
-            onSendRemoteAction = { actionJson ->
-                sessionViewModel.sendGuestAction(plugin.descriptor.id, actionJson)
-            },
-            onOpenLocalSync = { showLocalSyncSheet = true },
-            onGoToGroups = onGoToGroups,
-            onSwitchGame = if (showHubGamePicker) {
-                { sessionViewModel.selectGame(null) }
-            } else {
-                null
-            },
-            onCompleteMatch = { completedRecord ->
-                statsViewModel.recordCompletedMatch(completedRecord, openSummaryAfterSave = true)
-            },
-            onOpenLiveStats = {
-                controller.buildLiveMatchSnapshot()?.let { live ->
-                    statsViewModel.inspectMatch(live)
-                }
-            },
-            onUpdateGroupOrder = coreViewModel::reorderGroupPlayers
-        )
+        // A fresh group per game. Swapping plugin.GameContent at this same call site
+        // reuses the previous game's composition and crashes the phone that follows.
+        key(plugin.descriptor.id) {
+            plugin.GameContent(
+                controller = controller,
+                groups = groups,
+                syncState = syncState,
+                onSendRemoteAction = { actionJson ->
+                    sessionViewModel.sendGuestAction(plugin.descriptor.id, actionJson)
+                },
+                onOpenLocalSync = { showLocalSyncSheet = true },
+                onGoToGroups = onGoToGroups,
+                onSwitchGame = if (showHubGamePicker) {
+                    { sessionViewModel.selectGame(null) }
+                } else {
+                    null
+                },
+                onCompleteMatch = { completedRecord ->
+                    statsViewModel.recordCompletedMatch(completedRecord, openSummaryAfterSave = true)
+                },
+                onOpenLiveStats = {
+                    controller.buildLiveMatchSnapshot()?.let { live ->
+                        statsViewModel.inspectMatch(live)
+                    }
+                },
+                onUpdateGroupOrder = coreViewModel::reorderGroupPlayers
+            )
+        }
     }
 
     @Composable

@@ -59,6 +59,7 @@ class NearbyLocalSyncManager(
     private var discoveryGameIdFilter: String? = null
     private var latestHostSnapshotJson: String? = null
     private var revisionCounter: Long = 0L
+    private var lastGuestRevision: Long = 0L
 
     private val payloadCallback = object : PayloadCallback() {
         override fun onPayloadReceived(endpointId: String, payload: Payload) {
@@ -155,6 +156,7 @@ class NearbyLocalSyncManager(
                 }
             } else if (current.role == SyncRole.GUEST && endpointId == hostEndpointId) {
                 hostEndpointId = null
+                lastGuestRevision = 0L
                 _state.update {
                     it.copy(
                         role = SyncRole.NONE,
@@ -296,7 +298,28 @@ class NearbyLocalSyncManager(
         }
     }
 
+    fun updateHostedGame(gameId: String, gameTitle: String) {
+        if (_state.value.role != SyncRole.HOST || gameId.isBlank()) return
+        _state.update {
+            it.copy(
+                activeGameId = gameId,
+                activeGameTitle = gameTitle.ifBlank { gameId }
+            )
+        }
+    }
+
+    fun updateGuestGameLabel(gameId: String, gameTitle: String) {
+        _state.update { current ->
+            if (current.role != SyncRole.GUEST || current.activeGameId != gameId) {
+                current
+            } else {
+                current.copy(activeGameTitle = gameTitle.ifBlank { gameId })
+            }
+        }
+    }
+
     fun joinHost(host: DiscoveredHost) {
+        lastGuestRevision = 0L
         val deviceName = _state.value.localDeviceName.ifBlank { defaultDeviceName }
         _state.update {
             it.copy(
@@ -386,8 +409,7 @@ class NearbyLocalSyncManager(
             senderName = current.localDeviceName,
             payloadJson = actionJson
         )
-        val payload = Payload.fromBytes(SyncWireCodec.encodeMessage(message))
-        connectionsClient.sendPayload(targetHost, payload)
+        sendToPeers(listOf(targetHost), message)
     }
 
     fun disconnectAll() {
@@ -397,6 +419,7 @@ class NearbyLocalSyncManager(
         pendingPeerNames.clear()
         hostEndpointId = null
         latestHostSnapshotJson = null
+        lastGuestRevision = 0L
 
         _state.update { current ->
             LocalSyncUiState(
@@ -429,14 +452,27 @@ class NearbyLocalSyncManager(
                 senderName = current.localDeviceName
             )
         }
-        connectionsClient.sendPayload(endpointId, Payload.fromBytes(SyncWireCodec.encodeMessage(message)))
+        sendToPeers(listOf(endpointId), message)
     }
 
     private fun broadcastToAllPeers(message: SyncWireMessage) {
         val peerIds = _state.value.connectedPeers.map { it.endpointId }
         if (peerIds.isEmpty()) return
-        val payload = Payload.fromBytes(SyncWireCodec.encodeMessage(message))
-        connectionsClient.sendPayload(peerIds, payload)
+        sendToPeers(peerIds, message)
+    }
+
+    private fun sendToPeers(peerIds: List<String>, message: SyncWireMessage) {
+        if (peerIds.isEmpty()) return
+        runCatching {
+            val payload = Payload.fromBytes(SyncWireCodec.encodeMessage(message))
+            connectionsClient.sendPayload(peerIds, payload)
+        }
+    }
+
+    private fun acceptGuestRevision(incoming: Long): Boolean {
+        if (!HostedGameFollow.acceptGuestRevision(lastGuestRevision, incoming)) return false
+        lastGuestRevision = incoming
+        return true
     }
 
     private fun handleWireMessage(message: SyncWireMessage) {
@@ -444,6 +480,7 @@ class NearbyLocalSyncManager(
         when (message.type) {
             SyncMessageType.SNAPSHOT -> {
                 if (current.role != SyncRole.GUEST) return
+                if (!acceptGuestRevision(message.revision)) return
                 _state.update {
                     it.copy(
                         activeGameId = message.gameId,
@@ -462,6 +499,8 @@ class NearbyLocalSyncManager(
 
             SyncMessageType.MATCH_ENDED -> {
                 if (current.role != SyncRole.GUEST) return
+                if (!acceptGuestRevision(message.revision)) return
+                _state.update { it.copy(activeGameId = message.gameId) }
                 onHostEndedMatch(message.gameId)
             }
 

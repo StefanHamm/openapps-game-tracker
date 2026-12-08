@@ -2,6 +2,10 @@
 
 User-visible changes for `:apps:wizard`. Updated by `bumpVersion`.
 
+## [0.1.13] - 2026-12-08
+
+- Switching the live game no longer crashes joined phones
+
 ## [0.1.12] - 2026-12-08
 
 - Match length follows the cards in the deck
