@@ -2,6 +2,21 @@
 
 Modern Jetpack Compose + Material 3 Expressive Android monorepo powering both **specialized per-game score tracker apps** and an **All-in-One Hub app** — with zero duplicated game logic and built-in **Bluetooth + WLAN local multiplayer sync**.
 
+## Screenshots
+
+The All-in-One Hub on a phone: the game shelf, then a few live counters.
+
+<p align="center">
+  <img src="docs/screenshots/hub-shelf.png" width="230" alt="ScoreDeck Hub game shelf" />
+  <img src="docs/screenshots/commander.png" width="230" alt="MTG Commander tabletop life tracker" />
+  <img src="docs/screenshots/flip-7.png" width="230" alt="Flip 7 live score tracker" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/scrabble.png" width="230" alt="Scrabble word calculator" />
+  <img src="docs/screenshots/wizard.png" width="230" alt="Wizard bid and trick tracker" />
+  <img src="docs/screenshots/sushi-go.png" width="230" alt="Sushi Go card counter" />
+</p>
+
 ## 4-Layer Architecture
 
 ```text
